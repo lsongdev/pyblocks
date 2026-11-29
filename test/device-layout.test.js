@@ -82,3 +82,17 @@ test('SPIKE confirmation presents identity, six informational capabilities, slot
   assert.match(dialog, /id="spike-device-slot"[\s\S]*?id="spike-device-warning"[\s\S]*?id="spike-device-cancel"[\s\S]*?id="spike-device-confirm"/);
   assert.match(readFileSync(new URL('../public/icons/spike-hub.svg', import.meta.url), 'utf8'), /<svg/);
 });
+
+test('SPIKE dialog places overview and deployment side by side, stacking on narrow screens', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const dialog = html.slice(html.indexOf('id="spike-device-dialog"'), html.indexOf('id="firmware-dialog"'));
+  const overview = dialog.slice(dialog.indexOf('class="spike-dialog-overview"'), dialog.indexOf('class="spike-dialog-deployment"'));
+  const deployment = dialog.slice(dialog.indexOf('class="spike-dialog-deployment"'));
+  assert.match(dialog, /class="spike-dialog-layout"/);
+  assert.match(overview, /spike-device-summary[\s\S]*?spike-capability-grid/);
+  assert.match(deployment, /id="spike-device-slot"[\s\S]*?id="spike-device-warning"[\s\S]*?id="spike-device-confirm"/);
+  assert.doesNotMatch(overview, /id="spike-device-slot"/);
+  const css = readFileSync(new URL('../src/styles/editor.css', import.meta.url), 'utf8');
+  assert.match(css, /\.spike-dialog-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) minmax\(0, 1fr\)/);
+  assert.match(css, /@media \(max-width: 760px\)\s*\{[^}]*#spike-device-dialog[^}]*\}\s*\.spike-dialog-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);/);
+});
