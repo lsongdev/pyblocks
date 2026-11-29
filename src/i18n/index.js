@@ -394,6 +394,7 @@ const messages = {
   utcDatetimeHint: ["Calls time.gmtime(): (year, month, day, hour, minute, second, weekday, day of year). Weekday: Monday=0.", "调用 time.gmtime()：返回（年、月、日、时、分、秒、星期、年内天数）元组，星期一为 0。"],
   asyncCategory: ["Async", "异步"],
   asyncRun: ["run asynchronous program", "运行异步程序"],
+  functionDefinition: ["define function", "定义函数"],
   asyncProcedure: ["Asynchronous", "异步函数"],
   asyncRunHint: ["Creates an async main function and runs asyncio.run until it returns. Use at top level; do not nest event loops. A returning main does not wait for unawaited tasks.", "创建 async 主函数，通过 asyncio.run 运行到返回。请在顶层使用，不要嵌套事件循环。主函数返回不会等待尚未等待的任务。"],
   asyncCreateTask: ["create and schedule async task", "创建并调度异步任务"],
@@ -844,7 +845,12 @@ export function applyLanguage(language) {
   const customBlocks = Object.fromEntries(
     Object.keys(messages).map(key => [`APP_${key.toUpperCase()}`, t(key)]),
   );
-  setLocale({ ...languages[language].blockly, ...customBlocks });
+  setLocale({
+    ...languages[language].blockly,
+    PROCEDURES_DEFNORETURN_TITLE: t('functionDefinition'),
+    PROCEDURES_DEFRETURN_TITLE: t('functionDefinition'),
+    ...customBlocks,
+  });
 }
 
 export function t(key, ...values) {

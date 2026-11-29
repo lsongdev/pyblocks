@@ -100,3 +100,24 @@ test('saved debounce example preserves Chinese names and callback globals', () =
   assert.match(code,/按下次数 = 按下次数 \+ 1/);
   assert.ok(!code.includes('_E6_'));
 });
+
+test('function definitions use explicit natural labels in both languages', () => {
+  try {
+    for (const [language, label, name] of [
+      ['en', 'define function', 'forward'],
+      ['zh-CN', '定义函数', '前进'],
+    ]) {
+      applyLanguage(language);
+      for (const type of ['procedures_defnoreturn', 'procedures_defreturn']) {
+        const workspace = new Blockly.Workspace();
+        try {
+          Blockly.serialization.workspaces.load(state([{type, fields:{NAME:name}}]), workspace);
+          const block = workspace.getTopBlocks(false)[0];
+          assert.equal(block.inputList[0].fieldRow[0].getText(), label);
+          assert.equal(block.getFieldValue('NAME'), name);
+          assert.ok(pythonGenerator.workspaceToCode(workspace).includes('def ' + name + '():'));
+        } finally { workspace.dispose(); }
+      }
+    }
+  } finally { applyLanguage('en'); }
+});
