@@ -13,15 +13,7 @@ import { uiflowBootSetup } from './uiflow.js';
 import { executeProgram } from '../device/micropython.js';
 import { requireReplCandidate } from '../device/detect.js';
 
-async function fetchImage({ file, sha256 }) {
-  const response = await fetch(new URL(`firmware/${file}`, document.baseURI));
-  if (!response.ok) throw new Error(`Firmware download failed (HTTP ${response.status})`);
-  const bytes = await response.arrayBuffer();
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-  const actual = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
-  if (actual !== sha256) throw new Error('Firmware checksum mismatch.');
-  return bytes;
-}
+import { fetchImage } from './image.js';
 
 export async function connectFirmware(familyId, report = () => {}) {
   const family = getFirmwareFamily(familyId);
@@ -53,7 +45,7 @@ export async function connectFirmware(familyId, report = () => {}) {
       return { device, match: selection => resolve(selection, device), close, async install(selection, update) {
         const target = requireTarget(selection, device);
         report('firmwareChecking');
-        const data = new Uint8Array(await fetchImage(target.image));
+        const data = new Uint8Array(await fetchImage(target.image, selection.imageFile));
         report('firmwareWriting');
         await loader.writeFlash({
           fileArray: [{ data, address: target.address }],
@@ -101,7 +93,7 @@ export async function connectFirmware(familyId, report = () => {}) {
       async install(selection, progress) {
         const target = requireTarget(selection, device);
         report('firmwareChecking');
-        const bytes = await fetchImage(target.image);
+        const bytes = await fetchImage(target.image, selection.imageFile);
         await pico.install(bytes, report, progress);
       },
     };
@@ -124,7 +116,7 @@ export async function connectFirmware(familyId, report = () => {}) {
           const image = requireTarget(selection, { ...device, version: boardVersion }).image;
           if (!image) throw new Error('Unsupported Micro:bit version.');
           report('firmwareChecking');
-          const bytes = await fetchImage(image);
+          const bytes = await fetchImage(image, selection.imageFile);
           report('firmwareWriting');
           return new TextDecoder().decode(bytes);
         }, {

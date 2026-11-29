@@ -188,6 +188,12 @@
           <label><input id="firmware-dfu-confirm" type="checkbox"> <span data-i18n="firmwareSTM32Confirm">I have verified the exact board, crystal and flash variant and selected its firmware.</span></label>
           <p class="firmware-hint" data-i18n="firmwareSTM32ReviewHint">USB DFU does not identify the exact board. File CRC and flash geometry checks cannot prove board compatibility.</p>
         </div>
+        <div id="firmware-upstream" hidden>
+          <a id="firmware-image-url" target="_blank" rel="noopener noreferrer" data-i18n="firmwareDownloadOriginal">Download original firmware</a>
+          <label for="firmware-local-image" data-i18n="firmwareLocalImage">Use local copy (optional)</label>
+          <input id="firmware-local-image" type="file" accept=".bin,.hex,.uf2">
+          <p class="firmware-hint" data-i18n="firmwareLocalHint">If automatic download is blocked, download the original image and select it here. The same SHA-256 check applies.</p>
+        </div>
         <p id="firmware-match" role="status"></p>
         <button id="firmware-suggestion" type="button" hidden></button>
         <p id="firmware-capabilities" class="firmware-hint"></p>

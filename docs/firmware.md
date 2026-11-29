@@ -16,7 +16,7 @@ Open **Install MicroPython firmware** and choose:
 | Raspberry Pi | Original RP2040 Pico |
 | STM32 | USB DFU: board-specific local DfuSe file; official download links for F411 Black Pill, VCC-GND F407VE, Pyboard v1.1 and other STM32 boards |
 
-Model choices without integrated images are shown as **Not yet supported** and disabled. The ESP32 automatic option can still identify a supported-by-the-loader chip even when no matching firmware is bundled. Firmware is not yet integrated for ESP32-S2/C3, Core2/CoreS3, Pico W or Pico 2.
+Model choices without integrated images are shown as **Not yet supported** and disabled. The ESP32 automatic option can still identify a supported-by-the-loader chip even when no matching firmware is listed. Firmware is not yet integrated for ESP32-S2/C3, Core2/CoreS3, Pico W or Pico 2.
 
 Select the exact product when known: an ESP32 chip and flash capacity do not identify an M5Stack product. Original M5Stick-C, Plus and Plus2 do not share the same firmware selection.
 
@@ -54,7 +54,7 @@ Use **Choose another device** to return to selection. The old session is closed 
 
 ## Install
 
-**Install firmware** is available only after a supported match. Clicking it is the separate confirmation that starts firmware download, hash verification and flashing. Installation replaces existing programs, files and configuration: export anything you want to keep first.
+**Install firmware** is available only after a supported match. Clicking it is the separate confirmation that starts firmware download, hash verification and flashing. Pinned firmware images are downloaded from their original upstream URLs in [images.json](../src/firmware/images.json), not hosted or proxied by PyBlocks. The installer verifies the same SHA-256 before writing, whether downloaded automatically or selected as a local file. If the upstream does not allow cross-origin browser fetches (for example, a release asset), use the original download link in the review step, reconnect if the previous installation failed, and choose the downloaded file. Firmware installation requires internet access or a local copy; offline PWA support does not include firmware images. See [upstream license notices](firmware-notices.txt). Installation replaces existing programs, files and configuration: export anything you want to keep first.
 
 Progress remains visible during writing/verification. M5 UIFlow2 targets additionally configure direct `main.py` startup after flashing; see the [M5Stack guide](m5stack.md). Pico requires BOOTSEL/WebUSB; micro:bit uses its Foundation firmware and USB flashing adapter.
 

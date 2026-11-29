@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { setupFirmwareDialog } from '../src/editor/firmware-dialog.js';
+import { FirmwareDownloadError } from '../src/firmware/image.js';
 import { firmwareFamilies, matchFirmware } from '../src/firmware/catalog.js';
 import { applyLanguage, t } from '../src/i18n/index.js';
 const { JSDOM } = createRequire(import.meta.url)('jsdom');
@@ -237,4 +238,24 @@ test('STM32 DFU never infers board identity or installs without a confirmed imag
   assert.equal(matchFirmware({...selection,confirmed:true},device,images).supported,true);
   assert.equal(matchFirmware({...selection,model:'pybv11',confirmed:true},device,images).reason.key,'firmwareSTM32GeometryMismatch');
   p.$('firmware-close').click();await flush();
+});
+
+test('matched firmware links to upstream and accepts an optional local copy',async t=>{
+  const p=setup(t);
+  await p.connect();
+  assert.equal(p.$('firmware-upstream').hidden,false);
+  assert.equal(p.$('firmware-image-url').href,images.esp32.url);
+  const file=new p.dom.window.File(['firmware'],images.esp32.file);
+  Object.defineProperty(p.$('firmware-local-image'),'files',{value:[file]});
+  p.$('firmware-install').click();await flush();
+  assert.equal(p.calls.install[0].imageFile,file);
+});
+test('upstream download failures retain the original link and explain local import',async t=>{
+  const p=setup(t,{failInstall:new FirmwareDownloadError(new Error('Failed to fetch'))});
+  await p.connect();
+  p.$('firmware-install').click();await flush();
+  assert.match(p.$('firmware-status').textContent,/Upstream download failed.*local copy/);
+  assert.equal(p.$('firmware-image-url').href,images.esp32.url);
+  assert.equal(p.$('firmware-upstream').hidden,false);
+  assert.equal(p.calls.release,1);
 });

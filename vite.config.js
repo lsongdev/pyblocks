@@ -1,7 +1,8 @@
 import { defineConfig } from 'vite';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, rm } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const localResizable = fileURLToPath(new URL('../scripts/dom/resizable.js', import.meta.url));
@@ -10,8 +11,14 @@ const blocklyMedia = new URL('./node_modules/blockly/media/', import.meta.url);
 
 // Bundle the shared module in standalone builds too, so offline resizing works.
 function offlineAssets() {
+  let outDir;
   return {
     name: 'offline-assets',
+    configResolved(config) { outDir = resolve(config.root, config.build.outDir); },
+    async writeBundle() {
+      // Older checkouts may still contain ignored, locally downloaded images.
+      await rm(resolve(outDir, 'firmware'), { recursive: true, force: true });
+    },
     resolveId(id) {
       if (id === 'shared-panel-resizable') return '\0shared-panel-resizable';
     },
@@ -53,9 +60,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,gif,cur,mp3,bin,hex,uf2,txt}'],
-        // Full 16 MB UIFlow filesystem images are fetched on demand, not precached.
-        globIgnores: ['**/*16mb*.bin'],
+        globPatterns: ['**/*.{js,css,html,png,svg,gif,cur,mp3,txt}'],
+        // Firmware is downloaded directly from upstream, never precached.
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         // This is a single-page editor, scoped to its deployment directory.
         navigateFallback: 'index.html',

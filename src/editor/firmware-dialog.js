@@ -2,6 +2,7 @@ import { t } from '../i18n/index.js';
 import { getFirmwareFamily } from '../firmware/catalog.js';
 import { updateProgress } from './progress.js';
 import { decodeStm32Dfu } from '../device/stm32.js';
+import { FirmwareDownloadError } from '../firmware/image.js';
 
 export function setupFirmwareDialog({ connectFirmware, acquireDevice, releaseDevice, document = globalThis.document, navigator = globalThis.navigator }) {
   const $ = id => document.getElementById(id);
@@ -18,12 +19,15 @@ export function setupFirmwareDialog({ connectFirmware, acquireDevice, releaseDev
   const suggestion = $('firmware-suggestion');
   const dfuInput = $('firmware-dfu-image');
   const dfuConfirm = $('firmware-dfu-confirm');
+  const localImage = $('firmware-local-image');
+  const upstreamLink = $('firmware-image-url');
+  let upstreamUrl;
   let dfu, fileEpoch = 0;
   let session, device, result;
   let busy = false, leased = false, complete = false;
   const remembered = new Map();
   const familyId = () => family.querySelector('input:checked').value;
-  const selection = () => ({family:familyId(),model:model.value,capacity:capacity.value || undefined, ...(familyId() === 'stm32' ? { dfu, confirmed: dfuConfirm.checked } : {})});
+  const selection = () => ({family:familyId(),model:model.value,capacity:capacity.value || undefined, ...(familyId() === 'stm32' ? { dfu, confirmed: dfuConfirm.checked } : { imageFile: localImage.files[0] })});
   const modelName = m => m ? (m.key ? t(m.key) : m.label) : t('firmwareUnknownModel');
 
   function renderModels() {
@@ -84,6 +88,12 @@ export function setupFirmwareDialog({ connectFirmware, acquireDevice, releaseDev
       capacity.dataset.choices = capacities.join(',');
     }
     const target = result?.target;
+    const url = target?.image.url;
+    if (upstreamUrl !== url) { localImage.value = ''; upstreamUrl = url; }
+    $('firmware-upstream').hidden = !url || complete;
+    localImage.disabled = busy || !session;
+    if (url) upstreamLink.href = url;
+    else upstreamLink.removeAttribute('href');
     $('firmware-image').textContent = device.transport === 'stm32-dfu' ? (dfu?.name ?? t('firmwareNoImage')) : target ? `${target.uiflow ? 'UIFlow2' : 'MicroPython'} v${target.image.version}\n${target.image.file}` : t('firmwareNoImage');
     $('firmware-match').textContent = result?.supported ? t(device.transport === 'stm32-dfu' ? 'firmwareSTM32Matched' : 'firmwareMatched') : `${t('firmwareNoMatch')} ${result?.reason ? t(result.reason.key, ...result.reason.args) : ''}`;
     $('firmware-match').className = result?.supported ? 'firmware-match-ok' : 'dialog-warning';
@@ -100,6 +110,7 @@ export function setupFirmwareDialog({ connectFirmware, acquireDevice, releaseDev
   }
   function clearDetection() {
     device = result = undefined;
+    upstreamUrl = undefined; localImage.value = ''; upstreamLink.removeAttribute('href');
     fileEpoch++; dfu = undefined; dfuInput.value = ''; dfuConfirm.checked = false;
     complete = false;
     status.textContent = '';
@@ -179,7 +190,9 @@ export function setupFirmwareDialog({ connectFirmware, acquireDevice, releaseDev
       complete = true;
     } catch (error) {
       progress.hidden = true;
-      status.textContent = t('firmwareFailed', error.message);
+      status.textContent = error instanceof FirmwareDownloadError
+        ? t('firmwareDownloadBlocked', error.message)
+        : t('firmwareFailed', error.message);
     } finally { await cleanup(); setBusy(false); }
   });
   renderModels(); render();
