@@ -3,8 +3,12 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
+    "prepare:firmware": "node tools/prepare-firmware.js",
+    "predev": "npm run prepare:firmware",
     "dev": "vite",
+    "prebuild": "npm run prepare:firmware",
     "build": "vite build",
+    "postbuild": "node tools/prepare-firmware.js --check-dist",
     "preview": "vite preview",
     "test": "node --import ./test/blockly-loader.js --test test/*.test.js"
   },

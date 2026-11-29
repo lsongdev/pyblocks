@@ -1,13 +1,13 @@
-// Download the pinned upstream image directly. A local copy of the exact
-// same image is an alternative when an upstream server does not allow CORS.
-export async function fetchImage({ url, sha256 }, file, request = globalThis.fetch) {
+// Read the same-origin, build-time downloaded image, or a local copy.
+// Verify the pinned SHA-256 in either case before any flash operation.
+export async function fetchImage({ file: name, sha256 }, file, request = globalThis.fetch, baseURL = globalThis.document?.baseURI) {
   let bytes;
   if (file) {
     bytes = await file.arrayBuffer();
   } else {
     let response;
     try {
-      response = await request(url, { mode: 'cors', credentials: 'omit' });
+      response = await request(new URL(`firmware/${name}`, baseURL).href, { mode: 'same-origin', credentials: 'omit' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       bytes = await response.arrayBuffer();
     } catch (cause) {

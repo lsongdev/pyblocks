@@ -1,7 +1,4 @@
 node_modules/
 dist/
 .DS_Store
-public/firmware/*.bin
-public/firmware/*.hex
-public/firmware/*.tmp
-public/firmware/*.uf2
+public/firmware/

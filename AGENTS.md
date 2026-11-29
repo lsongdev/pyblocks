@@ -66,4 +66,4 @@ When redesigning a shared library, prefer the clearest context-aware public API 
 - Map native indexing, slices, data structures, built-ins, attributes and context managers directly to Python. Do not silently coerce Python values or emulate CPython APIs on constrained firmware. Keep optional arguments omitted where native defaults apply.
 - Maintain docs/api/ as a coverage inventory. Distinguish dedicated wrappers, candidates and actual physical validation. Keep runtime-specific capabilities separate from general language features.
 
-- Firmware images are not hosted, mirrored or precached by PyBlocks. Download pinned original upstream URLs on demand, or accept a local copy with the same SHA-256. Do not bypass CORS with an unverified proxy or skip integrity checks.
+- Prepare pinned firmware images from original upstream URLs before development/build, validate SHA-256 and serve them as same-origin static assets. Never commit firmware binaries or precache them in the PWA. Validate the deployment output and every image before flashing, including optional local copies.

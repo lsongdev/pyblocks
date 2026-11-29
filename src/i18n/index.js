@@ -809,7 +809,7 @@ const messages = {
   firmwareDownloadOriginal: ["Download original firmware", "下载原始固件"],
   firmwareLocalImage: ["Use local copy (optional)", "使用本地固件（可选）"],
   firmwareLocalHint: ["If automatic download is blocked, download the original image and select it here. The same SHA-256 check applies.", "如果自动下载受限，请下载原始固件并在此选择。仍会校验相同的 SHA-256。"],
-  firmwareDownloadBlocked: ["Upstream download failed: %1. Download the original firmware using the link above, reconnect the board and select the local copy.", "原始固件下载失败：%1。请通过上方链接下载固件，重新连接板卡后选择本地文件。"],
+  firmwareDownloadBlocked: ["Firmware download failed: %1. Download the original firmware using the link above, reconnect the board and select the local copy.", "固件下载失败：%1。请通过上方链接下载固件，重新连接板卡后选择本地文件。"],
   firmwareChecking: ["Downloading and checking the firmware…", "正在下载并校验固件…"],
   firmwareWriting: ["Writing firmware. Keep USB connected…", "正在写入固件，请保持 USB 连接…"],
   firmwareVerifying: ["Verifying the written firmware…", "正在校验已写入的固件…"],

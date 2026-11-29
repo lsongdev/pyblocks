@@ -250,11 +250,11 @@ test('matched firmware links to upstream and accepts an optional local copy',asy
   p.$('firmware-install').click();await flush();
   assert.equal(p.calls.install[0].imageFile,file);
 });
-test('upstream download failures retain the original link and explain local import',async t=>{
+test('firmware download failures retain the original link and explain local import',async t=>{
   const p=setup(t,{failInstall:new FirmwareDownloadError(new Error('Failed to fetch'))});
   await p.connect();
   p.$('firmware-install').click();await flush();
-  assert.match(p.$('firmware-status').textContent,/Upstream download failed.*local copy/);
+  assert.match(p.$('firmware-status').textContent,/Firmware download failed.*local copy/);
   assert.equal(p.$('firmware-image-url').href,images.esp32.url);
   assert.equal(p.$('firmware-upstream').hidden,false);
   assert.equal(p.calls.release,1);
