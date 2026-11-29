@@ -26,6 +26,12 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Verify website entry points
+        run: |
+          test -s dist/index.html
+          test -s dist/editor.html
+          grep -q 'editor.html' dist/manifest.webmanifest
+          grep -q 'editor.html' dist/sw.js
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:

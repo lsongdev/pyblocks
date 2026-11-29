@@ -1,218 +1,229 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#55448c">
-    <meta name="description" content="Build MicroPython programs with blocks and connect to your board.">
-    <link rel="icon" type="image/png" href="./icons/icon-192.png">
-    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-    <link rel="stylesheet" href="./src/styles/editor.css">
-    <title data-i18n="title">PyBlocks</title>
-  </head>
-  <body>
-    <header class="app-toolbar">
-      <div class="app-brand">
-        <img src="./icons/logo.png" width="32" height="32" alt="">
-        <strong data-i18n="title">PyBlocks</strong>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#55448c">
+  <meta name="description" content="Build with blocks. Run real Python on ESP32, micro:bit, Raspberry Pi Pico, LEGO SPIKE Prime and more.">
+  <meta property="og:title" content="PyBlocks — Build with blocks. Run real Python.">
+  <meta property="og:description" content="A free, open-source visual programming workspace for real hardware.">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <title>PyBlocks — Build with blocks. Run real Python.</title>
+  <script>
+    try {
+      const theme = localStorage.getItem('pyblocks.theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+  <style>
+    :root {
+      color-scheme: light; font-family: "Instrument Sans", "PingFang SC", system-ui, sans-serif;
+      --bg: #f8f7fc; --surface: #fff; --ink: #29243d; --muted: #6b657d; --line: #dedbea;
+      --accent: #55448c; --accent-text: #fff; --soft: #efebfa;
+      background: var(--bg); color: var(--ink);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark; --bg: #171622; --surface: #211f2c; --ink: #e7e5f2;
+        --muted: #b7b2c8; --line: #3c394b; --accent: #b9a9ff; --accent-text: #211b37; --soft: #302b43;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark; --bg: #171622; --surface: #211f2c; --ink: #e7e5f2;
+      --muted: #b7b2c8; --line: #3c394b; --accent: #b9a9ff; --accent-text: #211b37; --soft: #302b43;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.65; }
+    a { color: inherit; }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-block: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 750; text-decoration: none; white-space: nowrap; }
+    .brand img { display: block; }
+    nav, .actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    nav a { text-decoration: none; font-size: .9rem; font-weight: 600; }
+    nav a:not(.button):hover { text-decoration: underline; }
+    .button { display: inline-flex; justify-content: center; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 10px; border: 1px solid var(--line); font-weight: 650; text-decoration: none; background: var(--surface); }
+    .button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .button:hover { filter: brightness(.96); }
+    .language { background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-weight: 600; }
+    .hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(24px, 5vw, 64px); padding-block: clamp(52px, 8vw, 100px); }
+    .eyebrow { font-size: .83rem; font-weight: 700; color: var(--accent); letter-spacing: .055em; text-transform: uppercase; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(2.4rem, 5.1vw, 4rem); line-height: 1.13; letter-spacing: -.045em; margin: 14px 0 20px; }
+    h1 span { display: block; }
+    h1 span:last-child { color: var(--accent); }
+    .lead { font-size: clamp(1rem, 1.5vw, 1.2rem); color: var(--muted); max-width: 36em; }
+    .hero .actions { margin: 28px 0 14px; }
+    .small { color: var(--muted); font-size: .85rem; }
+    .preview { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); box-shadow: 0 18px 50px #32274d14; overflow: hidden; }
+    .preview-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; border-bottom: 1px solid var(--line); font-size: .85rem; font-weight: 650; }
+    .preview-header span:last-child { color: var(--muted); font-size: .75rem; font-weight: 500; }
+    .preview-body { display: grid; grid-template-columns: 1fr 1fr; min-height: 248px; }
+    .blocks-demo { background: var(--soft); padding: 20px 14px; min-width: 0; }
+    .pane-title { font-size: .72rem; font-weight: 650; color: var(--muted); margin-bottom: 14px; }
+    .block { background: #398975; color: white; border-radius: 7px; padding: 9px; font-size: .8rem; font-weight: 650; box-shadow: 0 2px 0 #286758; }
+    .block-inner { margin-top: 10px; background: #fff2; padding: 10px 7px; border-radius: 5px; }
+    .print-block { background: #4d738e; color: white; padding: 8px; border-radius: 5px; }
+    .print-block span:last-child { display: block; font-weight: 500; margin-top: 5px; background: #fff2; padding: 5px; border-radius: 4px; overflow-wrap: anywhere; }
+    .python-demo { min-width: 0; display: flex; flex-direction: column; }
+    .console, .code { padding: 13px 14px; min-width: 0; }
+    .console { border-bottom: 1px solid var(--line); }
+    pre { font: .76rem/1.7 ui-monospace, SFMono-Regular, Consolas, monospace; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .code pre { color: var(--accent); }
+    .preview-note { border-top: 1px solid var(--line); color: var(--muted); font-size: .78rem; padding: 10px 16px; }
+    .section { padding-block: 58px; border-top: 1px solid var(--line); }
+    .section-head { max-width: 700px; margin-bottom: 28px; }
+    h2 { font-size: clamp(1.65rem, 3vw, 2.4rem); line-height: 1.25; letter-spacing: -.025em; margin-bottom: 10px; }
+    h3 { font-size: 1.05rem; line-height: 1.4; margin-bottom: 8px; }
+    .section-head p, .feature p, .board p, .step p { color: var(--muted); font-size: .95rem; }
+    .feature-grid, .boards, .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .feature, .board, .step { border: 1px solid var(--line); border-radius: 13px; padding: 22px; background: var(--surface); min-width: 0; }
+    .feature-mark { display: inline-grid; place-items: center; min-width: 40px; height: 40px; padding-inline: 7px; background: var(--soft); color: var(--accent); border-radius: 9px; font: 700 .9rem ui-monospace, monospace; margin-bottom: 14px; }
+    .board { padding: 18px 20px; }
+    .board small { display: inline-block; color: var(--accent); font-size: .75rem; font-weight: 600; margin-bottom: 8px; }
+    .board-note { margin-top: 18px; }
+    .step b { display: inline-block; color: var(--accent); font-size: 1.6rem; margin-bottom: 8px; }
+    .closing { text-align: center; background: var(--soft); border-radius: 18px; padding: 48px 24px; margin-block: 12px 60px; }
+    .closing p { color: var(--muted); margin-bottom: 22px; }
+    footer { border-top: 1px solid var(--line); padding-block: 24px 36px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: .85rem; }
+    footer a { margin-right: 12px; }
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding-block: 44px 58px; }
+      .feature-grid, .boards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: calc(100% - 32px); }
+      .topbar { flex-wrap: wrap; gap: 10px; }
+      nav { gap: 12px; }
+      .topbar .primary { display: none; }
+      .hero { gap: 28px; padding-block: 34px 44px; }
+      .section { padding-block: 38px; }
+      .feature-grid, .boards, .steps { grid-template-columns: 1fr; }
+      .feature, .board, .step { padding: 18px; }
+      .preview-body { min-height: 220px; }
+      .blocks-demo, .console, .code { padding: 12px 10px; }
+      .closing { margin-bottom: 36px; padding: 36px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="./index.html"><img src="./icons/logo.png" width="36" height="36" alt="">PyBlocks</a>
+    <nav aria-label="Main navigation">
+      <a href="#features" data-zh="功能">Features</a>
+      <a href="#boards" data-zh="开发板">Boards</a>
+      <a href="https://github.com/lsongdev/pyblocks/blob/main/docs/user-guide.md" data-zh="文档">Guide</a>
+      <a href="https://github.com/lsongdev/pyblocks">GitHub</a>
+      <button type="button" class="language" id="language" aria-label="Switch language">中</button>
+      <a class="button primary" href="./editor.html" data-zh="打开编辑器">Open editor</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow" data-zh="开源 · 硬件编程 · 从积木到代码">Open source · Visual coding · Real hardware</p>
+        <h1 id="hero-title"><span data-zh="用积木编程，">Build with blocks.</span><span data-zh="让硬件动起来。">Make hardware come alive.</span></h1>
+        <p class="lead" data-zh="拖拽积木，生成可读、可编辑的 Python。连接手中的开发板，把你的想法变成真正运行的程序。无需先选择板型，也无需注册账号。">Drag blocks, generate readable and editable Python, and run it on your own devices. Start with your idea, not a board selection or an account.</p>
+        <div class="actions">
+          <a class="button primary" href="./editor.html"><span data-zh="开始编程">Start coding</span><span aria-hidden="true">→</span></a>
+          <a class="button" href="https://github.com/lsongdev/pyblocks/blob/main/docs/user-guide.md" data-zh="新手指南">Beginner’s guide</a>
+        </div>
+        <p class="small" data-zh="浏览器中免费使用 · 无需安装 · 项目本地保存">Free in your browser · No installation required · Local projects</p>
       </div>
-
-      <nav class="app-menu" aria-label="Application">
-        <button id="open-firmware" type="button" data-i18n="firmwareTitle">Install MicroPython firmware</button>
-        <button id="toggle-language" type="button" aria-label="切换语言" title="切换语言"><span id="language-icon" aria-hidden="true">中</span></button>
-        <button id="toggle-theme" type="button" aria-label="切换主题" title="切换主题"></button>
-      </nav>
-    </header>
-    <main id="editor-panels">
-      <section id="blocks-panel" class="panel" aria-labelledby="workspace-label">
-        <div class="panel-heading">
-          <div class="project-meta">
-            <h1 id="workspace-label" data-i18n="blockHeading">Block</h1>
-            <p id="project-status" role="status"></p>
+      <div class="preview">
+        <div class="preview-header"><span>PyBlocks</span><span data-zh="从积木到程序 · 示例">From blocks to code · Example</span></div>
+        <div class="preview-body">
+          <div class="blocks-demo">
+            <p class="pane-title" data-zh="积木">Blocks</p>
+            <div class="block"><span data-zh="重复 3 次">repeat 3 times</span>
+              <div class="block-inner"><div class="print-block"><span data-zh="打印">print</span><span>Hello, PyBlocks!</span></div></div>
+            </div>
           </div>
-          <div class="code-actions project-actions">
-            <button id="open-project" type="button" data-i18n="projectOpen">Open Project</button>
-            <button id="save-project" type="button" data-i18n="projectSave">Save Project</button>
+          <div class="python-demo">
+            <div class="console">
+              <p class="pane-title" data-zh="设备输出示例">Example output</p>
+              <pre>Hello, PyBlocks!
+Hello, PyBlocks!
+Hello, PyBlocks!</pre>
+            </div>
+            <div class="code">
+              <p class="pane-title">Python</p>
+              <pre><code>for i in range(3):
+    print('Hello, PyBlocks!')</code></pre>
+            </div>
           </div>
-
         </div>
-        <input id="project-file" type="file" accept=".json,application/json" hidden>
-        <div id="workspace">
-          <section id="files-panel" class="toolbox-panel" aria-label="Files" hidden>
-            <div class="device-files-actions">
-              <button id="refresh-files" type="button"></button>
-              <button id="add-file" type="button" data-i18n="addFile" disabled>Add File</button>
-            </div>
-            <input id="local-device-file" type="file" hidden>
-            <p class="device-files-note" data-i18n="deviceFilesNote">File operations interrupt and restart the board program.</p>
-            <p id="device-files-status" role="status"></p>
-            <div class="device-files-directory">
-              <button id="files-parent" type="button" data-i18n="filesParent" hidden>Up</button>
-              <code id="files-path"></code>
-            </div>
-            <ul id="device-file-list"></ul>
-          </section>
-          <section id="libraries-panel" class="toolbox-panel" aria-labelledby="libraries-title" hidden>
-            <h3 id="libraries-title" data-i18n="libraries">Libraries</h3>
-            <p data-i18n="librariesNote">Python modules saved with this project and uploaded when you flash.</p>
-            <button id="add-library" type="button" data-i18n="addLibrary">Add .py File</button>
-            <input id="library-file" type="file" accept=".py" hidden>
-            <p id="libraries-status" role="status"></p>
-            <ul id="library-list"></ul>
-          </section>
-        </div>
-      </section>
-      <div id="panel-resizer" class="resize-handle horizontal-resize" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="blocks-panel right-panels" data-i18n-aria="resizePanels" aria-label="Resize workspace and right panels"></div>
-      <div id="right-panels">
-        <section id="device-panel" class="panel" aria-labelledby="device-label">
-          <div class="panel-heading">
-            <div class="device-meta">
-              <h2 id="device-label" data-i18n="deviceHeading">Device</h2>
-              <div class="device-identity"><span id="deployment-device" role="status"></span></div>
-            </div>
-            <div class="device-heading-actions" role="group" aria-labelledby="device-label">
-              <button id="change-device" type="button" data-i18n-title="changeDevice" data-i18n-aria="changeDevice" title="Change device" aria-label="Change device" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/></svg></button>
-              <button id="change-slot" type="button" data-i18n-title="changeSlot" data-i18n-aria="changeSlot" title="Change slot" aria-label="Change slot" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14M5 15h14M10 3 8 21M16 3l-2 18"/></svg></button>
-              <button id="serial-interrupt" type="button" data-i18n-title="serialInterruptHint" data-i18n-aria="serialInterrupt" title="Stop" aria-label="Stop" hidden disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></button>
-              <button id="spike-stop" type="button" data-i18n-title="serialInterrupt" data-i18n-aria="serialInterrupt" title="Stop" aria-label="Stop" hidden disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></button>
-              <button id="serial-reset" type="button" data-i18n-title="serialResetHint" data-i18n-aria="serialReset" title="Soft reset" aria-label="Soft reset" hidden disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 3 7M3 4v7h7"/></svg></button>
-              <button id="serial-connect" type="button" title="Connect" aria-label="Connect" disabled><svg class="connect-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5m6-5v5M7 8h10v3a5 5 0 0 1-10 0V8Zm5 8v5"/></svg><svg class="disconnect-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5m6-5v5M7 8h10v3a5 5 0 0 1-10 0V8Zm5 8v5M3 3l18 18"/></svg></button>
-              <button id="upload" type="button" data-i18n-title="flashButton" data-i18n-aria="flashButton" title="Upload and run" aria-label="Upload and run"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 5 11 7-11 7V5Z"/></svg></button>
-            </div>
-          </div>
-          <section id="serial-panel" class="serial-panel" data-i18n-aria="serialOutput" aria-label="Console output">
-            <div class="console-body">
-              <button id="serial-clear" type="button" data-i18n-title="serialClear" data-i18n-aria="serialClear" title="Clear" aria-label="Clear" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button>
-              <pre id="serial-output" data-i18n-aria="serialOutput" aria-label="Console output" tabindex="0"></pre>
-            </div>
-            <form id="serial-input-form" class="serial-input-form" hidden>
-              <input id="serial-input" type="text" data-i18n-aria="serialInput" aria-label="Serial input"
-                autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
-              <select id="serial-line-ending" data-i18n-aria="serialLineEnding" aria-label="Line ending" disabled>
-                <option value="CR">CR</option><option value="LF">LF</option><option value="CRLF">CRLF</option>
-                <option value="NONE" data-i18n="serialNoEnding">None</option>
-              </select>
-              <button id="serial-send" type="submit" data-i18n="serialSend" disabled>Send</button>
-            </form>
-          </section>
-        </section>
-        <div id="output-resizer" class="resize-handle vertical-resize" role="separator" tabindex="0" aria-orientation="horizontal" aria-controls="device-panel code-panel" data-i18n-aria="resizeOutput" aria-label="Resize device and code panels"></div>
-        <section id="code-panel" class="panel" aria-labelledby="code-label">
-          <div class="panel-heading">
-            <h2 id="code-label" data-i18n="codeHeading">Code</h2>
-            <div class="code-actions">
-              <button id="use-block-code" type="button" data-i18n="useGeneratedCode" hidden>Use generated code</button>
-              <button id="download" type="button" data-i18n-title="downloadHint" data-i18n="downloadButton">Download</button>
-              <button id="toggle-code" type="button" aria-expanded="true" aria-controls="code-body">Collapse</button>
-            </div>
-          </div>
-          <div id="code-body">
-            <p id="code-error" role="status"></p>
-            <textarea id="python" aria-labelledby="code-label" spellcheck="false"
-              autocapitalize="off" autocomplete="off" wrap="off"></textarea>
-          </div>
-        </section>
+        <p class="preview-note" data-zh="积木、Python 代码和设备控制，在同一个工作空间。">Blocks, Python and device controls, together in one workspace.</p>
       </div>
-    </main>
-    <dialog id="spike-device-dialog" aria-labelledby="spike-device-title">
-      <div class="spike-dialog-layout">
-        <div class="spike-dialog-overview">
-          <header class="spike-device-summary">
-            <img class="spike-device-image" src="./icons/spike-hub.svg" alt="" width="108" height="108">
-            <div class="spike-device-meta">
-              <h2 id="spike-device-title">LEGO SPIKE Prime</h2>
-              <p id="spike-device-version"></p>
-              <p id="spike-device-protocol"></p>
-              <p class="spike-device-detected"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span data-i18n="spikeDeviceDetected">Device detected</span></p>
-            </div>
-          </header>
-          <section class="spike-capabilities" aria-labelledby="spike-capabilities-title">
-            <h3 id="spike-capabilities-title" data-i18n="spikeCapabilitiesTitle">Available capabilities</h3>
-            <ul class="spike-capability-grid">
-              <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18m6-18v18M3 9h18M3 15h18"/></svg><span data-i18n="spikeFeatureMatrix">LED matrix</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg><span data-i18n="buttons">Buttons</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 7M20 4v7h-7"/></svg><span data-i18n="spikeFeatureMotor">Motor control</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg><span data-i18n="spikeFeatureMotion">Motion sensing</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="20" height="8" rx="2" transform="rotate(45 12 12)"/><path d="m8 6-2 2m6 2-2 2m6 2-2 2"/></svg><span data-i18n="spikeFeatureDistance">Distance sensor</span></li>
-              <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 .8-2.8h2A4.2 4.2 0 0 0 21 10c0-4-4-7-9-7Z"/><circle cx="7.5" cy="10" r=".9"/><circle cx="11" cy="6.8" r=".9"/><circle cx="15.5" cy="8" r=".9"/></svg><span data-i18n="spikeFeatureColor">Color sensor</span></li>
-            </ul>
-            <p class="spike-capability-note" data-i18n="spikeCapabilityNote">Some capabilities require compatible external motors or sensors.</p>
-          </section>
-        </div>
-        <div class="spike-dialog-deployment">
-          <fieldset id="spike-slot-fieldset">
-            <legend data-i18n="spikeSlotLabel">Program slot</legend>
-            <div id="spike-device-slot" class="spike-slot-grid"></div>
-          </fieldset>
-          <p id="spike-device-warning" class="spike-slot-note" aria-live="polite"></p>
-          <div class="dialog-actions spike-dialog-actions">
-            <button id="spike-device-cancel" type="button" data-i18n="spikeCancel">Cancel</button>
-            <button id="spike-device-confirm" class="primary" type="button"></button>
-          </div>
-        </div>
+    </section>
+    <section class="section" id="features">
+      <div class="section-head">
+        <h2 data-zh="简单入门，自由探索">Simple to start. Open to explore.</h2>
+        <p data-zh="从第一个 Hello World 到传感器、机器人和物联网项目，逐步探索真实的编程能力。">From your first Hello World to sensors, robots and connected devices, grow into real programming.</p>
       </div>
-    </dialog>
-    <dialog id="firmware-dialog" aria-labelledby="firmware-title">
-      <h2 id="firmware-title" data-i18n="firmwareTitle">Install MicroPython firmware</h2>
-      <p data-i18n="firmwareIntro">Choose a device family, then connect and detect its hardware.</p>
-      <section id="firmware-select-step" aria-labelledby="firmware-step-select">
-        <h3 id="firmware-step-select" data-i18n="firmwareStepSelect">1. Choose and connect</h3>
-        <fieldset id="firmware-family" class="firmware-families">
-          <legend data-i18n="firmwareFamily">Device family</legend>
-          <label class="board-card"><input type="radio" name="firmware-family" value="esp32" checked><strong>ESP32</strong></label>
-          <label class="board-card"><input type="radio" name="firmware-family" value="m5stack"><strong>M5Stack</strong></label>
-          <label class="board-card"><input type="radio" name="firmware-family" value="microbit"><strong>Micro:bit</strong></label>
-          <label class="board-card"><input type="radio" name="firmware-family" value="stm32"><strong>STM32</strong></label>
-          <label class="board-card"><input type="radio" name="firmware-family" value="raspberry"><strong>Raspberry Pi</strong></label>
-        </fieldset>
-        <label for="firmware-model" data-i18n="firmwareModel">Model</label>
-        <select id="firmware-model"></select>
-        <p id="firmware-model-hint" class="firmware-hint"></p>
-      </section>
-      <section id="firmware-review" aria-labelledby="firmware-step-review" hidden>
-        <h3 id="firmware-step-review" data-i18n="firmwareStepReview">2. Review and install</h3>
-        <dl class="firmware-details">
-          <dt data-i18n="firmwareDetectedChip">Detected chip</dt><dd id="firmware-chip"></dd>
-          <dt data-i18n="firmwareDetectedCapacity">Flash capacity</dt><dd id="firmware-capacity"></dd>
-          <dt data-i18n="firmwareModel">Model</dt><dd id="firmware-resolved-model"></dd>
-          <dt data-i18n="firmwareImage">Firmware</dt><dd id="firmware-image"></dd>
-        </dl>
-        <div id="firmware-manual-capacity" hidden>
-          <label for="firmware-capacity-choice" data-i18n="firmwareManualCapacity">Flash capacity (manual confirmation)</label>
-          <select id="firmware-capacity-choice"></select>
-          <p class="firmware-hint" data-i18n="firmwareManualHint">Could not detect capacity. Select it only from your hardware specifications.</p>
-        </div>
-        <div id="firmware-stm32-file" hidden>
-          <label for="firmware-dfu-image" data-i18n="firmwareSTM32FileLabel">Official board-specific .dfu file</label>
-          <input id="firmware-dfu-image" type="file" accept=".dfu">
-          <label><input id="firmware-dfu-confirm" type="checkbox"> <span data-i18n="firmwareSTM32Confirm">I have verified the exact board, crystal and flash variant and selected its firmware.</span></label>
-          <p class="firmware-hint" data-i18n="firmwareSTM32ReviewHint">USB DFU does not identify the exact board. File CRC and flash geometry checks cannot prove board compatibility.</p>
-        </div>
-        <div id="firmware-upstream" hidden>
-          <a id="firmware-image-url" target="_blank" rel="noopener noreferrer" data-i18n="firmwareDownloadOriginal">Download original firmware</a>
-          <label for="firmware-local-image" data-i18n="firmwareLocalImage">Use local copy (optional)</label>
-          <input id="firmware-local-image" type="file" accept=".bin,.hex,.uf2">
-          <p class="firmware-hint" data-i18n="firmwareLocalHint">If automatic download is blocked, download the original image and select it here. The same SHA-256 check applies.</p>
-        </div>
-        <p id="firmware-match" role="status"></p>
-        <button id="firmware-suggestion" type="button" hidden></button>
-        <p id="firmware-capabilities" class="firmware-hint"></p>
-      </section>
-      <a id="firmware-more" class="firmware-more" href="https://micropython.org/download/" target="_blank" rel="noopener noreferrer"><span>No matching firmware? Browse MicroPython downloads</span><span aria-hidden="true">↗</span></a>
-      <p id="firmware-warning" class="dialog-warning" data-i18n="firmwareWarning" hidden>Installation replaces the program and files on your board. Back up anything you need before continuing.</p>
-      <p id="firmware-status" role="status" aria-live="polite"></p>
-      <progress id="firmware-progress" max="1" aria-label="Firmware installation progress" hidden></progress>
-      <div class="dialog-actions">
-        <button id="firmware-close" type="button" data-i18n="closeButton">Close</button>
-        <button id="firmware-reselect" type="button" data-i18n="firmwareReselect" hidden>Choose another device</button>
-        <button id="firmware-connect" type="button" data-i18n="firmwareConnect">Connect board</button>
-        <button id="firmware-install" class="primary" type="button" data-i18n="firmwareInstall" hidden>Install firmware</button>
+      <div class="feature-grid">
+        <article class="feature"><span class="feature-mark" aria-hidden="true">▦</span><h3 data-zh="直观的积木编程">Visual blocks</h3><p data-zh="拖拽组合循环、条件、变量和函数，不必先记忆复杂语法。">Combine loops, conditions, variables and functions without memorizing syntax first.</p></article>
+        <article class="feature"><span class="feature-mark" aria-hidden="true">Py</span><h3 data-zh="真实 Python 代码">Real Python</h3><p data-zh="实时查看、编辑和下载 Python 源码，理解积木背后的原生 API。">Read, edit and download Python source while learning the native APIs behind your blocks.</p></article>
+        <article class="feature"><span class="feature-mark" aria-hidden="true">USB</span><h3 data-zh="直接连接真实硬件">Real hardware</h3><p data-zh="通过 USB 上传和运行程序，查看控制台，并在支持的设备上管理文件、安装固件。">Upload and run over USB, inspect console output, and manage files or firmware on supported boards.</p></article>
+        <article class="feature"><span class="feature-mark" aria-hidden="true">I/O</span><h3 data-zh="丰富的硬件能力">Hardware capabilities</h3><p data-zh="探索 GPIO、PWM、显示屏、触摸、传感器与电机，保留不同硬件的原生能力。">Explore GPIO, PWM, displays, touch, sensors and motors through native platform capabilities.</p></article>
+        <article class="feature"><span class="feature-mark" aria-hidden="true">NET</span><h3 data-zh="物联网编程">Connected projects</h3><p data-zh="在兼容固件上使用 Wi-Fi、HTTP、MQTT 和 NTP，把开发板连接到网络。">Use Wi-Fi, HTTP, MQTT and NTP on compatible firmware to build connected projects.</p></article>
+        <article class="feature"><span class="feature-mark" aria-hidden="true">⌂</span><h3 data-zh="本地优先">Local first</h3><p data-zh="项目自动保存在浏览器中，也可导入、导出。支持中英文、深浅色主题和离线编辑。">Autosave locally, import and export projects, and enjoy bilingual editing, themes and offline editing.</p></article>
       </div>
-    </dialog>
-    <div id="device-toast" class="device-toast" hidden>
-      <span id="device-toast-message" role="status" aria-live="polite" aria-atomic="true"></span>
-      <button id="device-toast-dismiss" type="button" data-i18n-title="closeButton" data-i18n-aria="closeButton" aria-label="Close" title="Close">×</button>
-    </div>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+    </section>
+    <section class="section" id="boards">
+      <div class="section-head"><h2 data-zh="支持你手中的开发板">Program the boards you already own.</h2><p data-zh="一个工作空间，探索多个平台。不需要在开始编程前选定硬件。">One workspace for many platforms, without locking you into a board before you start.</p></div>
+      <div class="boards">
+        <article class="board"><small>MicroPython</small><h3>ESP32 / ESP32-S3</h3><p data-zh="通用 GPIO、显示屏、传感器和联网应用。">GPIO, displays, sensors and networking.</p></article>
+        <article class="board"><small>MicroPython</small><h3>Matrix:bit / XiaoMiao</h3><p data-zh="教育开发板、按键、显示屏及板载外设。">Educational boards, buttons, displays and onboard peripherals.</p></article>
+        <article class="board"><small>MicroPython</small><h3>micro:bit V1 / V2</h3><p data-zh="LED 点阵、按键、姿态传感器等原生 API。">LED matrix, buttons, motion and native board APIs.</p></article>
+        <article class="board"><small>MicroPython</small><h3>Raspberry Pi Pico</h3><p data-zh="RP2040 通用编程与板载 LED，支持 BOOTSEL 固件安装。">RP2040 programming, onboard LED and BOOTSEL installation.</p></article>
+        <article class="board"><small>SPIKE App 3 Python</small><h3>LEGO SPIKE Prime</h3><p data-zh="电机、电机对、距离与颜色传感器、程序槽位和 USB 上传。">Motors, sensors, program slots and USB deployment.</p></article>
+        <article class="board"><small>UIFlow2</small><h3>M5Stack</h3><p data-zh="Core / Basic 和原版 M5Stick-C 的显示、按键和传感器。">Display, buttons and sensors on Core / Basic and original M5Stick-C.</p></article>
+        <article class="board"><small data-zh="实验性固件安装">Experimental firmware installation</small><h3>STM32</h3><p data-zh="支持兼容 STM32 的 USB DFU，需使用对应板型的 MicroPython 固件。">USB DFU on compatible STM32 boards with board-specific MicroPython firmware.</p></article>
+      </div>
+      <p class="small board-note" data-zh="可用 API、固件和 USB 连接方式取决于具体板型。安装固件前请核对型号并备份。">APIs, firmware and USB support depend on the exact model. Verify the board and back up your files before installing firmware.</p>
+    </section>
+    <section class="section" id="get-started">
+      <div class="section-head"><h2 data-zh="三步，开始你的第一个程序">Your first program in three steps.</h2></div>
+      <div class="steps">
+        <article class="step"><b>01</b><h3 data-zh="拖拽积木">Build</h3><p data-zh="打开编辑器，组合积木，查看生成的 Python。没有开发板也可以开始。">Open the editor, combine blocks and inspect the Python. No board needed yet.</p></article>
+        <article class="step"><b>02</b><h3 data-zh="连接设备">Connect</h3><p data-zh="准备兼容开发板和 USB 数据线，使用桌面 Chrome 或 Edge 连接。">Use a supported board, a USB data cable and desktop Chrome or Edge.</p></article>
+        <article class="step"><b>03</b><h3 data-zh="上传并运行">Run</h3><p data-zh="上传程序、查看控制台输出，修改积木后再次尝试。">Upload your program, read console output, change your blocks and try again.</p></article>
+      </div>
+    </section>
+    <section class="closing">
+      <h2 data-zh="从一个想法开始。">Start with an idea.</h2>
+      <p data-zh="不必先学会所有语法，不必先决定使用哪块开发板。">You don't need to learn every Python feature or choose your hardware first.</p>
+      <a class="button primary" href="./editor.html"><span data-zh="打开 PyBlocks 编辑器">Open PyBlocks editor</span><span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>PyBlocks · MIT License</span>
+    <div><a href="https://github.com/lsongdev/pyblocks/blob/main/docs/user-guide.md" data-zh="使用指南">Guide</a><a href="https://github.com/lsongdev/pyblocks/tree/main/examples" data-zh="示例">Examples</a><a href="https://github.com/lsongdev/pyblocks">GitHub</a></div>
+  </footer>
+  <script type="module">
+    const elements = [...document.querySelectorAll('[data-zh]')];
+    const english = elements.map(element => element.textContent);
+    const toggle = document.querySelector('#language');
+    let language = 'en';
+    try { if (localStorage.getItem('pyblocks.language') === 'zh-CN') language = 'zh-CN'; } catch {}
+    function render() {
+      const chinese = language === 'zh-CN';
+      document.documentElement.lang = language;
+      elements.forEach((element, i) => { element.textContent = chinese ? element.dataset.zh : english[i]; });
+      toggle.textContent = chinese ? 'EN' : '中';
+      toggle.setAttribute('aria-label', chinese ? 'Switch to English' : '切换至中文');
+      document.title = chinese ? 'PyBlocks — 用积木编程，让硬件动起来' : 'PyBlocks — Build with blocks. Run real Python.';
+    }
+    toggle.addEventListener('click', () => {
+      language = language === 'en' ? 'zh-CN' : 'en';
+      try { localStorage.setItem('pyblocks.language', language); } catch {}
+      render();
+    });
+    render();
+  </script>
+</body>
 </html>

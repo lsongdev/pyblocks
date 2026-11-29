@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const { JSDOM } = createRequire(import.meta.url)('jsdom');
+const read = name => readFileSync(new URL('../'+name, import.meta.url),'utf8');
+test('product homepage is independent and links directly to the existing editor',()=>{
+  const home=read('index.html'),editor=read('editor.html');
+  assert.match(home, /<h1 id="hero-title">/);
+  assert.match(home, /id="features"/);
+  assert.match(home, /id="boards"/);
+  assert.match(home, /href="\.\/editor\.html"/);
+  assert.doesNotMatch(home, /id="workspace"|src="\/src\/main\.js"|from ['"]blockly/);
+  assert.match(home, /pyblocks\.language/);
+  assert.match(home, /pyblocks\.theme/);
+  assert.match(editor, /class="app-brand" href="\.\/index\.html"/);
+  assert.match(editor, /id="workspace"/);
+  assert.match(editor, /src="\/src\/main\.js"/);
+});
+test('both pages are build inputs and PWA launches the editor without a homepage fallback',()=>{
+  const config=read('vite.config.js');
+  assert.match(config, /home: fileURLToPath\(new URL\('\.\/index\.html'/);
+  assert.match(config, /editor: fileURLToPath\(new URL\('\.\/editor\.html'/);
+  assert.match(config, /start_url: '\.\/editor\.html'/);
+  assert.match(config, /navigateFallback: null/);
+  assert.match(read('src/project/storage.js'), /storageKey = 'pyblocks\.project'/);
+});
+
+test('homepage restores shared preferences and switches both languages without loading the editor',t=>{
+  const dom = new JSDOM(read('index.html'), {url:'https://example.org/pyblocks/', runScripts:'outside-only'});
+  t.after(()=>dom.window.close());
+  const {window}=dom;
+  window.localStorage.setItem('pyblocks.language','zh-CN');
+  window.localStorage.setItem('pyblocks.theme','dark');
+  for(const script of window.document.querySelectorAll('script')) window.eval(script.textContent);
+  assert.equal(window.document.documentElement.lang,'zh-CN');
+  assert.equal(window.document.documentElement.dataset.theme,'dark');
+  assert.match(window.document.querySelector('h1').textContent,/让硬件动起来/);
+  window.document.querySelector('#language').click();
+  assert.equal(window.document.documentElement.lang,'en');
+  assert.equal(window.localStorage.getItem('pyblocks.language'),'en');
+  assert.match(window.document.querySelector('h1').textContent,/Build with blocks/);
+  assert.equal(window.document.querySelector('.hero .primary').href,'https://example.org/pyblocks/editor.html');
+});

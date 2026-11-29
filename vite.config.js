@@ -31,6 +31,14 @@ function offlineAssets() {
 
 export default defineConfig({
   base: './',
+  build: {
+    rolldownOptions: {
+      input: {
+        home: fileURLToPath(new URL('./index.html', import.meta.url)),
+        editor: fileURLToPath(new URL('./editor.html', import.meta.url)),
+      },
+    },
+  },
   plugins: [
     offlineAssets(),
     VitePWA({
@@ -41,7 +49,7 @@ export default defineConfig({
         name: 'PyBlocks',
         short_name: 'PyBlocks',
         description: 'Build MicroPython programs with blocks and connect to your board.',
-        start_url: './',
+        start_url: './editor.html',
         scope: './',
         display: 'standalone',
         theme_color: '#55448c',
@@ -56,8 +64,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,png,svg,gif,cur,mp3,txt}'],
         // Firmware is bundled as static files, fetched on demand, never precached.
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-        // This is a single-page editor, scoped to its deployment directory.
-        navigateFallback: 'index.html',
+        // Each HTML page is precached separately; do not serve the home page for editor navigation.
+        navigateFallback: null,
       },
     }),
   ],

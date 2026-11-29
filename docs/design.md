@@ -52,3 +52,7 @@ The SPIKE slot dialog presents slots 0–19 as a five-column native radio grid, 
 Blocks, Device and Code share the same 64px minimum header height, padding and vertical alignment. Headers may grow when controls wrap in narrow layouts; they do not shrink independently.
 
 The SPIKE confirmation dialog presents a local Hub illustration, detected firmware and RPC versions, and six informational capability tiles in the left column, with program slots, overwrite warning and confirmation actions in the right column. At viewport widths of 760px or less, the columns stack vertically in the same reading order. External peripherals are not inferred to be connected. The native radio grid, cancel/confirm behavior and saved slot preference remain unchanged. The dialog scrolls on short viewports and follows the editor theme.
+
+## Website
+
+The product homepage and editor are separate static pages at `index.html` and `editor.html`. See [website architecture](website.md) and [planned project management](projects.md).

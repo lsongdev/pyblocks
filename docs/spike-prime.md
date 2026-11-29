@@ -4,7 +4,7 @@ The **SPIKE Prime** toolbox group targets the six-port hub with a 5×5 light mat
 
 ## Say hello
 
-1. Open [PyBlocks](https://blocks.lsong.org/) and import [the SPIKE hello project](../examples/spike-hello.blockly.json).
+1. Open [PyBlocks](https://blocks.lsong.org/editor.html) and import [the SPIKE hello project](../examples/spike-hello.blockly.json).
 2. In **SPIKE Prime → Program (runloop)**, **runloop run** automatically wraps its actions in an async function.
 3. Put a generic **wait for … to finish** block inside it, connect the **scroll text** expression and enter a short message.
 4. Click **Upload and run**.

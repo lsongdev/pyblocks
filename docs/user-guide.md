@@ -4,7 +4,7 @@
 
 You do not need to know Python to begin. You will build programs by joining blocks, then see the Python that they make.
 
-[Open PyBlocks](https://blocks.lsong.org/) · [Back to the project](../README.md)
+[Open PyBlocks](https://blocks.lsong.org/editor.html) · [Back to the project](../README.md)
 
 ## Choose your adventure
 
@@ -251,7 +251,7 @@ If you need to start again, save your project first. You can reopen a finished e
 
 ## Setup notes for grown-ups
 
-The activities use the English interface on [PyBlocks](https://blocks.lsong.org/). English and Simplified Chinese can be selected in Settings. A supported desktop browser and HTTPS or localhost are needed for device connections.
+The activities use the English interface on [PyBlocks](https://blocks.lsong.org/editor.html). English and Simplified Chinese can be selected in Settings. A supported desktop browser and HTTPS or localhost are needed for device connections.
 
 ### Firmware installation
 

@@ -1,0 +1,11 @@
+# Documentation
+
+- [Beginner’s guide](user-guide.md): first programs and editor basics.
+- [Firmware installation](firmware.md): supported images, detection and installation.
+- [SPIKE Prime](spike-prime.md) and [M5Stack](m5stack.md): board-specific guides.
+- [Condition events](events.md): synchronous and asyncio event semantics.
+- [Product and device design](design.md): product principles, editor and deployment.
+- [Website architecture](website.md): static pages, navigation and PWA.
+- [Project management](projects.md): future local multi-project design.
+- [API coverage](api/README.md): native APIs and validation status.
+- [Examples](../examples/): importable projects.

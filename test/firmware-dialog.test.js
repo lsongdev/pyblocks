@@ -7,7 +7,7 @@ import { FirmwareDownloadError } from '../src/firmware/image.js';
 import { firmwareFamilies, matchFirmware } from '../src/firmware/catalog.js';
 import { applyLanguage, t } from '../src/i18n/index.js';
 const { JSDOM } = createRequire(import.meta.url)('jsdom');
-const html = readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const html = readFileSync(new URL('../editor.html',import.meta.url),'utf8');
 const images = JSON.parse(readFileSync(new URL('../src/firmware/images.json',import.meta.url)));
 const flush = () => new Promise(resolve => setImmediate(resolve));
 const serial = (chip='ESP32',flashSize='8MB') => ({transport:'serial',chip,flashSize});

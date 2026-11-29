@@ -3,7 +3,7 @@
   <h1>PyBlocks</h1>
   <p><strong>Build with blocks. Run real MicroPython.</strong></p>
   <p>A browser-based programming workspace for ESP32, Matrix:bit, micro:bit, and Raspberry Pi Pico.</p>
-  <p><a href="https://blocks.lsong.org/"><strong>Open the editor →</strong></a> · <a href="docs/user-guide.md">Beginner’s guide</a> · <a href="examples/">Examples</a></p>
+  <p><a href="https://blocks.lsong.org/">Website</a> · <a href="https://blocks.lsong.org/editor.html"><strong>Open the editor →</strong></a> · <a href="docs/user-guide.md">Beginner’s guide</a> · <a href="examples/">Examples</a></p>
   <a href="https://github.com/lsongdev/pyblocks/actions/workflows/pages.yml"><img src="https://github.com/lsongdev/pyblocks/actions/workflows/pages.yml/badge.svg" alt="GitHub Pages deployment status"></a>
 </div>
 
@@ -23,7 +23,7 @@ Write programs first and choose hardware later. All supported hardware capabilit
 
 ## Quick start
 
-1. Open **[blocks.lsong.org](https://blocks.lsong.org/)** in desktop Chrome or Edge.
+1. Open **[the editor](https://blocks.lsong.org/editor.html)** in desktop Chrome or Edge.
 2. Connect your board over USB. If needed, click **Install MicroPython firmware** and select your board. Installation replaces existing programs and files; back up first.
 3. Start with the default **Say hello** blocks or open an [example project](examples/).
 4. In the **Device** panel, click **Upload and run**, select the serial port, and read the console output. The **Code** panel below can be expanded or collapsed independently.
@@ -50,6 +50,8 @@ npm run dev
 ```
 
 `npm test` runs the automated checks; `npm run build` creates the production site in `dist/`. Firmware preparation runs automatically before development and builds. Pushes to `main` deploy to GitHub Pages.
+
+The static product homepage is `index.html`; the editor is `editor.html`. See the [website architecture](docs/website.md) and [documentation index](docs/README.md).
 
 Block definitions and Python generators live in `src/blocks/`, editor UI in `src/editor/`, device communication in `src/device/`, and installers in `src/firmware/`.
 

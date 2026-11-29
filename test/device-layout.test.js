@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 test('device panel keeps device actions and identity in its header, clear in console', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
   const panel = html.slice(html.indexOf('id="device-panel"'), html.indexOf('id="output-resizer"'));
   const header = panel.match(/<div class="device-heading-actions"[^>]*>([\s\S]*?)<\/div>/)[1];
   assert.match(header, /id="serial-connect"[\s\S]*id="upload"/);
@@ -24,7 +24,7 @@ test('device panel keeps device actions and identity in its header, clear in con
 });
 
 test('SPIKE program slot uses a labelled native radio grid, not a dropdown', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
   assert.match(html, /<fieldset id="spike-slot-fieldset">[\s\S]*?<legend[^>]*>Program slot<\/legend>[\s\S]*?id="spike-device-slot" class="spike-slot-grid"/);
   assert.doesNotMatch(html, /<select id="spike-device-slot"/);
 });
@@ -53,7 +53,7 @@ test('collapsed code panel preserves the same gap as the expanded splitter', () 
 });
 
 test('all code actions live in the code header without an extra synchronization row', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
   const panel = html.slice(html.indexOf('id="code-panel"'), html.indexOf('</main>'));
   const header = panel.match(/<div class="code-actions">([\s\S]*?)<\/div>/)[1];
   assert.match(header, /id="use-block-code"[\s\S]*id="download"[\s\S]*id="toggle-code"/);
@@ -62,7 +62,7 @@ test('all code actions live in the code header without an extra synchronization 
 });
 
 test('project feedback is a subtitle in the blocks header, not a separate row', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
   const panel = html.slice(html.indexOf('id="blocks-panel"'), html.indexOf('id="panel-resizer"'));
   assert.match(panel, /class="panel-heading"[\s\S]*?class="project-meta"[\s\S]*?id="workspace-label"[\s\S]*?id="project-status"[\s\S]*?<\/div>[\s\S]*?class="code-actions project-actions"/);
   assert.equal(panel.split('id="project-status"').length, 2);
@@ -72,7 +72,7 @@ test('project feedback is a subtitle in the blocks header, not a separate row', 
 });
 
 test('SPIKE confirmation presents identity, six informational capabilities, slots and actions', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
   const dialog = html.slice(html.indexOf('id="spike-device-dialog"'), html.indexOf('id="firmware-dialog"'));
   assert.match(dialog, /class="spike-device-summary"[\s\S]*?id="spike-device-version"[\s\S]*?id="spike-device-protocol"[\s\S]*?class="spike-device-detected"/);
   const features = dialog.match(/<ul class="spike-capability-grid">([\s\S]*?)<\/ul>/)[1];
@@ -84,7 +84,7 @@ test('SPIKE confirmation presents identity, six informational capabilities, slot
 });
 
 test('SPIKE dialog places overview and deployment side by side, stacking on narrow screens', () => {
-  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
   const dialog = html.slice(html.indexOf('id="spike-device-dialog"'), html.indexOf('id="firmware-dialog"'));
   const overview = dialog.slice(dialog.indexOf('class="spike-dialog-overview"'), dialog.indexOf('class="spike-dialog-deployment"'));
   const deployment = dialog.slice(dialog.indexOf('class="spike-dialog-deployment"'));
