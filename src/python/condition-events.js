@@ -14,16 +14,18 @@ export const conditionEventRuntime = `def _condition_sample(state, current, stab
     return False
 `;
 
-export const asyncConditionRuntime = `async def _watch_condition(read, delay, handler, interval_ms):
-    state = []
-    while True:
-        if _condition_sample(state, read(), delay):
-            await handler()
-        await _asyncio.sleep_ms(interval_ms)
-
-async def _condition_main(main=None):
-    tasks = [_watch_condition(read, delay, handler, _condition_interval) for read, delay, handler in _condition_specs]
-    if main is not None:
-        tasks.insert(0, main)
-    await _asyncio.gather(*tasks)
+// First sample establishes a baseline; each detector has independent state.
+export const changeRuntime = `def _event_change(state, current, mode):
+    if mode != "change":
+        current = bool(current)
+    if not state:
+        state.append(current)
+        return False
+    previous = state[0]
+    state[0] = current
+    if mode == "rise":
+        return not previous and current
+    if mode == "fall":
+        return previous and not current
+    return previous != current
 `;

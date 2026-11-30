@@ -82,7 +82,7 @@ test('V2 logo touch works as a Boolean condition and uses the generic condition 
     CONDITION:{block:{type:'microbit_logo_is_touched'}},
     DO:{block:{type:'microbit_clear_display'}},
   }});
-  assert.match(event, /if _condition_sample\(_condition_state, _microbit.pin_logo.is_touched\(\), 0\):\n  _microbit_display.clear\(\)/);
+  assert.match(event, /if _microbit.pin_logo.is_touched\(\):\n    _microbit_display.clear\(\)/);
   assert.doesNotMatch(event, /while True|_run_condition_events/);
 
 });

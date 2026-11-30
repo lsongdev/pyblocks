@@ -1,121 +1,49 @@
-# Condition events
+# Explicit condition events
 
-The **Events** category provides two blocks with different execution models. Choose explicitly; there is no event runner container, board detection or project scheduling setting. SPIKE keeps its own runloop blocks.
+Public Events blocks define independent synchronous handlers and a single explicit **check all events** statement. Each check evaluates each Boolean condition once, in definition order; every true result invokes its body. No hidden edge detection, debounce, scheduler, hardware update, or runtime registration table.
 
-| Block | Behavior | Use |
-| --- | --- | --- |
-| **when condition … is met, execute** | Checks once when reached, remembering previous state | Put inside your own loop; portable to standard micro:bit firmware |
-| **when condition … is met, execute asynchronously** | Independent asyncio polling task | Standalone listener for firmware with asyncio, such as the project's ESP32/UIFlow2 builds |
+- **When condition … is met** is a top-level definition, not a statement in a loop.
+- **Check all events** calls the generated ordinary Python update_events function once. With no events it does nothing.
+- **Value changed / became true / became false** returns Boolean, remembers a separate previous sample per block, and initially returns false. Use it anywhere a Boolean fits. It does not require a clock.
+- **Debounced rising edge** is optional and explicitly uses firmware utime.ticks_ms/ticks_diff. The first sample records the initial state, then a stable false-to-true transition triggers once.
+- Consuming Boolean sources (micro:bit was_pressed, rotary encoder left/right) go directly into the condition socket; consecutive true samples are separate events.
 
-The async block does not install asyncio or check the board model. Selecting compatible firmware is the user's responsibility.
+## micro:bit
 
-## Synchronous: share your own loop
+Define one event per button using the native was_pressed reader, then put one check-all-events statement inside the micro:bit **every N ms** block, which directly calls the native run_every(callback, ms=N) API. This requires compatible V2 firmware. For other firmware, put check-all-events inside an ordinary main loop instead.
 
-The synchronous block has normal previous/next connections. Each execution evaluates the condition exactly once, updates its own edge/debounce state, optionally executes the body, and returns control. It adds no loop, delay, scheduler or hardware update.
+```python
+import microbit as _microbit
 
-```text
-M5Stack initialize
-repeat forever
-    M5Stack update
-    read sensor data
-    when condition [M5Stack button A isPressed] is met, execute
-        print "A pressed"
-    wait 50 ms
+def on_a():
+    if _microbit.button_a.was_pressed():
+        print("A pressed")
+
+def on_b():
+    if _microbit.button_b.was_pressed():
+        print("B pressed")
+
+def update_events():
+    on_a()
+    on_b()
+
+_microbit.run_every(update_events, ms=20)
+while True:
+    _microbit.sleep(100)
 ```
 
-This lets sensor reads, display work, explicit updates and several conditions share one loop. You control how often checks run. Put one-time initialization before the loop. A check placed outside any loop runs only once; its first evaluation records the initial state and does not trigger.
+The timer only schedules the callback; it is independent of events. Keep the program active and callbacks short. An uncaught callback exception cancels scheduling. This is not a thread or a hard real-time guarantee. See [native API](https://microbit-micropython.readthedocs.io/en/v2-docs/microbit.html).
 
-Examples:
+## Other boards
 
-- [Micro:bit button in a polling loop](../examples/microbit-condition-events.blockly.json)
-- [M5Stick-C sensor reads plus a synchronous button check](../examples/m5-sync-sensors.blockly.json)
+The same definitions and check statement may be used in an ordinary loop or an explicit yielding asyncio loop. M5Stack updates remain explicit. No asyncio loop starts automatically. Public handlers remain synchronous; SPIKE's existing native async listeners are unchanged. Choose one scheduling location per program to avoid concurrent consumption. Slow handlers delay later checks, and brief unsampled changes can be missed. GPIO IRQ latching and encoder capture remain separate hardware capabilities.
 
-Each block has separate state that persists for the lifetime of the program, including repeated calls to a procedure containing that block. The first sample occurs when execution first reaches the block, not before hardware initialization. Conditions and actions are generated inline, so procedure parameters and normal loop/control-flow scope remain available. The body is synchronous; awaited operations are rejected.
+## Explicit start shortcuts
 
-Checks are evaluated in normal program order. An earlier handler can therefore affect a later condition. Slow handlers delay the next check, just like any other synchronous statement.
+Each platform's **start checking events every N ms** uses the same update_events function. The micro:bit V2 shortcut calls native run_every(update_events, ms=N), registers and returns. The asyncio shortcut at top level runs an infinite coroutine with asyncio.run; inside an existing async program it schedules that coroutine with create_task. Keep the main coroutine alive. The SPIKE shortcut at top level runs a periodic coroutine through runloop.run; directly inside SPIKE run tasks it adds a concurrent coroutine to that same runloop.run call. Do not nest event loops. Use one event-checking schedule per program.
 
-## Asynchronous: independent listeners
+The general asyncio **run asynchronously every N ms** block uses the same scheduling pattern with a user-defined async body. Each iteration runs immediately, awaits completion, then sleeps; it is a fixed delay rather than a hard real-time period. The shortcuts clamp asyncio/SPIKE sleep intervals to at least 1 ms. No public event implicitly starts a scheduler.
 
-Place the async block independently at the top level. Generated code defines handlers, runs ordinary setup, then automatically starts the asyncio listeners. No extra run block is required when listeners alone suffice.
+See the micro:bit, Matrix:bit and M5 examples under examples/. Old inline/automatic async condition event projects are not migrated; replace their events with independent definitions, explicit checks, and an explicit edge detector if required.
 
-For M5Stack, hardware updates still belong to the user's program. For example:
-
-```text
-M5Stack initialize
-asyncio run
-    repeat forever
-        M5Stack update
-        await (asyncio sleep 10 ms)
-
-when condition [M5Stack button A isPressed] is met, execute asynchronously
-    print "A pressed"
-```
-
-The single explicit asyncio entry and async listeners share one asyncio loop. Put setup before that entry. Use at most one explicit entry with async condition events; additional tasks can be created inside it. Without async condition events, existing asyncio run blocks retain their behavior.
-
-### Put your main loop inside the asyncio entry, and only await inside it
-
-This is the most common reason an async event never fires. The listeners are only started by the automatically appended `asyncio run (…)`, which runs **after** all top-level code. Two rules:
-
-1. **Your main loop must live inside `asyncio run`, not at the top level.** A top-level `repeat forever` never returns, so the appended entry is never reached and no listener is ever started. Place the loop (including `M5Stack update`) inside the `asyncio run` block so it becomes a concurrent task gathered alongside the listeners.
-2. **Inside that loop, yield with `await (asyncio sleep)`, never a blocking `wait`.** asyncio is cooperative: a task only yields at an `await`. A `repeat forever` that uses the ordinary **wait N ms** (`time.sleep_ms`) — or any other blocking call — holds the single loop forever, so the listener task never gets to poll, even though it was started. Use **await (asyncio sleep)** so control returns to the scheduler between updates.
-
-Wrong — the loop blocks and the button is never seen:
-
-```text
-M5Stack initialize
-repeat forever            # top level: appended asyncio run is unreachable
-    M5Stack update
-    wait 100 ms           # blocking sleep: would also starve listeners
-
-when condition [M5Stack button A isPressed] is met, execute asynchronously
-    print "A pressed"
-```
-
-Right — the loop is a task and yields each iteration:
-
-```text
-M5Stack initialize
-asyncio run
-    repeat forever
-        M5Stack update
-        await (asyncio sleep 10 ms)
-
-when condition [M5Stack button A isPressed] is met, execute asynchronously
-    print "A pressed"
-```
-
-Rule of thumb: **async events → main loop inside `asyncio run` with `await (asyncio sleep)`; synchronous events → check inside your ordinary top-level loop with a normal `wait`.** The synchronous block exists precisely for the latter case and needs no asyncio at all.
-
-- [Matrix:bit async button with 25 ms debounce](../examples/matrixbit-condition-events.blockly.json)
-- [M5Stack async button with explicit updates](../examples/m5-condition-events.blockly.json)
-
-Each listener polls every **10 ms while idle**. An awaited handler lets other tasks proceed. While its handler is active, that listener does not poll or invoke itself again; brief changes during it may be missed. Blocking code still blocks the entire asyncio loop.
-
-Synchronous checks may also be used inside a user-controlled async task's loop; they do not create another scheduler. Only the async event block is restricted to the top level.
-
-## Shared trigger and debounce rules
-
-- Conditions are re-evaluated, not captured as Boolean snapshots.
-- A false-to-true transition triggers once. Holding true does not repeat it.
-- An initially true condition must become stably false before it can trigger.
-- **Stable time** is explicit debounce in milliseconds, applied to both transitions. **0** adds none. **25 ms** retains the former Matrix:bit event debounce setting; it is not a native GPIO feature.
-- State is independent for each block, even when blocks read the same input.
-- There are no hardware interrupts or implicit hardware updates. Errors are not silently swallowed.
-- Short changes between checks may be missed. For synchronous checks, your loop determines the sampling interval. In both modes, update and handler execution affect timing.
-
-The edge detector uses `utime.ticks_ms()` and `ticks_diff()` for wrap-safe debounce. It does not read hardware before its first actual check.
-
-Use current-state readers (`is_pressed()`, `isPressed()`, touch comparisons), not readers that consume event history, such as micro:bit `was_pressed()`, when independent checks must observe the same state.
-
-The specialized Micro:bit/Matrix:bit button and touch events have been replaced; native state readers remain. Matrix:bit exposes an A/B button block in Pins, while its PYTHON touch keys use generic TouchPad blocks through the pin mapping. Older saved event and board-specific touch/button blocks are not automatically migrated.
-
-## Validation
-
-Automated checks cover bounce, held states, release/re-press, initial true state, tick wrap, independent states, sensor sampling and explicit updates in the same user loop, procedure parameters, first-sample timing, callback globals and both languages. Async simulations verify other listeners can progress during an awaited handler, with and without an explicit asyncio entry. The shared condition events have not yet been verified on physical boards.
-
-## Consuming hardware events is different from checking a condition
-
-The rotary encoder component in Pins collects CLK/DT changes with `machine.Pin.irq` and decodes complete quadrature cycles. Its left/right Boolean readers **consume one pending step**, unlike button current-state readers. Use them directly in ordinary `if` statements in a main loop or a yielding asyncio task. Do not wrap them in the condition-edge/debounce blocks: an initial true or two consecutive true reads would be suppressed by edge detection. The IRQ only updates the decoder and pending cursors; user code runs in the chosen main or async loop. There is no additional event runner.
-
-The first implementation requires compatible MicroPython `machine.Pin.irq` firmware, not standard micro:bit or SPIKE. See [rotary encoder](encoder.md). Board-specific input acquisition and the application scheduling model are separate responsibilities.
+Automated generation and simulated runtime tests cover plain Boolean events, change detection, debounce, explicit scheduling and micro:bit native API calls. Physical timing and callback behavior require board testing.

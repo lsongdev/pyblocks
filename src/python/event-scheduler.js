@@ -1,42 +1,28 @@
-import { pythonGenerator } from 'blockly/python';
-import { PythonBlockError } from './errors.js';
-import { t } from '../i18n/index.js';
-import { conditionEventRuntime, asyncConditionRuntime } from './condition-events.js';
+import { Names } from 'blockly/core';
 
+// Generation-time collection only, no runtime registration or scheduling.
 const states = new WeakMap();
 function state(g) {
-  if (!states.has(g.definitions_)) states.set(g.definitions_, { entries: [], calls: [] });
+  if (!states.has(g.definitions_)) states.set(g.definitions_, {
+    name: g.nameDB_.getDistinctName('update_events', Names.NameType.PROCEDURE),
+    entries: [],
+  });
   return states.get(g.definitions_);
 }
-export function registerCondition(g, entry) {
-  const s = state(g);
-  s.entries.push(entry);
+function emit(g, s) {
+  g.definitions_['event_update_' + s.name] = 'def ' + s.name + '():\n' +
+    (s.entries.length ? s.entries.map(name => g.INDENT + name + '()\n').join('') : g.INDENT + 'pass\n');
 }
-// Resolve only generated call markers, never rewrite user code or Python literals.
-export function asyncioEntry(g, invocation) {
+export function registerCondition(g, name) {
   const s = state(g);
-  const marker = `\0pyblocks_async_entry_${s.calls.length}\0`;
-  s.calls.push({ marker, invocation });
-  return marker + '\n';
+  s.entries.push(name);
+  emit(g, s);
 }
-pythonGenerator.addReservedWords('_asyncio,_condition_time,_condition_sample,_watch_condition,_condition_main,_condition_specs,_condition_interval');
-const finish = pythonGenerator.finish;
-pythonGenerator.finish = function (code) {
-  const s = states.get(this.definitions_);
-  if (!s) return finish.call(this, code);
-  const active = s.entries.length > 0;
-  if (active) {
-    if (s.calls.length > 1) throw new PythonBlockError(t('eventsEntryConflict'));
-    this.definitions_.import_condition_time = 'import utime as _condition_time';
-    this.definitions_.condition_edges = conditionEventRuntime;
-    this.definitions_.condition_runner = asyncConditionRuntime;
-    const entries = s.entries.join(',\n' + this.INDENT);
-    this.definitions_.import_asyncio = 'import asyncio as _asyncio';
-    this.definitions_.condition_specs = `_condition_interval = 10\n_condition_specs = [\n${this.INDENT}${entries}\n]`;
-    if (!s.calls.length) code += '\n_asyncio.run(_condition_main())\n';
-  }
-  for (const { marker, invocation } of s.calls) {
-    code = code.replace(marker, `_asyncio.run(${active ? `_condition_main(${invocation})` : invocation})`);
-  }
-  return finish.call(this, code);
-};
+export function updateEventsName(g) {
+  const s = state(g);
+  emit(g, s);
+  return s.name;
+}
+export function updateEvents(g) {
+  return updateEventsName(g) + '()\n';
+}

@@ -12,6 +12,6 @@ Reference: [micro:bit MicroPython documentation](https://microbit-micropython.re
 | radio | Power/config/reset, text/bytes send and receive, full receive, buffers | Further radio configuration with native limits |
 | music and speaker | Pitch, play, built-in tunes, stop, tempo, volume, V2 speaker power | Additional music/audio capabilities |
 | microphone | V2 sound level, current/event history, thresholds | V2-only; verify exact firmware |
-| system | Temperature, running time | sleep/reset/panic and filesystem/runtime differences |
+| system | Temperature, running time, V2 native run_every callback | sleep/reset/panic and filesystem/runtime differences |
 
 V1/V2 do not have identical peripherals or storage. Do not map native micro:bit pins to machine.Pin; the micro:bit APIs are distinct. See [firmware](../firmware.md) for installed versions.

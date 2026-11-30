@@ -12,7 +12,7 @@ const b = (type, fields = {}, inputs = {}) => ({ type, fields, inputs: Object.fr
 const num = NUM => b('math_number', { NUM });
 const text = TEXT => b('text', { TEXT });
 const print = TEXT => b('text_print', {}, { TEXT });
-const when = (CONDITION, DO, STABLE = 0) => b('events_when', { STABLE }, { CONDITION, DO });
+const when = (CONDITION, DO) => b('events_when', {}, { CONDITION, DO });
 function chain(...blocks) { blocks.slice(0, -1).forEach((block, i) => { block.next = { block: blocks[i + 1] }; }); return blocks[0]; }
 function generate(blocks, variables = []) {
   const workspace = new Blockly.Workspace();
@@ -84,172 +84,139 @@ assert fast() is False and slow() is True
 `);
 });
 
-test('synchronous events check once inside a user sensor loop, retain state and return control', () => {
-  const variables = [{id:'count',name:'按下次数'},{id:'sensor',name:'最新读数'}];
-  const get = () => b('variables_get',{VAR:{id:'count'}});
-  const left = when(b('m5_button',{BUTTON:'BtnA',METHOD:'isPressed'}),chain(
-    b('variables_set',{VAR:{id:'count'}},{VALUE:b('math_arithmetic',{OP:'ADD'},{A:get(),B:num(1)})}), print(text('left')),
-  ));
-  const right = when(b('m5_button',{BUTTON:'BtnB',METHOD:'isPressed'}),print(text('right')));
-  const loop = b('controls_repeat_ext',{}, {TIMES:num(7),DO:chain(
-    b('m5_update'),
-    b('variables_set',{VAR:{id:'sensor'}},{VALUE:b('m5_stick_accel',{AXIS:'Z'})}),left,right,
-  )});
-  const code = generate([chain(b('variables_set',{VAR:{id:'count'}},{VALUE:num(0)}),b('m5_begin'),loop,print(text('done')))],variables);
-  assert.doesNotMatch(code,/global 按下次数|asyncio|runloop|while True|sleep_ms|def _on_condition/);
-  assert.equal(code.match(/_m5.update\(\)/g)?.length,1);
-  const output = python(`import sys, types
-step = -1
-samples = []
-states = [(True,False),(True,False),(False,False),(True,True),(True,True),(False,True),(True,False)]
-class Button:
-    def __init__(self,index): self.index=index
-    def isPressed(self): return states[step][self.index]
-def update():
-    global step
-    step += 1
-def accel():
-    samples.append(step)
-    return (0,0,step)
-sys.modules['M5'] = types.SimpleNamespace(begin=lambda:None,update=update,BtnA=Button(0),BtnB=Button(1),Imu=types.SimpleNamespace(getAccel=accel))
-sys.modules['utime'] = types.SimpleNamespace(ticks_ms=lambda:step*10,ticks_diff=lambda a,b:a-b)
-${code}
-assert 按下次数 == 2, 按下次数
-assert 最新读数 == 6
-assert samples == list(range(7))
-`);
-  assert.equal(output.trim(),'left\nright\nleft\ndone');
-  assert.doesNotMatch(generate([when(b('m5_button'),print(text('press')))]),/\.update\(/);
+
+test('event definitions and explicit updates use plain if checks, including consecutive true readings', () => {
+  const left = when(b('microbit_button_was_pressed',{BUTTON:'a'}),print(text('A')));
+  const right = when(b('microbit_button_was_pressed',{BUTTON:'b'}),print(text('B')));
+  const code = generate([b('events_update'),left,right,b('events_update')]);
+  assert.doesNotMatch(code,/asyncio|utime|while True|run_every|_condition_sample/);
+  const output = python([
+    'import sys, types',
+    'class Button:',
+    '    def was_pressed(self): return True',
+    "sys.modules['microbit'] = types.SimpleNamespace(button_a=Button(),button_b=Button())",
+    code,
+  ].join('\n'));
+  assert.equal(output.trim(),['A','B','A','B'].join('\n'));
 });
 
-test('async listeners stay top-level while synchronous checks can be nested', () => {
-  assert.doesNotThrow(()=>generate([b('controls_repeat_ext',{}, {TIMES:num(2),DO:when(b('logic_boolean'),print(text('x')))})]));
-  assert.throws(()=>generate([b('controls_repeat_ext',{}, {TIMES:num(2),DO:{...when(b('logic_boolean'),print(text('x'))),type:'events_when_async'}})]),/previous/);
-  assert.throws(()=>generate([when(b('logic_boolean'),b('python_await',{}, {VALUE:b('asyncio_sleep')}))]),/async/);
+test('event definition does not run until explicitly checked', () => {
+  const code = generate([when(b('logic_boolean',{BOOL:'TRUE'}),print(text('event')))]);
+  assert.equal(python(code),'');
+  assert.equal(python(generate([b('events_update')])),'');
   assert.throws(()=>generate([b('events_when')]),/condition/);
-  assert.doesNotMatch(generate([print(text('plain'))]),/_run_condition_events|_condition_time/);
-  assert.match(generate([when(b('logic_boolean'),print(text('ok')))]),/print\('ok'\)/);
+  assert.throws(()=>generate([when(b('logic_boolean'),b('python_await',{}, {VALUE:b('asyncio_sleep')}))]),/async/);
 });
 
-test('generic events compile for all state sources in both languages without touching SPIKE', () => {
+test('event handlers mutate globals and later checks see changes', () => {
+  const variables = [{id:'count',name:'count'}];
+  const set = b('variables_set',{VAR:{id:'count'}},{VALUE:num(7)});
+  const get = b('variables_get',{VAR:{id:'count'}});
+  const code = generate([when(b('logic_boolean',{BOOL:'TRUE'}),set),
+    when(b('logic_compare',{OP:'EQ'},{A:get,B:num(7)}),print(text('seen'))), b('events_update')],variables);
+  assert.match(code,/global count/);
+  assert.equal(python(code).trim(),'seen');
+});
+
+test('explicit change readers are independent and do not require a clock', () => {
+  const v = [{id:'flag',name:'flag'}];
+  const change = mode => b('events_change',{MODE:mode},{VALUE:b('variables_get',{VAR:{id:'flag'}})});
+  const code = generate([when(change('rise'),print(text('rise'))),
+    when(change('fall'),print(text('fall'))),when(change('change'),print(text('change')))],v);
+  assert.doesNotMatch(code,/utime/);
+  const name = code.match(/def (update_events\w*)\(\):/)[1];
+  assert.equal(python(code + '\nfor flag in [False, True, True, False, False, True]:\n    '+name+'()\n').trim(),
+    ['rise','change','fall','change','rise','change'].join('\n'));
+});
+
+test('microbit native run_every registers explicitly and consumes consecutive button events', () => {
+  const code = generate([b('microbit_run_every',{}, {MS:num(20),DO:b('events_update')}),
+    when(b('microbit_button_was_pressed',{BUTTON:'a'}),print(text('A')))]);
+  assert.match(code,/_microbit.run_every\(_microbit_periodic, ms=int\(20\)\)/);
+  assert.doesNotMatch(code,/asyncio|utime|while True/);
+  const output = python([
+    'import sys, types',
+    'callbacks=[]',
+    'class Button:',
+    '    def was_pressed(self): return True',
+    'def run_every(callback, ms):',
+    '    assert ms == 20',
+    '    callbacks.append(callback)',
+    "sys.modules['microbit'] = types.SimpleNamespace(button_a=Button(),run_every=run_every)",
+    code,
+    'assert len(callbacks) == 1',
+    'callbacks[0]()',
+    'callbacks[0]()',
+  ].join('\n'));
+  assert.equal(output.trim(),'A\nA');
+});
+
+test('toolbox and current examples generate in both languages', () => {
   for (const language of ['en','zh-CN']) {
     applyLanguage(language);
     const toolbox = JSON.stringify(createToolbox());
-    for (const old of ['microbit_on_button_pressed','matrixbit_on_button_pressed','matrixbit_on_touch','microbit_on_logo_touched']) assert.ok(!toolbox.includes(old));
-    assert.ok(toolbox.includes('spike_on_condition'));
-    for (const condition of [b('microbit_button_is_pressed'),b('microbit_logo_is_touched'),b('matrixbit_button_is_pressed',{BUTTON:'a'}),b('touchpad_is_touched',{}, {PIN:b('matrixbit_pin_number',{PIN:'23'}), THRESHOLD:num(400)}),b('m5_button')]) {
-      const code = generate([when(condition,print(text('event')),25)]);
-      python(`compile(${JSON.stringify(code)}, '<events>', 'exec')`);
-    }
+    for (const type of ['events_when','events_update','events_change','microbit_run_every','spike_on_condition','asyncio_run_every','asyncio_start_events','microbit_start_events','spike_start_events']) assert.ok(toolbox.includes(type));
+    assert.ok(!toolbox.includes('events_when_async'));
     for (const file of ['microbit-condition-events','matrixbit-condition-events','m5-condition-events','m5-sync-sensors']) {
-      const project = JSON.parse(readFileSync(new URL(`../examples/${file}.blockly.json`, import.meta.url)));
+      const project = JSON.parse(readFileSync(new URL('../examples/'+file+'.blockly.json', import.meta.url)));
       const code = generate(project.workspace.blocks.blocks, project.workspace.variables);
-      python(`compile(${JSON.stringify(code)}, '<example>', 'exec')`);
+      python('compile('+JSON.stringify(code)+', "<example>", "exec")');
     }
   }
   applyLanguage('en');
 });
 
-test('async condition listeners cooperate, re-arm and share an optional explicit asyncio entry', () => {
-  for (const foreground of [false,true]) {
-    const left = when(b('m5_button',{BUTTON:'BtnA'}),chain(print(text('left')),b('python_await',{}, {VALUE:b('asyncio_sleep',{UNIT:'MS'},{DURATION:num(1000)})})));
-    const right = when(b('m5_button',{BUTTON:'BtnB'}),print(text('right')));
-    left.type = right.type = 'events_when_async';
-    const blocks = [left,right];
-    if (foreground) blocks.push(b('asyncio_run',{}, {DO:print(text('main'))}));
-    const code = generate(blocks);
-    assert.equal(code.match(/_asyncio.run\(/g)?.length,1);
-    assert.doesNotMatch(code,/\x00|pyblocks_async_entry/);
-    assert.doesNotMatch(code,/\.update\(/);
-    python(`import sys, types, asyncio, time
-state = [False, False]
-events = []
-started = None
-release = None
-def print(value): events.append(value)
-class Done(Exception): pass
-async def sleep_ms(ms):
-    if ms == 1000:
-        started.set()
-        await release.wait()
-    else:
-        await asyncio.sleep(0)
-async def settle():
-    for _ in range(15): await asyncio.sleep(0)
-async def driver():
-    await settle()
-    state[0] = True
-    await started.wait()
-    assert events.count('left') == 1, events
-    state[1] = True
-    await settle()
-    assert events.count('right') == 1, events  # left handler is still waiting
-    assert events.count('left') == 1, events
-    state[0] = state[1] = False
-    release.set()
-    await settle()
-    state[0] = True
-    await settle()
-    assert events.count('left') == 2, events
-    assert events.count('main') == ${foreground ? 1 : 0}, events
-    raise Done()
-original_run = asyncio.run
-def run(coro):
-    async def together():
-        global started, release
-        started, release = asyncio.Event(), asyncio.Event()
-        try: await asyncio.gather(coro, driver())
-        except Done: pass
-    original_run(together())
-asyncio.run = run
-asyncio.sleep_ms = sleep_ms
-class Button:
-    def __init__(self,index): self.index=index
-    def isPressed(self): return state[self.index]
-sys.modules['M5'] = types.SimpleNamespace(BtnA=Button(0),BtnB=Button(1))
-sys.modules['utime'] = types.SimpleNamespace(ticks_ms=lambda:int(time.monotonic()*1000),ticks_diff=lambda a,b:a-b)
-${code}`);
+test('microbit start-events registers the common update function', () => {
+  const code = generate([b('microbit_start_events', {}, {MS:num(20)}),
+    when(b('logic_boolean',{BOOL:'TRUE'}),print(text('event')))]);
+  assert.match(code, /_microbit\.run_every\(update_events\w*, ms=int\(20\)\)/);
+  assert.equal(python([
+    'import sys, types',
+    "sys.modules['microbit'] = types.SimpleNamespace(run_every=lambda callback, ms: (callback(), callback()))",
+    code,
+  ].join('\n')).trim(), 'event\nevent');
+});
+test('asyncio and SPIKE shortcuts use a single explicit scheduler and common event checks', () => {
+  for (const [start, run, module] of [['asyncio_start_events','asyncio_run','_asyncio'],['spike_start_events','spike_run','_spike_runloop']]) {
+    const block = () => b(start, {}, {MS:num(20)});
+    const event = () => when(b('logic_boolean',{BOOL:'TRUE'}),print(text('event')));
+    const standalone = generate([block(),event()]);
+    const nested = generate([b(run,{}, {DO:block()}),event()]);
+    for (const code of [standalone,nested]) {
+      assert.equal(code.match(new RegExp(module+'\\.run\\(', 'g'))?.length,1);
+      assert.match(code,/update_events\w*\(\)\n\s+await /);
+      python('compile('+JSON.stringify(code)+', "<events>", "exec")');
+    }
+    const output = python([
+      'import sys, types, asyncio',
+      'class Done(Exception): pass',
+      'calls=0',
+      'async def sleep_ms(ms):',
+      '    global calls',
+      '    assert ms == 20',
+      '    calls += 1',
+      '    if calls == 2: raise Done()',
+      '    await asyncio.sleep(0)',
+      'original_run = asyncio.run',
+      'def run(*tasks):',
+      '    async def main(): await asyncio.gather(*tasks)',
+      '    try: original_run(main())',
+      '    except Done: pass',
+      'asyncio.sleep_ms = sleep_ms',
+      'asyncio.run = run',
+      "sys.modules['runloop'] = types.SimpleNamespace(run=run, sleep_ms=sleep_ms)",
+      standalone,
+    ].join('\n'));
+    assert.equal(output.trim(),'event\nevent');
   }
 });
-
-test('scheduling is an explicit block choice and conflicting loops produce actionable errors', () => {
-  const sync = () => when(b('logic_boolean'),print(text('sync')));
-  const asyncEvent = () => ({...when(b('logic_boolean'),print(text('async'))),type:'events_when_async'});
-  assert.doesNotThrow(()=>generate([sync(),asyncEvent()]));
-  assert.doesNotThrow(()=>generate([b('asyncio_run',{}, {DO:sync()})]));
-  assert.throws(()=>generate([asyncEvent(),b('asyncio_run'),b('asyncio_run')]),/at most one/);
-  // No board-name checks: choosing the async block is the user's responsibility.
-  const microbit = {...when(b('microbit_button_is_pressed'),print(text('chosen'))),type:'events_when_async'};
-  assert.match(generate([microbit]),/import asyncio/);
-  const literal = generate([b('asyncio_run',{}, {DO:print(text('# __pyblocks_async_entry_0__'))})]);
-  assert.match(literal,/print\('# __pyblocks_async_entry_0__'\)/);
-});
-
-test('synchronous checks use procedure parameters directly and first sample only when reached', () => {
-  const parameter = {id:'flag',name:'状态'};
-  const event = when(b('variables_get',{VAR:{id:'flag'}}),print(text('hit')));
-  const code = generate([{
-    type:'procedures_defnoreturn',fields:{NAME:'检查'},extraState:{params:[parameter]},inputs:{STACK:{block:event}},
-  }],[parameter]);
-  assert.match(code,/def 检查\(状态\):/);
-  assert.doesNotMatch(code,/lambda: 状态|def _on_condition/);
-  const output = python(`import sys, types
-reads = 0
-def tick():
-    global reads
-    reads += 1
-    return reads
-sys.modules['utime'] = types.SimpleNamespace(ticks_ms=tick,ticks_diff=lambda a,b:a-b)
-${code}
-assert reads == 0
-检查(True)
-检查(True)
-检查(False)
-检查(True)
-检查(True)
-检查(False)
-检查(True)
-assert reads == 7
-`);
-  assert.equal(output.trim(),'hit\nhit');
+test('generic asyncio periodic action is independent of events', () => {
+  const action = () => b('asyncio_run_every', {}, {MS:num(25),DO:print(text('tick'))});
+  const top = generate([action()]);
+  const nested = generate([b('asyncio_run',{}, {DO:action()})]);
+  assert.match(top,/_asyncio\.run\(_async_periodic\w*\(max\(1, int\(25\)\)\)\)/);
+  assert.match(nested,/_asyncio\.create_task\(/);
+  assert.match(top,/await _async_periodic_body\w*\(\)\n\s+await _asyncio\.sleep_ms\(interval\)/);
+  assert.doesNotMatch(top,/update_events/);
+  for (const code of [top,nested]) python('compile('+JSON.stringify(code)+', "<periodic>", "exec")');
 });
