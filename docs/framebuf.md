@@ -1,12 +1,16 @@
 # FrameBuffer and user-defined display drivers
 
-Status: planned, not implemented. Design agreed 2026-11-30.
+Status: P0 initialization and raw hardware transfer blocks implemented in the first batch; drawing expansion and reference driver reconstruction remain planned. Hardware verification pending. Design agreed 2026-11-30.
 
 ## Objective and acceptance boundary
 
 The goal is not a catalogue of display controllers. Expose the native MicroPython graphics and hardware primitives so that users can implement their own display driver in blocks. As a concrete acceptance test, reconstruct the behavior of both existing bundled drivers (SSD1306 over I2C and ST7735 over SPI) using ordinary blocks, without the bundled driver-definition blocks or handwritten driver Python. Compare against [the existing implementations](../src/python/display.js). A program built from blocks may use functions and composition instead of subclassing if it achieves equivalent observable behavior; reusable classes and inheritance are desirable for reproducing the original object interface.
 
 Keep driver definition, object creation, drawing, and hardware refresh independent. Drawing works with both memory-only FrameBuffers and compatible display objects. A plain FrameBuffer has no `show()`; refreshing a device is driver or application logic. Do not inject controller code, bus setup, clearing or refresh from drawing blocks. Preserve the two current driver blocks as convenient optional components.
+
+## First implementation batch
+
+Implemented: FrameBuffer constructor using a caller-owned buffer and optional stride, all seven pixel format constants, reusable Pin objects, hardware SPI creation/write/deinit, and native I2C writeto/writevto buffer transfers. Existing I2C convenience write and existing display drivers are unchanged. Drawing expansion, SoftSPI, additional SPI read methods, generic class support, and both block-built driver examples remain follow-up work. No additional display driver is introduced by these blocks.
 
 ## P0 — native buffer and graphics foundation
 
@@ -15,8 +19,8 @@ Reference: [MicroPython framebuf](https://docs.micropython.org/en/latest/library
 | Operation | Native API | Current / next |
 | --- | --- | --- |
 | Allocate writable bytes | `bytearray(n)` | Existing conversion block; verify numeric allocation and raw byte literals |
-| Construct framebuffer | `framebuf.FrameBuffer(buffer, width, height, format[, stride])` | Add; accept caller-owned writable buffer; optional stride in pixels |
-| Pixel format | `MONO_VLSB`, `MONO_HLSB`, `MONO_HMSB`, `GS2_HMSB`, `GS4_HMSB`, `GS8`, `RGB565` | Add native constants |
+| Construct framebuffer | `framebuf.FrameBuffer(buffer, width, height, format[, stride])` | Implemented; caller-owned writable buffer; optional stride in pixels |
+| Pixel format | `MONO_VLSB`, `MONO_HLSB`, `MONO_HMSB`, `GS2_HMSB`, `GS4_HMSB`, `GS8`, `RGB565` | Implemented native constants |
 | Fill | `fill(c)` | Reuse existing clear/fill |
 | Pixel read and write | `pixel(x,y)`, `pixel(x,y,c)` | Add read; reuse write |
 | Text | `text(s,x,y[,c])` | Reuse existing text; native 8×8 font |
@@ -38,9 +42,9 @@ FrameBuffer is only the drawing layer. These primitives are necessary to reprodu
 | Capability | Required operations | Current / gap |
 | --- | --- | --- |
 | Raw data | bytes/bytearray construction from numeric sequences, indexing, slicing, bit shifts/masks, concatenation, memoryview | Conversion/index/bitwise blocks exist; verify raw binary data and zero-copy views; add missing operations only |
-| I2C | create with pins/frequency, writeto, writevto | Create/write exist; audit bytes conversion and add native vectored writes (avoid copying full buffer) |
-| SPI | create with bus, baudrate, polarity, phase, SCK/MOSI and optional MISO; write | General SPI creation/write missing; verify native hardware and SoftSPI separately |
-| GPIO | reusable Pin objects, OUT mode, initial value, value(0/1) | Existing pin-level operations; audit reusable object creation/control |
+| I2C | create with pins/frequency, writeto, writevto | Create/write and direct buffer/vectored writes implemented; verify on hardware |
+| SPI | create with bus, baudrate, polarity, phase, SCK/MOSI and optional MISO; write | Hardware SPI creation/write/deinit implemented; SoftSPI and read methods pending |
+| GPIO | reusable Pin objects, OUT mode, initial value, value(0/1) | Reusable Pin creation/value read/write implemented; verify on hardware |
 | Timing | sleep_ms | Existing timing blocks; confirm exact units and reset delays |
 | Python composition | variables, functions/parameters, loops, conditions, returns, generic calls, attributes | Existing generic calls and data blocks cover much; audit class definition, inheritance, __init__, self, super and methods for full object parity |
 | Raw buffer transfer | write existing bytearray or memoryview directly | Verify no unintended encoding, copies, or reallocation |
@@ -77,4 +81,4 @@ After both reference drivers are reproducible, consider ST7789, SH1106, ILI9341 
 - Functional tests on MicroPython: memory-only drawing, pixel readback, fill/line/shape, scroll, transparent/palette blit, format/stride and raw buffer mutation. Check firmware-specific API availability.
 - Bus trace or fake-bus tests: command/data bytes and ordering, reset/delays, address windows, exact payload size and contents; compare equivalent programs with bundled drivers, including boundary dimensions and orientation.
 - Physical acceptance: run both block-built programs on Matrix:bit and XiaoMiao (or equivalent known panels), confirm display output, colors, orientation and refresh. Check memory usage and multiple instances when wiring permits.
-- Done means both drivers are reconstructible without relying on bundled driver code, with results documented; CI alone does not prove hardware parity. No implementation or hardware verification is claimed by this design document.
+- Done means both drivers are reconstructible without relying on bundled driver code, with results documented; CI alone does not prove hardware parity. The first implementation batch is recorded above; full driver reconstruction and hardware verification are still pending.

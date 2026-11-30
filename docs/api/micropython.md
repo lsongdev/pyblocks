@@ -4,16 +4,16 @@ References: [MicroPython library](https://docs.micropython.org/en/latest/library
 
 | Module/capability | Wrapped today | Candidate / boundary |
 | --- | --- | --- |
-| machine.Pin | Digital read/write, pulls, edge IRQ | Drive/open drain, IRQ trigger variants, pin objects |
+| machine.Pin | Digital read/write, pulls, edge IRQ, reusable Pin creation/value | Additional pin modes/options, IRQ trigger variants |
 | Rotary encoder (component) | Create, consume left/right steps using machine.Pin IRQ | Full-cycle mechanical quadrature; no native encoder API or high-speed guarantee; see [encoder](../encoder.md) |
 | machine.ADC | Pin analog read | Resolution/attenuation/read_uv per port; verify units |
 | machine.PWM | Create, frequency, duty, stop; buzzer/servo compositions | duty_ns, port-specific PWM limits |
-| machine.I2C | Create, scan, read/write, register read/write | Hardware vs soft I2C, address/timeout options |
+| machine.I2C | Create, scan, read/write, register read/write, raw buffer write and writevto | Hardware vs soft I2C, address/timeout options |
 | machine.UART | Create, any, read/readline/write/close | Framing parameters, readinto, flow control |
-| machine.SPI | ST7735 initialization uses SPI | General SPI bus blocks and SoftSPI |
+| machine.SPI | Hardware SPI create/write/deinit | Read/readinto/write_readinto, SoftSPI |
 | machine.TouchPad | Read, threshold comparison | ESP32-only availability |
 | neopixel | Create/set/fill/write | Read, timing and RGBW differences |
-| display | SSD1306/ST7735 explicit driver definitions, direct initialization, selected-display text/pixel/clear/refresh | Hardware-specific capabilities, drawing primitives |
+| display | SSD1306/ST7735 explicit driver definitions, direct initialization, FrameBuffer creation and formats, selected-display text/pixel/clear/refresh | Hardware-specific capabilities, drawing primitives |
 | network.WLAN | Station/AP, active, connect/disconnect, status, IP, MAC, RSSI, scans, reconnects, station list | Firmware-specific options and IPv6 |
 | MQTT | Client setup/connect, subscribe/publish, callback, check/ping/disconnect | Reconnect policy remains explicit; QoS/TLS support depends on client |
 | HTTP | Request, headers, response status/text/content/JSON, close/context | Streaming, firmware/client-specific TLS |

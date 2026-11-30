@@ -1,9 +1,15 @@
 import { common } from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
-import { blockMessage } from '../../i18n/index.js';
+import { blockMessage, t } from '../../i18n/index.js';
 import { displayName, displayVariableField, oledDisplay, st7735Display, prepareOledDisplay, prepareSt7735Display, warnMissingDisplayDriver } from '../../python/display.js';
 
+import { requiredValue } from '../../python/expressions.js';
+
 const colour = 155;
+const formats = ['MONO_VLSB', 'MONO_HLSB', 'MONO_HMSB', 'GS2_HMSB', 'GS4_HMSB', 'GS8', 'RGB565'];
+const fbImport = generator => {
+  generator.definitions_.import_display_framebuf = 'import framebuf as _display_framebuf';
+};
 const statement = { previousStatement: null, nextStatement: null, colour };
 const number = name => ({ type: 'input_value', name, check: 'Number' });
 const value = (block, generator, name, fallback) =>
@@ -19,6 +25,13 @@ const rotationField = {
 };
 
 common.defineBlocksWithJsonArray([
+  { type: 'framebuf_create', message0: blockMessage('framebufCreate'),
+    args0: [displayVariableField(), { type: 'input_value', name: 'BUFFER' }, number('WIDTH'), number('HEIGHT')],
+    message1: blockMessage('framebufOptions'), args1: [number('FORMAT'), number('STRIDE')],
+    tooltip: blockMessage('framebufCreateHint'), ...statement },
+  { type: 'framebuf_format', message0: blockMessage('framebufFormat'),
+    args0: [{ type: 'field_dropdown', name: 'FORMAT', options: formats.map(format => [format, format]) }],
+    output: 'Number', colour },
   { type: 'display_ssd1306_driver', message0: blockMessage('displayOledDriver'),
     tooltip: blockMessage('displayDriverHint'), hat: 'cap', colour },
   { type: 'display_st7735_driver', message0: blockMessage('displaySt7735Driver'),
@@ -78,6 +91,19 @@ common.defineBlocksWithJsonArray([
 ]);
 
 Object.assign(pythonGenerator.forBlock, {
+  framebuf_create: (block, generator) => {
+    const buffer = requiredValue(block, generator, 'BUFFER', Order.NONE, t('framebufBuffer'));
+    const width = requiredValue(block, generator, 'WIDTH', Order.NONE, t('framebufWidth'));
+    const height = requiredValue(block, generator, 'HEIGHT', Order.NONE, t('framebufHeight'));
+    const format = requiredValue(block, generator, 'FORMAT', Order.NONE, t('framebufFormatLabel'));
+    const stride = generator.valueToCode(block, 'STRIDE', Order.NONE);
+    fbImport(generator);
+    return `${displayName(block, generator)} = _display_framebuf.FrameBuffer(${[buffer, width, height, format, ...(stride ? [stride] : [])].join(', ')})\n`;
+  },
+  framebuf_format: (block, generator) => {
+    fbImport(generator);
+    return [`_display_framebuf.${block.getFieldValue('FORMAT')}`, Order.MEMBER];
+  },
   display_ssd1306_driver: (_block, generator) => {
     prepareOledDisplay(generator);
     return '';

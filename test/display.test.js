@@ -41,6 +41,7 @@ test('Display toolbox has two direct driver initializers and shared drawing bloc
   assert.deepEqual(display.contents.filter(block => block.type).map(block => block.type), [
     'display_ssd1306_driver', 'display_st7735_driver',
     'display_ssd1306_init', 'display_st7735_init',
+    'framebuf_create', 'framebuf_format',
     'display_text', 'display_pixel', 'display_clear', 'display_refresh',
   ]);
   for (const old of ['display_setup','display_oled_config','display_st7735_config','matrixbit_display_config','xiaomiao_display_config']) {

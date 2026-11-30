@@ -181,6 +181,8 @@ export function createToolbox() {
             CS: numberInput(5), DC: numberInput(4), RES: numberInput(19),
           }
         },
+        { type: 'framebuf_create', inputs: { BUFFER: { block: { type: 'python_convert', fields: { TYPE: 'bytearray' }, inputs: { VALUE: numberInput(1024) } } }, WIDTH: numberInput(128), HEIGHT: numberInput(64), FORMAT: { shadow: { type: 'framebuf_format', fields: { FORMAT: 'MONO_VLSB' } } } } },
+        'framebuf_format',
         { kind: 'label', text: t('displayDrawing') },
         { type: 'display_text', inputs: { TEXT: textInput('Hello!'), X: numberInput(0), Y: numberInput(0), COLOR: numberInput(65535) } },
         { type: 'display_pixel', inputs: { X: numberInput(0), Y: numberInput(0), COLOR: numberInput(65535) } },
@@ -193,6 +195,9 @@ export function createToolbox() {
         { type: 'gpio_write_digital', inputs: { PIN: numberInput(0) } },
         { type: 'gpio_set_pull', inputs: { PIN: numberInput(0) } },
         { type: 'gpio_on_edge', inputs: { PIN: numberInput(0) } },
+        { kind: 'label', text: t('gpioObjects') },
+        { type: 'gpio_pin_create', fields: { MODE: 'OUT' }, inputs: { PIN: numberInput(5) } },
+        'gpio_pin_read', { type: 'gpio_pin_write', inputs: { VALUE: numberInput(1) } },
         { kind: 'label', text: t('rotaryEncoder') },
         { type: 'encoder_create', inputs: { CLK: numberInput(32), DT: numberInput(33) } },
         'encoder_left', 'encoder_right',
@@ -205,8 +210,14 @@ export function createToolbox() {
         'i2c_scan',
         { type: 'i2c_read', inputs: { ADDRESS: numberInput(60), COUNT: numberInput(1) } },
         { type: 'i2c_write', inputs: { ADDRESS: numberInput(60) } },
+        { type: 'i2c_write_buffer', inputs: { ADDRESS: numberInput(60) } },
+        { type: 'i2c_writev', inputs: { ADDRESS: numberInput(60) } },
         { type: 'i2c_read_register', inputs: { ADDRESS: numberInput(60), REGISTER: numberInput(0), COUNT: numberInput(1) } },
         { type: 'i2c_write_register', inputs: { ADDRESS: numberInput(60), REGISTER: numberInput(0) } },
+      ]),
+      category('SPI', '#298477', faCodeBranch, [
+        { type: 'spi_create', inputs: { ID: numberInput(2), BAUD: numberInput(20000000), SCK: numberInput(18), MOSI: numberInput(23) } },
+        'spi_write', 'spi_close',
       ]),
       category('PWM', '#29806c', faWaveSquare, [
         { type: 'pwm_create', inputs: { PIN: numberInput(0), FREQ: numberInput(440), DUTY: numberInput(0) } },
