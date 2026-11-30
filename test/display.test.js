@@ -42,7 +42,7 @@ test('Display toolbox has two direct driver initializers and shared drawing bloc
     'display_ssd1306_driver', 'display_st7735_driver',
     'display_ssd1306_init', 'display_st7735_init',
     'framebuf_create', 'framebuf_format',
-    'display_text', 'display_pixel', 'display_clear', 'display_refresh',
+    'display_text', 'display_pixel', 'display_fill', 'display_show',
   ]);
   for (const old of ['display_setup','display_oled_config','display_st7735_config','matrixbit_display_config','xiaomiao_display_config']) {
     assert.equal(Blockly.Blocks[old], undefined);
@@ -64,7 +64,7 @@ test('multiple named screens share drivers and drawing addresses the selected va
     {...tft(128,160,'0'),fields:{DISPLAY:d,ROTATION:'0'}},
     draw('display_text', b, {TEXT:text('Hi'),X:number(4),Y:number(8),COLOR:number(1)}),
     draw('display_pixel', d, {X:number(1),Y:number(2),COLOR:number(65535)}),
-    draw('display_clear', a, {COLOR:number(0)}), draw('display_refresh', b),
+    draw('display_fill', a, {COLOR:number(0)}), draw('display_show', b),
     oledDriver(), oledDriver(), tftDriver(),
   );
   assert.equal(code.match(/class _DisplayOLED/g)?.length, 1);
@@ -87,7 +87,7 @@ test('onboard initializers and drawing share the default variable without showin
     const workspace = new Blockly.Workspace();
     try {
       const setup = workspace.newBlock(type);
-      const refresh = workspace.newBlock('display_refresh');
+      const refresh = workspace.newBlock('display_show');
       assert.equal(setup.getField('DISPLAY').isVisible(), false);
       assert.equal(setup.getFieldValue('DISPLAY'), refresh.getFieldValue('DISPLAY'));
       setup.nextConnection.connect(refresh.previousConnection);
@@ -106,7 +106,7 @@ test('drawing alone does not inject any driver; blocks generate in both language
     assert.ok(createToolbox().contents.some(category => category.name === name));
     assert.doesNotThrow(() => generate(oled()));
     assert.doesNotThrow(() => generate(tft()));
-    const code = generate({type:'display_refresh'});
+    const code = generate({type:'display_show'});
     assert.match(code, /display\.show\(\)/);
     assert.doesNotMatch(code, /class _Display|_display_create/);
     compile(code);

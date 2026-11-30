@@ -220,7 +220,7 @@ export function createToolbox() {
         { type: 'buzzer_start', inputs: { PIN: numberInput(16), FREQ: numberInput(440) } },
         { type: 'buzzer_stop', inputs: { PIN: numberInput(16) } },
         { kind: 'label', text: t('servo') },
-        { type: 'servo_angle', inputs: { PIN: numberInput(18), ANGLE: numberInput(90), MIN: numberInput(1000), MAX: numberInput(2000) } },
+        { type: 'servo_angle', inputs: { PIN: numberInput(18), ANGLE: numberInput(90), MIN: numberInput(500), MAX: numberInput(2500) } },
         { type: 'servo_pulse', inputs: { PIN: numberInput(18), PULSE: numberInput(1500) } },
         { type: 'servo_stop', inputs: { PIN: numberInput(18) } },
       ]),

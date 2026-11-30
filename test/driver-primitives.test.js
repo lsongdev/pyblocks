@@ -45,7 +45,7 @@ test('all seven native formats are selectable and reusable with existing drawing
   for (const f of ['MONO_VLSB','MONO_HLSB','MONO_HMSB','GS2_HMSB','GS4_HMSB','GS8','RGB565']) {
     assert.match(generate(create({FORMAT:format(f)})),new RegExp('_display_framebuf\\.'+f+'\\)'));
   }
-  const code=generate(create(),{type:'display_clear',fields:{DISPLAY:{name:'canvas',id:'canvas'}},inputs:{COLOR:num(1)}});
+  const code=generate(create(),{type:'display_fill',fields:{DISPLAY:{name:'canvas',id:'canvas'}},inputs:{COLOR:num(1)}});
   assert.match(code,/canvas\.fill\(int\(1\)\)/);
   assert.doesNotMatch(code,/class _Display|\.show\(/);
 });

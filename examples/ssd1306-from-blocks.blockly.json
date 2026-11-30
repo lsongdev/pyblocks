@@ -1006,7 +1006,7 @@
                                       },
                                       "next": {
                                         "block": {
-                                          "type": "display_clear",
+                                          "type": "display_fill",
                                           "fields": {
                                             "DISPLAY": {
                                               "id": "display"

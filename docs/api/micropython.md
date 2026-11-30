@@ -9,7 +9,7 @@ References: [MicroPython library](https://docs.micropython.org/en/latest/library
 | Ultrasonic distance (component) | Initialize Trig/Echo variable; read cm | HC-SR04-style, returns None on timeout; see [ultrasonic](../ultrasonic.md) |
 | Rotary encoder (component) | Initialize variable, consume left/right steps using machine.Pin IRQ | Full-cycle mechanical quadrature; no native encoder API or high-speed guarantee; see [encoder](../encoder.md) |
 | machine.ADC | Pin analog read | Resolution/attenuation/read_uv per port; verify units |
-| machine.PWM | Create, frequency, duty, stop; buzzer/servo compositions | duty_ns, port-specific PWM limits |
+| machine.PWM | Create, frequency, duty, stop; buzzer/servo compositions (50 Hz; configurable 500–2500 µs default angle endpoints, calibrate to servo limits) | duty_ns, port-specific PWM limits |
 | machine.I2C | Create, scan, read/write, register read/write, raw buffer write and writevto | Hardware vs soft I2C, address/timeout options |
 | machine.UART | Create, any, read/readline/write/close | Framing parameters, readinto, flow control |
 | machine.SPI | Hardware SPI create/write/deinit | Read/readinto/write_readinto, SoftSPI |

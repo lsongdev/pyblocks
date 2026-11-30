@@ -66,6 +66,7 @@ try {
   }
   await command('Runtime.enable');
   await command('Page.enable');
+  await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   await command('Page.navigate', { url: origin + '/editor.html' });
   async function ready() {
     return until(async () => {
@@ -82,8 +83,40 @@ try {
   // Reload the actual ID URL to exercise the existing-project startup path.
   await command('Page.navigate', { url: origin + '/editor.html?id=' + encodeURIComponent(id) });
   if (await ready() !== id) throw new Error('Editor changed project ID');
+  async function evaluate(expression) {
+    const result = await command('Runtime.evaluate', { expression, returnByValue: true });
+    if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
+    return result.result.value;
+  }
+  for (const [handle, panel, dimension, key, storage] of [
+    ['panel-resizer', 'blocks-panel', 'width', 'ArrowLeft', 'pyblocks.panel-width'],
+    ['output-resizer', 'device-panel', 'height', 'ArrowUp', 'pyblocks.device-height'],
+  ]) {
+    await until(() => evaluate(`document.getElementById('${handle}')?.hasAttribute('aria-valuenow')`), handle + ' initialized');
+    const result = await evaluate(`(() => {
+      const handle = document.getElementById('${handle}');
+      const panel = document.getElementById('${panel}');
+      const before = panel.getBoundingClientRect().${dimension};
+      handle.dispatchEvent(new KeyboardEvent('keydown', {key: '${key}', bubbles: true, cancelable: true}));
+      return {before, after: panel.getBoundingClientRect().${dimension}, saved: localStorage.getItem('${storage}')};
+    })()`);
+    if (!(result.before - result.after > 1 && result.saved !== null)) {
+      throw new Error(handle + ' failed to resize: ' + JSON.stringify(result));
+    }
+    const rect = await evaluate(`(() => {
+      const r = document.getElementById('${handle}').getBoundingClientRect();
+      return { x: r.x+r.width/2, y: r.y+r.height/2, before: document.getElementById('${panel}').getBoundingClientRect().${dimension} };
+    })()`);
+    await command('Input.dispatchMouseEvent', { type: 'mousePressed', x: rect.x, y: rect.y, button: 'left', buttons: 1, clickCount: 1 });
+    const x = rect.x - (dimension === 'width' ? 24 : 0);
+    const y = rect.y - (dimension === 'height' ? 24 : 0);
+    await command('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'left', buttons: 1 });
+    await command('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1 });
+    const after = await evaluate(`document.getElementById('${panel}').getBoundingClientRect().${dimension}`);
+    if (!(rect.before - after > 1)) throw new Error(handle + ' failed pointer drag: ' + rect.before + ' → ' + after);
+  }
   if (exceptions.length) throw new Error(exceptions.join('\n'));
-  console.log('Production editor initialized successfully: ' + id);
+  console.log('Production editor and both splitters initialized successfully: ' + id);
 } finally {
   socket?.close();
   if (chrome && chrome.exitCode === null && chrome.pid) {

@@ -96,7 +96,7 @@ def _servo_stop(pin):
 Object.assign(pythonGenerator.forBlock, {
   servo_angle(block, generator) {
     prepareServo(generator);
-    const args = [['PIN', '18'], ['ANGLE', '90'], ['MIN', '1000'], ['MAX', '2000']]
+    const args = [['PIN', '18'], ['ANGLE', '90'], ['MIN', '500'], ['MAX', '2500']]
       .map(([name, fallback]) => value(block, generator, name, fallback));
     return `_servo_angle(${args.join(', ')})\n`;
   },

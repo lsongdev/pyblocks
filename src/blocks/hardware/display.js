@@ -139,7 +139,7 @@ Object.assign(pythonGenerator.forBlock, {
     const [x, y, color] = ['X', 'Y', 'COLOR'].map(name => value(block, generator, name, name === 'COLOR' ? '65535' : '0'));
     return `${displayName(block, generator)}.pixel(int(${x}), int(${y}), int(${color}))\n`;
   },
-  display_clear: (block, generator) =>
+  display_fill: (block, generator) =>
     `${displayName(block, generator)}.fill(int(${value(block, generator, 'COLOR', '0')}))\n`,
-  display_refresh: (block, generator) => `${displayName(block, generator)}.show()\n`,
+  display_show: (block, generator) => `${displayName(block, generator)}.show()\n`,
 });

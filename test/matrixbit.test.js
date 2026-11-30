@@ -129,7 +129,7 @@ test('Matrixbit flyout has no submenu categories or removed RGB blocks', () => {
   const matrixbit = createToolbox().contents.find(category => category.name === 'Matrix:bit');
   assert.ok(!matrixbit.contents.some(item => item.contents));
   assert.deepEqual(matrixbit.contents.filter(block => block.type).map(block => block.type), [
-    'matrixbit_display_init', 'matrixbit_pin_number', 'matrixbit_button_is_pressed', 'matrixbit_neopixel',
+    'matrixbit_display_init', 'matrixbit_neopixel', 'matrixbit_pin_number', 'matrixbit_button_is_pressed',
   ]);
   assert.ok(!matrixbit.contents.some(block => block.type === 'matrixbit_rgb_set'));
   assert.equal(Blockly.Blocks.matrixbit_rgb_set, undefined);

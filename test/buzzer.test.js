@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
 import { pythonGenerator } from 'blockly/python';
@@ -50,4 +51,30 @@ test('generic buzzer toolbox blocks generate in both languages', () => {
     }
   }
   applyLanguage('en');
+});
+
+test('servo defaults to configurable 500–2500 us endpoints and maps angles at 50 Hz', () => {
+  const pwm = createToolbox().contents.find(category => category.name === 'PWM');
+  const angle = pwm.contents.find(block => block.type === 'servo_angle');
+  assert.equal(angle.inputs.MIN.shadow.fields.NUM, 500);
+  assert.equal(angle.inputs.MAX.shadow.fields.NUM, 2500);
+  const blocks = [0,90,180].map(a => ({type:'servo_angle',inputs:{PIN:number(18),ANGLE:number(a)}}));
+  blocks.push({type:'servo_angle',inputs:{PIN:number(18),ANGLE:number(180),MIN:number(1000),MAX:number(2000)}});
+  blocks.push({type:'servo_pulse',inputs:{PIN:number(18),PULSE:number(1500)}});
+  blocks.push({type:'servo_stop',inputs:{PIN:number(18)}});
+  const code = generate({blocks:{languageVersion:0,blocks}});
+  assert.match(code, /_servo_angle\(18, 90, 500, 2500\)/);
+  const result = spawnSync('python3', ['-c', `import sys, types
+trace=[]
+class PWM:
+    def __init__(self, pin, freq, duty_u16):
+        trace.append(('init',pin,freq,duty_u16))
+    def duty_ns(self,value): trace.append(value)
+    def duty_u16(self,value): trace.append(('duty',value))
+    def deinit(self): trace.append('stop')
+sys.modules['machine']=types.SimpleNamespace(Pin=lambda pin:pin, PWM=PWM)
+`+code+`
+assert trace==[('init',18,50,0),500000,1500000,2500000,2000000,1500000,('duty',0),'stop'],trace
+`], {encoding:'utf8'});
+  assert.equal(result.status,0,result.stderr);
 });

@@ -25,9 +25,9 @@ function reference(height) {
   return generate({variables:[display],blocks:{languageVersion:0,blocks:[
     {type:'display_ssd1306_driver',x:0,y:0},
     {type:'display_ssd1306_init',x:0,y:100,fields:{DISPLAY:{id:'display'}},inputs:{WIDTH:n(128),HEIGHT:n(height),I2C:n(0),SCL:n(22),SDA:n(23),ADDRESS:n(60)},next:{block:
-      {type:'display_clear',fields:{DISPLAY:{id:'display'}},inputs:{COLOR:n(0)},next:{block:
+      {type:'display_fill',fields:{DISPLAY:{id:'display'}},inputs:{COLOR:n(0)},next:{block:
         {type:'display_text',fields:{DISPLAY:{id:'display'}},inputs:{TEXT:text('Hello SSD1306'),X:n(0),Y:n(0),COLOR:n(1)},next:{block:
-          {type:'display_pixel',fields:{DISPLAY:{id:'display'}},inputs:{X:n(3),Y:n(10),COLOR:n(1)},next:{block:{type:'display_refresh',fields:{DISPLAY:{id:'display'}}}}}
+          {type:'display_pixel',fields:{DISPLAY:{id:'display'}},inputs:{X:n(3),Y:n(10),COLOR:n(1)},next:{block:{type:'display_show',fields:{DISPLAY:{id:'display'}}}}}
         }}
       }}
     }},
@@ -74,7 +74,7 @@ test('SSD1306 sample is composed of blocks only and generates a separate init an
   const p=sample();
   assert.equal(p.manualCode,null);
   assert.deepEqual(p.libraries,[]);
-  assert.doesNotMatch(JSON.stringify(p.workspace),/"type":"(?:display_ssd1306_driver|display_ssd1306_init|matrixbit_display_init|display_refresh)"/);
+  assert.doesNotMatch(JSON.stringify(p.workspace),/"type":"(?:display_ssd1306_driver|display_ssd1306_init|matrixbit_display_init|display_show)"/);
   const code=generate(p.workspace);
   assert.match(code,/def ssd1306_init\(/);
   assert.match(code,/def ssd1306_show\(/);
