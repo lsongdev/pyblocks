@@ -3,25 +3,12 @@ import { fileURLToPath } from 'node:url';
 import { readdir, readFile } from 'node:fs/promises';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Pin the shared API, not the independently deployed website's current version.
-const resizableUrl = 'https://raw.githubusercontent.com/lsongdev/scripts/acc3e822678301b1f8185bd5f1d7385061b3d7ec/dom/resizable.js';
 const blocklyMedia = new URL('./node_modules/blockly/media/', import.meta.url);
 
-// Bundle the shared module in standalone builds too, so offline resizing works.
+// Copy Blockly's static media into the offline-capable production bundle.
 function offlineAssets() {
   return {
     name: 'offline-assets',
-    resolveId(id) {
-      if (id === 'shared-panel-resizable') return '\0shared-panel-resizable';
-    },
-    async load(id) {
-      if (id !== '\0shared-panel-resizable') return;
-      const response = await fetch(resizableUrl);
-      if (!response.ok) throw new Error(`Cannot bundle panel resizing: HTTP ${response.status}`);
-      const source = await response.text();
-      if (!/export\s+function\s+bindSplitter\s*\(/.test(source)) throw new Error('Shared panel resizing module does not export bindSplitter');
-      return source;
-    },
     async generateBundle() {
       for (const file of await readdir(blocklyMedia)) {
         this.emitFile({ type: 'asset', fileName: `blockly-media/${file}`, source: await readFile(new URL(file, blocklyMedia)) });

@@ -1,0 +1,140 @@
+{
+  "format": "pyblocks",
+  "version": 1,
+  "workspace": {
+    "variables": [],
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "controls_whileUntil",
+          "fields": {
+            "MODE": "WHILE"
+          },
+          "inputs": {
+            "BOOL": {
+              "block": {
+                "type": "logic_boolean",
+                "fields": {
+                  "BOOL": "TRUE"
+                }
+              }
+            },
+            "DO": {
+              "block": {
+                "type": "servo_angle",
+                "inputs": {
+                  "PIN": {
+                    "block": {
+                      "type": "math_number",
+                      "fields": {
+                        "NUM": 18
+                      }
+                    }
+                  },
+                  "ANGLE": {
+                    "block": {
+                      "type": "math_number",
+                      "fields": {
+                        "NUM": 0
+                      }
+                    }
+                  },
+                  "MIN": {
+                    "block": {
+                      "type": "math_number",
+                      "fields": {
+                        "NUM": 500
+                      }
+                    }
+                  },
+                  "MAX": {
+                    "block": {
+                      "type": "math_number",
+                      "fields": {
+                        "NUM": 2500
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "timing_wait_ms",
+                    "inputs": {
+                      "MS": {
+                        "block": {
+                          "type": "math_number",
+                          "fields": {
+                            "NUM": 1000
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "servo_angle",
+                        "inputs": {
+                          "PIN": {
+                            "block": {
+                              "type": "math_number",
+                              "fields": {
+                                "NUM": 18
+                              }
+                            }
+                          },
+                          "ANGLE": {
+                            "block": {
+                              "type": "math_number",
+                              "fields": {
+                                "NUM": 180
+                              }
+                            }
+                          },
+                          "MIN": {
+                            "block": {
+                              "type": "math_number",
+                              "fields": {
+                                "NUM": 500
+                              }
+                            }
+                          },
+                          "MAX": {
+                            "block": {
+                              "type": "math_number",
+                              "fields": {
+                                "NUM": 2500
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "timing_wait_ms",
+                            "inputs": {
+                              "MS": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 1000
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "x": 32,
+          "y": 32
+        }
+      ]
+    }
+  },
+  "manualCode": null,
+  "libraries": []
+}

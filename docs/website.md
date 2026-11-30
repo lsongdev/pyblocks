@@ -25,6 +25,8 @@ Both pages share the existing `pyblocks.language` and `pyblocks.theme` preferenc
 
 Vite builds all three root-level HTML entries using `build.rolldownOptions.input`. Keep all resource paths relative to the deployment directory for custom domains and GitHub Pages subpaths. The firmware preparation and postbuild checks remain in npm scripts. Moving the editor to a same-directory file does not change the firmware path or storage origin.
 
+Shared web utilities are installed through npm from the `lsongdev/scripts` GitHub master branch, not the live website or the npm registry. The lockfile records the reproducible installation baseline. CI checks the current master commit and installs it if newer before testing and building; no changes are written back to the repository by CI. To update the local lockfile, run `npm update @lsongdev/scripts`. Vite bundles imported modules normally for offline use.
+
 PWA identity and scope remain `./`, while the installed app's start URL is `./editor.html`. All three HTML pages are precached, and the editor's `id` parameter is ignored for cache matching (not for application selection); no SPA navigation fallback may replace an editor request with the product homepage. Firmware remains on-demand, outside the precache. Existing installed apps may retain old manifest metadata until the browser refreshes it.
 
 ## Next steps

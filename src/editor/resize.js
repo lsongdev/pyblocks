@@ -1,5 +1,5 @@
 export async function setupPanelResize() {
-  const { bindSplitter } = await import('shared-panel-resizable');
+  const { bindSplitter } = await import('@lsongdev/scripts/dom/resizable.js');
   const disposePanels = bindSplitter(document.querySelector('#panel-resizer'), {
     minBefore: 320,
     minAfter: 270,

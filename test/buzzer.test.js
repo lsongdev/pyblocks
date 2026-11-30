@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { parseProject } from '../src/project/storage.js';
 import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
 import { pythonGenerator } from 'blockly/python';
@@ -77,4 +79,34 @@ sys.modules['machine']=types.SimpleNamespace(Pin=lambda pin:pin, PWM=PWM)
 assert trace==[('init',18,50,0),500000,1500000,2500000,2000000,1500000,('duty',0),'stop'],trace
 `], {encoding:'utf8'});
   assert.equal(result.status,0,result.stderr);
+});
+
+test('servo sweep example alternates 0 and 180 degrees with a delay at each endpoint', () => {
+  const project = parseProject(readFileSync(new URL('../examples/servo-sweep.blockly.json', import.meta.url), 'utf8'));
+  for (const language of ['en','zh-CN']) {
+    applyLanguage(language);
+    const code = generate(project.workspace);
+    assert.match(code, /_servo_angle\(18, 0, 500, 2500\)/);
+    assert.match(code, /_servo_angle\(18, 180, 500, 2500\)/);
+    const result = spawnSync('python3', ['-c', `import sys, types, time
+trace=[]
+class Done(Exception): pass
+class PWM:
+    def __init__(self,pin,freq,duty_u16):
+        trace.append(('init',pin,freq,duty_u16))
+    def duty_ns(self,value): trace.append(value)
+def sleep_ms(ms):
+    trace.append(('wait',ms))
+    if trace.count(('wait',1000)) == 4: raise Done()
+sys.modules['machine']=types.SimpleNamespace(Pin=lambda pin:pin,PWM=PWM)
+time.sleep_ms=sleep_ms
+try:
+`+code.split('\n').map(line=>'    '+line).join('\n')+`
+except Done:
+    pass
+assert trace==[('init',18,50,0),500000,('wait',1000),2500000,('wait',1000),500000,('wait',1000),2500000,('wait',1000)],trace
+`], {encoding:'utf8',timeout:5000});
+    assert.equal(result.status,0,result.stderr);
+  }
+  applyLanguage('en');
 });

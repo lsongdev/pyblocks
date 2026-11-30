@@ -24,6 +24,15 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Refresh shared scripts from GitHub master
+        run: |
+          latest=$(git ls-remote https://github.com/lsongdev/scripts.git refs/heads/master | cut -f1)
+          test -n "$latest"
+          locked=$(node -p "require('./package-lock.json').packages['node_modules/@lsongdev/scripts'].resolved.split('#')[1]")
+          if [ "$latest" != "$locked" ]; then
+            npm install --no-save "@lsongdev/scripts@git+https://github.com/lsongdev/scripts.git#$latest"
+          fi
+          node --input-type=module -e "import { bindSplitter } from '@lsongdev/scripts/dom/resizable.js'; if (typeof bindSplitter !== 'function') process.exit(1)"
       - run: npm test
       - run: npm run build
       - name: Verify website entry points

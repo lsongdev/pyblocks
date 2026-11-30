@@ -17,6 +17,7 @@
   "dependencies": {
     "@blockly/workspace-backpack": "13.4.0",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "@lsongdev/scripts": "git+https://github.com/lsongdev/scripts.git#master",
     "@microbit/microbit-connection": "1.0.3",
     "blockly": "^13.4.0",
     "esptool-js": "0.7.1",
