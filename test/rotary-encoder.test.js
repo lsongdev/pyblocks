@@ -119,3 +119,97 @@ test('three encoder blocks generate standalone GPIO code, without a scheduler',(
   }
   applyLanguage('en');
 });
+
+
+// Exercise actual Blockly-generated encoder creation, consuming conditions and
+// public event dispatch together, not only the standalone Python driver.
+function encoderEvents(async = false) {
+  const b = (type, fields = {}, inputs = {}) => ({
+    type, fields, inputs: Object.fromEntries(Object.entries(inputs).map(([k, block]) => [k, {block}])),
+  });
+  const num = NUM => b('math_number', {NUM});
+  const read = direction => b('encoder_'+direction, {}, {
+    ENCODER:b('variables_get',{VAR:{id:'enc'}}),
+  });
+  const event = direction => b('events_when', {}, {
+    CONDITION:read(direction),
+    DO:b('text_print',{}, {TEXT:b('text',{TEXT:direction})}),
+  });
+  const create = b('variables_set',{VAR:{id:'enc'}},{
+    VALUE:b('encoder_create',{}, {CLK:num(32),DT:num(33)}),
+  });
+  create.next = {block:async ? b('asyncio_start_events',{}, {MS:num(20)}) : b('events_update')};
+  const workspace = new Blockly.Workspace();
+  try {
+    Blockly.serialization.workspaces.load({
+      variables:[{id:'enc',name:'encoder'}],
+      blocks:{languageVersion:0,blocks:[create,event('left'),event('right')]},
+    },workspace);
+    const code = pythonGenerator.workspaceToCode(workspace);
+    assert.equal(pythonGenerator.workspaceToCode(workspace),code);
+    assert.match(code,/if encoder\.left\(\):/);
+    assert.match(code,/if encoder\.right\(\):/);
+    assert.doesNotMatch(code,/_event_change|_condition_sample/);
+    return code;
+  } finally { workspace.dispose(); }
+}
+
+test('generated encoder events preserve bursts and consecutive true reads in explicit checks', () => {
+  const code = encoderEvents();
+  const update = code.match(/def (update_events\w*)\(\):/)[1];
+  python(fake + '\nevents = []\nprint = events.append\n' + code + '\n' + 
+    'check = ' + update + '\n' + 
+    'assert events == []\n' +
+    'for _ in range(100): step(32,33)\n' +
+    'for _ in range(60): step(32,33,False)\n' +
+    'for _ in range(60): check()\n' +
+    'assert events.count("left") == 60 and events.count("right") == 60, events\n' +
+    'for _ in range(40): check()\n' +
+    'assert events.count("right") == 100 and events.count("left") == 60\n' +
+    'for _ in range(5): check()\n' +
+    'assert len(events) == 160\n' +
+    // Simulate another IRQ occurring during execution of a handler.
+    'def capture(direction):\n' +
+    '    events.append(direction)\n' +
+    '    if len(events) == 161: step(32,33)\n' +
+    'print = capture\n' +
+    'step(32,33)\ncheck()\ncheck()\ncheck()\n' +
+    'assert events[-2:] == ["right","right"] and len(events) == 162\n' +
+    // Multiple batches force cursor wrap without exceeding capacity.
+    'for _ in range(12):\n' +
+    '    for i in range(100): step(32,33)\n' +
+    '    for i in range(100): check()\n' +
+    'assert events.count("right") == 1302 and events.count("left") == 60\n' +
+    'check()\nassert len(events) == 1362\n');
+});
+
+test('asyncio event checker drains generated encoder events after IRQ bursts between checks', () => {
+  const code = encoderEvents(true);
+  assert.match(code,/_asyncio\.run\(/);
+  python(fake + '\n' + 
+    'import asyncio\n' +
+    'events = []\nprint = events.append\n' +
+    'class Done(Exception): pass\n' +
+    'ticks = 0\n' +
+    'async def sleep_ms(ms):\n' +
+    '    global ticks\n' +
+    '    assert ms == 20\n' +
+    '    ticks += 1\n' +
+    '    if ticks == 1:\n' +
+    '        assert events == []\n' +
+    '        for _ in range(100): step(32,33)\n' +
+    '        for _ in range(60): step(32,33,False)\n' +
+    '    if ticks == 21:\n' +
+    '        assert events.count("left") == 20 and events.count("right") == 20\n' +
+    '        for _ in range(40): step(32,33)\n' +
+    '        for _ in range(25): step(32,33,False)\n' +
+    '    if ticks == 145: raise Done()\n' +
+    '    await asyncio.sleep(0)\n' +
+    'original_run = asyncio.run\n' +
+    'def run(task):\n' +
+    '    try: original_run(task)\n' +
+    '    except Done: pass\n' +
+    'asyncio.run = run\nasyncio.sleep_ms = sleep_ms\n' +
+    code + '\nassert events.count("right") == 140 and events.count("left") == 85, events\n' +
+    'assert len(events) == 225\nassert not encoder.left() and not encoder.right()\n');
+});

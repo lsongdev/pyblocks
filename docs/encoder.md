@@ -21,3 +21,5 @@ while True:
 In asyncio use the same readers and yield with `await asyncio.sleep_ms(5)`. Consuming readers can also go directly into the shared event condition socket. Do not wrap them in edge/debounce detectors: repeated true results are distinct events, not one held state.
 
 Automated tests simulate pin transitions, bounce, invalid jumps, repeated steps, independent instances, queue bounds and generation. Actual direction, firmware callback latency and physical detents require board testing.
+
+The generated-code integration tests also exercise 100-step bursts between checks, simultaneous left/right backlogs, consecutive true readings, new IRQs during a handler, cursor wrap and the asyncio start-events shortcut. Each check consumes at most one pending step per direction; at a 20 ms interval this is at most 50 steps/s per direction before handler overhead. Bursts can drain later; a sustained higher rate can fill the 1023-slot backlog, and software simulation cannot establish actual hardware IRQ capture reliability.
