@@ -41,9 +41,9 @@ test('SPIKE toolbox blocks in both languages compile, including all awaited acti
     applyLanguage(language);
     const group = createToolbox().contents.find(item => item.name === 'SPIKE Prime');
     const entries = group.contents.flatMap(item => item.contents).filter(item => item.kind === 'block');
-    assert.equal(entries.length, 88);
+    assert.equal(entries.length, 87);
     for (const entry of entries) {
-      if (['spike_run', 'spike_on_condition', 'spike_run_awaitables'].includes(entry.type)) continue;
+      if (['spike_run', 'spike_run_awaitables'].includes(entry.type)) continue;
       const workspace = new Blockly.Workspace();
       try {
         const task = workspace.newBlock('spike_run');
@@ -180,7 +180,7 @@ assert calls == [0, 30]
 
 test('SPIKE events require explicit scope and generation state does not leak', () => {
   assert.throws(() => generate([run(b('spike_run'))]), /run/);
-  assert.throws(() => generate([b('spike_on_condition')]), /directly inside/);
+  assert.throws(() => generate([b('spike_start_events'), b('spike_start_events')]), /only one start-event-checks/);
   assert.throws(() => generate([run(wait(b('spike_until')))]), /condition/);
   const code = generate([run(print(text('ok')))]);
   assert.equal((code.match(/_spike_runloop.run\(/g) || []).length, 1);
@@ -189,13 +189,15 @@ test('SPIKE events require explicit scope and generation state does not leak', (
 });
 
 test('SPIKE polling listeners share runloop, ignore startup hold, re-arm and remain independent', () => {
-  const listener = (BUTTON, message) => b('spike_on_condition', {}, { CONDITION: b('spike_button_pressed', { BUTTON }),
+  const rise = VALUE => b('events_change', { MODE: 'rise' }, { VALUE });
+  const listener = (CONDITION, message) => b('events_when', { ASYNC: true }, { CONDITION: rise(CONDITION),
     DO: chain(print(text(message)), wait(b('spike_sleep', {}, { DURATION: num(1) }))),
   });
-  const code = generate([run(chain(print(text('started')),
-    listener('LEFT', 'left'), listener('RIGHT', 'right'),
-    b('spike_on_condition', {}, { CONDITION: b('spike_force_pressed', { PORT: 'C' }), DO: print(text('left2')) }),
-  ))]);
+  const code = generate([run(chain(print(text('started')), b('spike_start_events', {}, { MS: num(20) }))),
+    listener(b('spike_button_pressed', { BUTTON: 'LEFT' }), 'left'),
+    listener(b('spike_button_pressed', { BUTTON: 'RIGHT' }), 'right'),
+    listener(b('spike_force_pressed', { PORT: 'C' }), 'left2'),
+  ]);
   assert.equal((code.match(/_spike_runloop.run\(/g) || []).length, 1);
   python(`import sys, types, asyncio
 state = {1: 100, 2: 0}
@@ -250,9 +252,9 @@ test('SPIKE run blocks execute independently in program order', () => {
 sys.modules['runloop'] = types.SimpleNamespace(run=asyncio.run)
 ${code}`);
   assert.equal(output.trim(), 'first\nbetween\nsecond');
-  assert.throws(() => generate([b('spike_on_condition', {}, { CONDITION: b('spike_button_pressed') })]), /directly inside/);
+  assert.throws(() => generate([run(b('events_when', {}, { CONDITION: b('spike_button_pressed') }))]), /top level/);
   assert.throws(() => generate([run(b('controls_repeat_ext', {}, {
-    TIMES: num(2), DO: b('spike_on_condition', {}, { CONDITION: b('spike_button_pressed') }),
+    TIMES: num(2), DO: b('spike_start_events', {}, { MS: num(20) }),
   }))]), /directly inside/);
 });
 

@@ -39,7 +39,7 @@ _spike_runloop.run(
 
 | Group | Operations |
 | --- | --- |
-| Program | Automatically run concurrent task bodies; condition events; wait for a condition (with optional timeout); wait in milliseconds |
+| Program | Run concurrent tasks; start common event checks; wait for a condition (with optional timeout); wait in milliseconds |
 | Display | Scroll text, set a pixel, clear the matrix |
 | Buttons | Read left/right button pressed state or held duration |
 | Motors | Continuous run, turn by degrees, run for a duration, stop, relative position/reset; pair two motors, tank drive, move by degrees, stop pair |
@@ -47,26 +47,29 @@ _spike_runloop.run(
 
 ## Concurrent tasks, conditions and button events
 
-Each **SPIKE runloop run** block is an explicit scheduler container. Put ordinary actions and event blocks directly inside it. PyBlocks automatically wraps ordinary actions in an async function and passes that function plus this container's event listeners to one native `runloop.run(...)`. There is no extra task layer.
+Define events independently at the top level using the common **Events → When condition is met** block. Use **Start checking events every N ms** from SPIKE Program at the top level or directly inside a SPIKE runloop run container. The container wraps its ordinary actions in an async function and adds the event tasks to the same native runloop.run call. No implicit scheduler is started.
 
 ```text
 SPIKE runloop run
     print "Listening..."
-    when left button pressed? becomes true
-        set light matrix x 0 y 0 brightness 100
-    when force sensor C pressed? becomes true
-        clear light matrix
+    start checking events every 20 ms
+
+when left button pressed? became true
+    set light matrix x 0 y 0 brightness 100
+
+when force sensor C pressed? became true
+    clear light matrix
 ```
 
-[Download the button example](../examples/spike-buttons.blockly.json) or [the force sensor example](../examples/spike-force-event.blockly.json). Events must be directly inside their runloop container, not outside it or inside a loop, branch, function or another event. Their placement declares listeners for the whole container; it is not a sequential action that starts listening only when execution reaches that line. Ordinary actions in the container retain their order.
+[Button example](../examples/spike-buttons.blockly.json) and [force sensor example](../examples/spike-force-event.blockly.json) use the common event blocks. Plain conditions trigger on every true sample; use the common **became true** detector to trigger only on a false-to-true transition, ignoring the initial sample. Mark an event **Asynchronous** to use await inside its body.
 
-Each run block generates its own call at its place in the program. Multiple run blocks execute sequentially, waiting for each group to finish; they are not merged globally. A persistent listener keeps its run block active, so later run blocks will not start until it ends. Tasks within one container cooperate by yielding at `await`; blocking code delays all tasks in that container.
+When any event is asynchronous, each event gets its own periodic cooperative task in the same runloop. A motor await does not delay other tasks. Each task checks again only after its previous handler finishes and the interval elapses; no overlapping handler or implicit queue. Brief transitions during a handler may be missed, and blocking code delays all tasks. A sync-only program uses one common dispatcher. See [event scheduling](events.md).
 
-**When condition becomes true** accepts any synchronous Boolean expression: a force sensor pressed state, a color comparison, or a compound condition. It waits for false at startup, fires once when true is observed, and waits for false before re-arming. An initially true condition must first become false; it does not immediately fire. The condition is re-evaluated, not saved as a Boolean snapshot.
+Each run block generates its own call at its place in the program. Multiple run blocks execute sequentially. Persistent event checks keep the runloop active.
 
 **Wait until** is an awaitable expression. Connect it to the generic await block. It takes a Boolean expression, such as “distance is valid and less than 100 mm” or “left button held time > 0”. With await, it generates `await runloop.until(lambda: condition, timeout=...)`, so the expression is evaluated again on each check. Other tasks can progress while waiting. A timeout of **0** waits indefinitely; a positive timeout is milliseconds. On timeout execution continues even if the condition is still false, so check the condition again if that distinction matters. The predicate must be synchronous.
 
-**Button events** use **when condition becomes true** with the **button pressed?** Boolean block (`button.pressed(...) > 0`). It waits for release at startup, then waits for a press, awaits its handler, waits for release, and repeats. A held button produces one invocation. Left/right listeners and multiple listeners for one button have independent tasks. There is no extra debounce or raw interrupt behavior. Quick presses during a handler can be missed, and blocking code delays every task. Awaiting inside a handler allows other tasks to progress; it does not allow that same handler to overlap with itself.
+**Button events** combine the common event block, the **became true** detector and the **button pressed?** Boolean block. A held button produces one invocation, with no implicit debounce or hardware interrupt.
 
 ## Units and behavior
 

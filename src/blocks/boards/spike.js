@@ -3,7 +3,7 @@ import { Order, pythonGenerator } from 'blockly/python';
 import { blockMessage, t } from '../../i18n/index.js';
 import { PythonBlockError } from '../../python/errors.js';
 import { eventHandler } from '../../python/events.js';
-import { claimEventSchedule, scheduledUpdate } from '../../python/event-scheduler.js';
+import { claimEventSchedule, scheduledUpdate, spikeEventTasks } from '../../python/event-scheduler.js';
 import { inAsyncFunction, functionContext } from '../../python/async-context.js';
 
 // LEGO official SPIKE App 3 API (not Legacy's spike module or Pybricks).
@@ -24,13 +24,6 @@ function define(type, message, args, output, hint) {
 define('run', 'spikeRun', [], undefined, 'spikeRunHint');
 definitions[0].message1 = blockMessage('buttonEventBody');
 definitions[0].args1 = [{ type: 'input_statement', name: 'DO' }];
-for (const [type, message, args, hint] of [
-  ['on_condition', 'spikeOnCondition', [{ type: 'input_value', name: 'CONDITION', check: 'Boolean' }], 'spikeOnConditionHint'],
-]) {
-  definitions.push({ type: `spike_${type}`, message0: blockMessage(message), args0: args,
-    message1: blockMessage('buttonEventBody'), args1: [{ type: 'input_statement', name: 'DO' }],
-    colour, ...statement, tooltip: blockMessage(hint) });
-}
 define('start_events', 'startEventChecks', [number('MS')], undefined, 'spikeStartEventsHint');
 define('until', 'spikeUntil', [{ type: 'input_value', name: 'CONDITION', check: 'Boolean' }, number('TIMEOUT')], null, 'spikeUntilHint');
 define('sleep', 'spikeSleep', [number('DURATION')], null);
@@ -172,7 +165,7 @@ pythonGenerator.forBlock.spike_run = (b, g) => {
     const runloop = module(g, 'runloop');
     const { name, code } = eventHandler(b, g, '_spike_task', { asynchronous: true });
     g.definitions_[name] = code;
-    return `${runloop}.run(\n${[name, ...context.listeners].map(task => `${g.INDENT}${task}(),`).join('\n')}\n)\n`;
+    return `${runloop}.run(\n${[`${name}()`, ...context.listeners].map(task => `${g.INDENT}${task},`).join('\n')}\n)\n`;
   } finally {
     if (previous) runContexts.set(g, previous);
     else runContexts.delete(g);
@@ -184,12 +177,17 @@ pythonGenerator.forBlock.spike_start_events = (b, g) => {
   if (!nested && b.getSurroundParent()) throw new PythonBlockError(t('spikeEventScope'));
   const runloop = module(g, 'runloop');
   const ms = value(b, g, 'MS', '20');
+  const tasks = spikeEventTasks(g, b, runloop, ms);
+  if (tasks) {
+    if (context) { context.listeners.push(tasks); return ''; }
+    return `${runloop}.run(${tasks})\n`;
+  }
   const name = g.nameDB_.getDistinctName('_spike_check_events', Names.NameType.PROCEDURE);
   const interval = g.nameDB_.getDistinctName('_spike_period_ms', Names.NameType.VARIABLE);
   const claim = claimEventSchedule(g, b);
   const update = scheduledUpdate(g, b);
   g.definitions_[name] = `async def ${name}():\n    ${interval} = max(1, int(${ms}))\n    ${claim}\n    while True:\n        ${update}\n        await ${runloop}.sleep_ms(${interval})\n`;
-  if (context) { context.listeners.push(name); return ''; }
+  if (context) { context.listeners.push(`${name}()`); return ''; }
   return `${runloop}.run(${name}())\n`;
 };
 function conditionCode(b, g) {
@@ -201,25 +199,6 @@ pythonGenerator.forBlock.spike_until = (b, g) => {
   // The predicate is a synchronous lambda, even inside an async task.
   const condition = conditionCode(b, g);
   return [`${module(g, 'runloop')}.until(lambda: ${condition}, timeout=${value(b, g, 'TIMEOUT')})`, Order.FUNCTION_CALL];
-};
-function conditionEvent(b, g, condition) {
-  const runloop = module(g, 'runloop');
-  const { name, code } = eventHandler(b, g, '_spike_on_true', { asynchronous: true });
-  const watcher = g.nameDB_.getDistinctName('_spike_watch_condition', Names.NameType.PROCEDURE);
-  g.definitions_[name] = code;
-  g.definitions_[watcher] = `async def ${watcher}():
-    await ${runloop}.until(lambda: not (${condition}))
-    while True:
-        await ${runloop}.until(lambda: ${condition})
-        await ${name}()
-        await ${runloop}.until(lambda: not (${condition}))
-`;
-  requireEventScope(b, g).listeners.push(watcher);
-  return '';
-}
-pythonGenerator.forBlock.spike_on_condition = (b, g) => {
-  requireEventScope(b, g);
-  return conditionEvent(b, g, conditionCode(b, g));
 };
 call('sleep', 'runloop', 'sleep_ms', (b, g) => value(b, g, 'DURATION'), { output: true });
 call('write', 'light_matrix', 'write', (b, g) => [

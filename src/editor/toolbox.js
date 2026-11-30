@@ -413,7 +413,6 @@ export function createToolbox() {
             'spike_run',
              { type: 'spike_start_events', inputs: { MS: numberInput(20) } },
             { type: 'spike_run_awaitables', inputs: { TASKS: { shadow: { type: 'lists_create_with', extraState: { itemCount: 0 } } } } },
-            { type: 'spike_on_condition', inputs: { CONDITION: { shadow: { type: 'logic_boolean', fields: { BOOL: 'FALSE' } } } } },
             { type: 'spike_until', inputs: { CONDITION: { shadow: { type: 'logic_boolean', fields: { BOOL: 'TRUE' } } }, TIMEOUT: numberInput(0) } },
             { type: 'spike_sleep', inputs: { DURATION: numberInput(500) } },
           ]),

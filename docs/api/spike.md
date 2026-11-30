@@ -6,7 +6,7 @@ References: [LEGO Python help](https://spike.legoeducation.com/prime/help/lls-he
 | --- | --- | --- |
 | motor | run, run_for_degrees/time, run_to_absolute/relative_position, stop, absolute/relative_position, reset_relative_position, velocity, PWM duty; direction, stopping and result constants | Verify each constant and ramp on actual HubOS |
 | motor_pair | pair/unpair, move, move_for_degrees/time, move_tank, move_tank_for_degrees/time, stop | Verify tank argument order, signs, stop modes |
-| runloop | run task container, run awaitable list, until, sleep_ms, composed condition listeners | Explicit native scheduling; no implicit await |
+| runloop | run task container, run awaitable list, until, sleep_ms, common event-check scheduling | Explicit native scheduling; no implicit await |
 | hub.light_matrix, light | Text, pixels, clear, display/image/orientation, indicator light color/RGB | Validate image constants and intensity |
 | hub.sound | Beep, stop, volume, envelope/waveform/channel | Verify optional arguments and cancellation |
 | hub.button, motion_sensor | Button duration/state, tilt, yaw reference, acceleration/angular velocity, quaternion, face/gesture/tap/stability | Verify native tuple ordering, units, constants |

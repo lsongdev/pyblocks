@@ -155,9 +155,11 @@ test('toolbox and current examples generate in both languages', () => {
   for (const language of ['en','zh-CN']) {
     applyLanguage(language);
     const toolbox = JSON.stringify(createToolbox());
-    for (const type of ['events_when','events_update','events_change','microbit_run_every','spike_on_condition','asyncio_run_every','asyncio_start_events','microbit_start_events','spike_start_events']) assert.ok(toolbox.includes(type));
+    for (const type of ['events_when','events_update','events_change','microbit_run_every','spike_until','asyncio_run_every','asyncio_start_events','microbit_start_events','spike_start_events']) assert.ok(toolbox.includes(type));
     assert.ok(!toolbox.includes('events_when_async'));
-    for (const file of ['microbit-condition-events','matrixbit-condition-events','m5-condition-events','m5-sync-sensors']) {
+    assert.ok(!toolbox.includes('spike_on_condition'));
+    assert.ok(!Blockly.Blocks.spike_on_condition);
+    for (const file of ['microbit-condition-events','matrixbit-condition-events','m5-condition-events','m5-sync-sensors','spike-buttons','spike-force-event']) {
       const project = JSON.parse(readFileSync(new URL('../examples/'+file+'.blockly.json', import.meta.url)));
       const code = generate(project.workspace.blocks.blocks, project.workspace.variables);
       python('compile('+JSON.stringify(code)+', "<example>", "exec")');
@@ -278,7 +280,7 @@ test('async event selection is explicit, synchronous checkers reject async handl
   assert.doesNotThrow(()=>generate([disabled,b('events_update')]));
 });
 
-test('SPIKE event shortcuts await motor actions with one explicit runloop',()=>{
+test('SPIKE event shortcuts run handlers independently without overlapping a motor action',()=>{
   const event=()=>asyncWhen(yes(),chain(wait(b('spike_motor_degrees',{PORT:'A',STOP:'BRAKE'},{DEGREES:num(90),SPEED:num(200)})),print(text('finished'))));
   const start=()=>b('spike_start_events',{}, {MS:num(20)});
   const later=()=>when(yes(),print(text('later')));
@@ -287,28 +289,38 @@ test('SPIKE event shortcuts await motor actions with one explicit runloop',()=>{
     assert.equal(code.match(/_spike_runloop\.run\(/g).length,1);
     assert.match(code,/async def update_events\w*\(\):/);
     assert.match(code,/await _spike_motor\.run_for_degrees\(/);
-    assert.match(code,/await update_events\w*\(\)/);
+    assert.match(code,/_spike_event_tasks\w*\(20\)/);
     python(`import sys, types, asyncio
 events=[]
 print=events.append
 class Done(Exception): pass
+release = None
 async def motor(*args, **kwargs):
     events.append('motor started')
-    await asyncio.sleep(0)
+    await release.wait()
     events.append('motor completed')
 async def sleep_ms(ms):
     assert ms == 20
-    raise Done()
+    await asyncio.sleep(0)
+    if 'motor completed' in events: raise Done()
 def run(*tasks):
+    async def driver():
+        for _ in range(5): await asyncio.sleep(0)
+        assert events.count('motor started') == 1, events
+        assert 'later' in events and 'finished' not in events, events
+        release.set()
     async def main():
-        await asyncio.gather(*tasks)
+        global release
+        release = asyncio.Event()
+        await asyncio.gather(*tasks, driver())
     try: asyncio.run(main())
     except Done: pass
 sys.modules['motor']=types.SimpleNamespace(BRAKE=1,run_for_degrees=motor)
 sys.modules['hub']=types.SimpleNamespace(port=types.SimpleNamespace(A=0))
 sys.modules['runloop']=types.SimpleNamespace(run=run,sleep_ms=sleep_ms)
 `+code+`
-assert events == ['motor started','motor completed','finished','later'],events
+assert events.count('motor started') == 1 and events.count('finished') == 1, events
+assert events.index('later') < events.index('motor completed') < events.index('finished'), events
 `);
   }
 });

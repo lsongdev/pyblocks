@@ -27,70 +27,13 @@
                 },
                 "next": {
                   "block": {
-                    "type": "spike_on_condition",
+                    "type": "spike_start_events",
                     "inputs": {
-                      "DO": {
+                      "MS": {
                         "block": {
-                          "type": "spike_pixel",
-                          "fields": {},
-                          "inputs": {
-                            "X": {
-                              "block": {
-                                "type": "math_number",
-                                "fields": {
-                                  "NUM": 0
-                                },
-                                "inputs": {}
-                              }
-                            },
-                            "Y": {
-                              "block": {
-                                "type": "math_number",
-                                "fields": {
-                                  "NUM": 0
-                                },
-                                "inputs": {}
-                              }
-                            },
-                            "BRIGHTNESS": {
-                              "block": {
-                                "type": "math_number",
-                                "fields": {
-                                  "NUM": 100
-                                },
-                                "inputs": {}
-                              }
-                            }
-                          }
-                        }
-                      },
-                      "CONDITION": {
-                        "block": {
-                          "type": "spike_button_pressed",
+                          "type": "math_number",
                           "fields": {
-                            "BUTTON": "LEFT"
-                          }
-                        }
-                      }
-                    },
-                    "next": {
-                      "block": {
-                        "type": "spike_on_condition",
-                        "inputs": {
-                          "DO": {
-                            "block": {
-                              "type": "spike_clear",
-                              "fields": {},
-                              "inputs": {}
-                            }
-                          },
-                          "CONDITION": {
-                            "block": {
-                              "type": "spike_force_pressed",
-                              "fields": {
-                                "PORT": "C"
-                              }
-                            }
+                            "NUM": 20
                           }
                         }
                       }
@@ -102,6 +45,104 @@
           },
           "x": 32,
           "y": 32
+        },
+        {
+          "type": "events_when",
+          "fields": {
+            "ASYNC": false
+          },
+          "inputs": {
+            "CONDITION": {
+              "block": {
+                "type": "events_change",
+                "fields": {
+                  "MODE": "rise"
+                },
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "spike_button_pressed",
+                      "fields": {
+                        "BUTTON": "LEFT"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "DO": {
+              "block": {
+                "type": "spike_pixel",
+                "fields": {},
+                "inputs": {
+                  "X": {
+                    "block": {
+                      "type": "math_number",
+                      "fields": {
+                        "NUM": 0
+                      },
+                      "inputs": {}
+                    }
+                  },
+                  "Y": {
+                    "block": {
+                      "type": "math_number",
+                      "fields": {
+                        "NUM": 0
+                      },
+                      "inputs": {}
+                    }
+                  },
+                  "BRIGHTNESS": {
+                    "block": {
+                      "type": "math_number",
+                      "fields": {
+                        "NUM": 100
+                      },
+                      "inputs": {}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "x": 480,
+          "y": 32
+        },
+        {
+          "type": "events_when",
+          "fields": {
+            "ASYNC": false
+          },
+          "inputs": {
+            "CONDITION": {
+              "block": {
+                "type": "events_change",
+                "fields": {
+                  "MODE": "rise"
+                },
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "spike_force_pressed",
+                      "fields": {
+                        "PORT": "C"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "DO": {
+              "block": {
+                "type": "spike_clear",
+                "fields": {},
+                "inputs": {}
+              }
+            }
+          },
+          "x": 480,
+          "y": 292
         }
       ]
     }
