@@ -11,3 +11,4 @@
 - [Examples](../examples/): importable projects.
 
 - [Rotary encoder](encoder.md): GPIO quadrature acquisition and consuming direction reads.
+- [FrameBuffer and user-defined display drivers](framebuf.md): native graphics APIs, driver-building primitives and reference-driver acceptance plan.
