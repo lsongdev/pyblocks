@@ -14,22 +14,11 @@ Keep the plugin's native contents format and save one snapshot in a separate Ind
 
 The official plugin supplies serialization and flyout behavior. Browser acceptance must verify drag/copy, nested stacks, variables and procedure definitions/calls across distinct projects, same-name collisions, reload and project import, language/theme changes, and clearing. Missing definitions or external dependencies are not automatically collected. Do not promise automatic dependency resolution or class support.
 
-### Python files / dependencies
+### Python dependencies
 
-A Python module is a file plus a normal Python import. Whether its source comes from a user-written file, an imported third-party or upstream MicroPython driver, or Python generated from blocks, the deployment mechanism should be the same.
+The agreed near-term workflow is three import sources: a PyBlocks curated static Registry, a user-provided cross-origin-accessible URL, and a local .py upload. All produce project-owned source snapshots, deployed with the entry program using the existing library path. No in-browser library editing or file creation in this scope. Generating additional Python files from blocks is a separate future design question, not a requirement for dependency imports.
 
-Existing project format already stores additional Python source as `libraries: [{name, source}]`; the editor can import and remove flat, validly named `.py` files and ordinary MicroPython deployment already handles project libraries. Use this as the starting point, not a second independent dependency system.
-
-Proposed next steps to design:
-
-- Allow creating and editing a named Python source file in the project, in addition to importing an existing file.
-- Allow saving generated Python as a named project file and exporting a file for reuse. Decide whether generation is a deliberate snapshot or whether a file owns its own block workspace; do not introduce multiple workspaces or implicit regeneration before that decision.
-- Treat local source, uploaded source, and upstream libraries identically at deployment. Keep source provenance/licensing information when importing external libraries; firmware-provided modules need no duplicate upload.
-- Use the existing native import/from-import blocks; importing a module must not secretly inject driver code or require a custom Blockly definition.
-- Reuse existing project export/import, autosave and deployment. Keep the entry program distinct from supporting modules; reserve the main program filename and validate collisions, explicit replacements and importable filenames before writing.
-- Retain platform limitations: ordinary MicroPython supports project libraries through the existing path; SPIKE slot deployment currently rejects libraries rather than silently dropping them. Package directories, automatic dependency fetching and resolution, installation into a global device library, and cross-project file synchronization are not part of the minimum scope.
-
-This track may eventually allow a user to save a reusable class or a generated driver as `ssd1306.py`, import it into another program, and use normal Python object and method blocks. It does not require visual class definitions today.
+See [Project Python dependencies](libraries.md) for the implementation handoff.
 
 ## Deferred exploration
 
@@ -40,7 +29,7 @@ This track may eventually allow a user to save a reusable class or a generated d
 ## Near-term order
 
 1. Adopt the official Blockly Backpack and persist its contents independently from Python files; validate browser interactions.
-2. Clarify the project source-file lifecycle and extend the existing library path, retaining native imports.
+2. Implement curated Registry, URL import and local upload through the existing project library path; retain native imports.
 3. Revisit classes and custom blocks separately only once concrete reusable workflows justify them.
 
 No implementation date or promise for the deferred features is implied.

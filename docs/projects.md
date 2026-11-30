@@ -56,6 +56,6 @@ Test readable identities, collisions, metadata-only saves, unchanged IDs, portab
 
 ## Future reuse and project source files
 
-See [reuse design](reuse.md). Extend the existing project library/source path for named Python files; keep cross-project block snippet collection separate from project deployment. This is a design direction, not a project-format migration.
+See [reuse design](reuse.md) and [project Python dependencies](libraries.md). Extend the existing project library path with curated and URL imports, retaining local file upload; keep cross-project block snippet collection separate from project deployment. No library editor or project-format migration is required.
 
 The shared Backpack uses its own IndexedDB database (`pyblocks-backpack`); its native contents are never included in a project record or portable export. Concurrent editors do not live-sync. See [reuse design](reuse.md).
