@@ -210,20 +210,6 @@ export function createToolbox() {
         { type: 'touchpad_read', inputs: { PIN: numberInput(0) } },
         { type: 'touchpad_is_touched', inputs: { PIN: numberInput(0), THRESHOLD: numberInput(400) } },
       ]),
-      category(t('i2c'), '#298477', faCodeBranch, [
-        { type: 'i2c_create', inputs: { ID: numberInput(0), SCL: numberInput(22), SDA: numberInput(23), FREQ: numberInput(100000) } },
-        'i2c_scan',
-        { type: 'i2c_read', inputs: { ADDRESS: numberInput(60), COUNT: numberInput(1) } },
-        { type: 'i2c_write', inputs: { ADDRESS: numberInput(60) } },
-        { type: 'i2c_write_buffer', inputs: { ADDRESS: numberInput(60) } },
-        { type: 'i2c_writev', inputs: { ADDRESS: numberInput(60) } },
-        { type: 'i2c_read_register', inputs: { ADDRESS: numberInput(60), REGISTER: numberInput(0), COUNT: numberInput(1) } },
-        { type: 'i2c_write_register', inputs: { ADDRESS: numberInput(60), REGISTER: numberInput(0) } },
-      ]),
-      category('SPI', '#298477', faCodeBranch, [
-        { type: 'spi_create', inputs: { ID: numberInput(2), BAUD: numberInput(20000000), SCK: numberInput(18), MOSI: numberInput(23) } },
-        'spi_write', 'spi_close',
-      ]),
       category('PWM', '#29806c', faWaveSquare, [
         { type: 'pwm_create', inputs: { PIN: numberInput(0), FREQ: numberInput(440), DUTY: numberInput(0) } },
         { type: 'pwm_frequency', inputs: { FREQ: numberInput(440) } },
@@ -237,6 +223,20 @@ export function createToolbox() {
         { type: 'servo_angle', inputs: { PIN: numberInput(18), ANGLE: numberInput(90), MIN: numberInput(1000), MAX: numberInput(2000) } },
         { type: 'servo_pulse', inputs: { PIN: numberInput(18), PULSE: numberInput(1500) } },
         { type: 'servo_stop', inputs: { PIN: numberInput(18) } },
+      ]),
+      category('SPI', '#298477', faCodeBranch, [
+        { type: 'spi_create', inputs: { ID: numberInput(2), BAUD: numberInput(20000000), SCK: numberInput(18), MOSI: numberInput(23) } },
+        'spi_write', 'spi_close',
+      ]),
+      category(t('i2c'), '#298477', faCodeBranch, [
+        { type: 'i2c_create', inputs: { ID: numberInput(0), SCL: numberInput(22), SDA: numberInput(23), FREQ: numberInput(100000) } },
+        'i2c_scan',
+        { type: 'i2c_read', inputs: { ADDRESS: numberInput(60), COUNT: numberInput(1) } },
+        { type: 'i2c_write', inputs: { ADDRESS: numberInput(60) } },
+        { type: 'i2c_write_buffer', inputs: { ADDRESS: numberInput(60) } },
+        { type: 'i2c_writev', inputs: { ADDRESS: numberInput(60) } },
+        { type: 'i2c_read_register', inputs: { ADDRESS: numberInput(60), REGISTER: numberInput(0), COUNT: numberInput(1) } },
+        { type: 'i2c_write_register', inputs: { ADDRESS: numberInput(60), REGISTER: numberInput(0) } },
       ]),
       category(t('uart'), '#3575a6', faRightLeft, [
         {
@@ -326,14 +326,14 @@ export function createToolbox() {
       category(t('xiaomiaoBoard'), '#2f7f8f', faMicrochip, ['xiaomiao_display_init', 'xiaomiao_button_is_pressed']),
       category('Matrix:bit', '#745ba5', faMicrochip, [
         'matrixbit_display_init',
+        'matrixbit_neopixel',
         'matrixbit_pin_number',
         'matrixbit_button_is_pressed',
-        'matrixbit_neopixel',
       ]),
       {
         kind: 'iconCategoryGroup', name: 'M5Stack', icon: faMicrochip, colour: '#b83a36',
         contents: [
-          category(t('m5Program'), '#b83a36', faCode, ['m5_begin', 'm5_update']),
+          category(t('program'), '#b83a36', faCode, ['m5_begin', 'm5_update']),
           category(t('display'), '#b83a36', faDisplay, [
             { type: 'm5_fill', inputs: { COLOR: numberInput(0) } },
             { type: 'm5_text_color', inputs: { FOREGROUND: numberInput(16777215), BACKGROUND: numberInput(0) } },
@@ -357,9 +357,10 @@ export function createToolbox() {
         name: 'Micro:bit',
         colour: '#b05039',
         contents: [
-          category(t('timing'), '#b05039', faClock, [
+          category(t('program'), '#b05039', faClock, [
             { type: 'microbit_run_every', inputs: { MS: numberInput(20) } },
-             { type: 'microbit_start_events', inputs: { MS: numberInput(20) } },
+            { type: 'microbit_start_events', inputs: { MS: numberInput(20) } },
+            'microbit_running_time',
           ]),
           category(t('display'), '#b05039', faDisplay, [
             'microbit_show', 'microbit_scroll', 'microbit_display_power', 'microbit_display_is_on',
@@ -406,7 +407,7 @@ export function createToolbox() {
             'microbit_speaker_power',
           ]),
           category(t('sensors'), '#b05039', faMicrochip, [
-            'microbit_light_level', 'microbit_temperature', 'microbit_acceleration', 'microbit_running_time',
+            'microbit_light_level', 'microbit_temperature', 'microbit_acceleration',
           ]),
         ],
       },
@@ -414,9 +415,9 @@ export function createToolbox() {
       {
         kind: 'iconCategoryGroup', name: 'SPIKE Prime', icon: faMicrochip, colour: '#b08a20',
         contents: [
-          category(t('spikeProgram'), '#b08a20', faCode, [
+          category(t('program'), '#b08a20', faCode, [
             'spike_run',
-             { type: 'spike_start_events', inputs: { MS: numberInput(20) } },
+            { type: 'spike_start_events', inputs: { MS: numberInput(20) } },
             { type: 'spike_run_awaitables', inputs: { TASKS: { shadow: { type: 'lists_create_with', extraState: { itemCount: 0 } } } } },
             { type: 'spike_until', inputs: { CONDITION: { shadow: { type: 'logic_boolean', fields: { BOOL: 'TRUE' } } }, TIMEOUT: numberInput(0) } },
             { type: 'spike_sleep', inputs: { DURATION: numberInput(500) } },
