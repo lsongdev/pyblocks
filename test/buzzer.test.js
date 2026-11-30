@@ -22,7 +22,7 @@ test('generic buzzer and servo live in PWM while Microbit music stays board-spec
   const {contents} = createToolbox();
   assert.ok(!contents.some(category => category.name === 'Buzzer'));
   const pwm = contents.find(category => category.name === 'PWM');
-  for (const type of ['buzzer_tone','buzzer_start','buzzer_stop','servo_create','servo_angle','servo_target','servo_pulse','servo_release','continuous_servo_create','continuous_servo_speed','continuous_servo_stop']) {
+  for (const type of ['buzzer_tone','buzzer_start','buzzer_stop','servo_create','servo_angle','servo_target','servo_pulse','servo_release','servo_speed','servo_stop']) {
     assert.ok(pwm.contents.some(block => block.type === type), type);
   }
   assert.ok(!contents.find(category=>category.name==='Matrix:bit').contents.some(category=>category.name==='Buzzer'));

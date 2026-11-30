@@ -12,7 +12,7 @@
       "languageVersion": 0,
       "blocks": [
         {
-          "type": "continuous_servo_create",
+          "type": "servo_create",
           "fields": {
             "VAR": {
               "id": "motor",
@@ -51,11 +51,19 @@
                   "NUM": 2000
                 }
               }
+            },
+            "MAX_ANGLE": {
+              "block": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 180
+                }
+              }
             }
           },
           "next": {
             "block": {
-              "type": "continuous_servo_speed",
+              "type": "servo_speed",
               "fields": {
                 "VAR": {
                   "id": "motor",
@@ -87,7 +95,7 @@
                   },
                   "next": {
                     "block": {
-                      "type": "continuous_servo_speed",
+                      "type": "servo_speed",
                       "fields": {
                         "VAR": {
                           "id": "motor",
@@ -119,7 +127,7 @@
                           },
                           "next": {
                             "block": {
-                              "type": "continuous_servo_stop",
+                              "type": "servo_stop",
                               "fields": {
                                 "VAR": {
                                   "id": "motor",

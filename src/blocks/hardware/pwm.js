@@ -10,18 +10,16 @@ const pixels = input('PIXELS', 'NeoPixel');
 const rgb = [input('RED'), input('GREEN'), input('BLUE')];
 const statement = { previousStatement: null, nextStatement: null };
 const servo = { type: 'field_variable', name: 'VAR', variable: 'servo' };
-const motor = { type: 'field_variable', name: 'VAR', variable: 'motor' };
 const variable = (block, generator) => generator.getVariableName(block.getFieldValue('VAR'));
 
 common.defineBlocksWithJsonArray([
-  { type: 'servo_create', message0: blockMessage('servoCreate'), args0: [servo, pin], message1: blockMessage('servoRange'), args1: [input('MAX_ANGLE'), input('MIN'), input('MAX')], tooltip: blockMessage('servoHint'), ...statement, colour: 155 },
+  { type: 'servo_create', message0: blockMessage('servoCreate'), args0: [servo, pin], message1: blockMessage('servoRange'), args1: [input('MIN'), input('MAX')], message2: blockMessage('servoCalibration'), args2: [input('MAX_ANGLE'), input('NEUTRAL')], tooltip: blockMessage('servoHint'), ...statement, colour: 155 },
   { type: 'servo_angle', message0: blockMessage('servoAngle'), args0: [servo, input('ANGLE')], tooltip: blockMessage('servoAngleHint'), ...statement, colour: 155 },
   { type: 'servo_target', message0: blockMessage('servoTarget'), args0: [servo], output: 'Number', tooltip: blockMessage('servoTargetHint'), colour: 155 },
   { type: 'servo_pulse', message0: blockMessage('servoPulse'), args0: [servo, input('PULSE')], tooltip: blockMessage('servoPulseHint'), ...statement, colour: 155 },
   { type: 'servo_release', message0: blockMessage('servoRelease'), args0: [servo], tooltip: blockMessage('servoReleaseHint'), ...statement, colour: 155 },
-  { type: 'continuous_servo_create', message0: blockMessage('continuousServoCreate'), args0: [motor, pin], message1: blockMessage('continuousServoRange'), args1: [input('MIN'), input('NEUTRAL'), input('MAX')], tooltip: blockMessage('continuousServoHint'), ...statement, colour: 155 },
-  { type: 'continuous_servo_speed', message0: blockMessage('continuousServoSpeed'), args0: [motor, input('SPEED')], tooltip: blockMessage('continuousServoSpeedHint'), ...statement, colour: 155 },
-  { type: 'continuous_servo_stop', message0: blockMessage('continuousServoStop'), args0: [motor], ...statement, colour: 155 },
+  { type: 'servo_speed', message0: blockMessage('servoSpeed'), args0: [servo, input('SPEED')], tooltip: blockMessage('servoSpeedHint'), ...statement, colour: 155 },
+  { type: 'servo_stop', message0: blockMessage('servoStop'), args0: [servo], tooltip: blockMessage('servoStopHint'), ...statement, colour: 155 },
   { type: 'buzzer_tone', message0: blockMessage('buzzerTone'), args0: [pin, input('FREQ'), input('DURATION')], tooltip: blockMessage('buzzerHint'), inputsInline: true, ...statement, colour: 155 },
   { type: 'buzzer_start', message0: blockMessage('buzzerStart'), args0: [pin, input('FREQ')], tooltip: blockMessage('buzzerStartHint'), inputsInline: true, ...statement, colour: 155 },
   { type: 'buzzer_stop', message0: blockMessage('buzzerStop'), args0: [pin], ...statement, colour: 155 },
@@ -35,7 +33,7 @@ common.defineBlocksWithJsonArray([
   { type: 'neopixel_write', message0: blockMessage('neoWrite'), args0: [pixels], ...statement, colour: 290 },
 ]);
 
-pythonGenerator.addReservedWords('_output_pin,_output_pwm,_output_neopixel,_buzzer_channels,_buzzer_start,_buzzer_stop,_buzzer_tone,_buzzer_sleep_ms,_ServoPWM,_Servo,_ContinuousServo');
+pythonGenerator.addReservedWords('_output_pin,_output_pwm,_output_neopixel,_buzzer_channels,_buzzer_start,_buzzer_stop,_buzzer_tone,_buzzer_sleep_ms,_Servo');
 
 const value = (block, generator, name, fallback = '0') =>
   generator.valueToCode(block, name, Order.NONE) || fallback;
@@ -76,40 +74,29 @@ def _buzzer_tone(pin, frequency, duration):
 function prepareServo(generator) {
   generator.definitions_.import_output_pin = 'from machine import Pin as _output_pin';
   generator.definitions_.import_output_pwm = 'from machine import PWM as _output_pwm';
-  generator.definitions_.servo_helpers = `class _ServoPWM:
-    def __init__(self, pin, minimum, maximum):
+  generator.definitions_.servo_helpers = `class _Servo:
+    def __init__(self, pin, minimum=500, maximum=2500, max_angle=180, neutral=None):
         if not 0 < minimum < maximum < 20000:
             raise ValueError('Invalid servo pulse range')
+        if not max_angle > 0:
+            raise ValueError('Invalid servo angle range')
+        if neutral is None:
+            neutral = (minimum + maximum) / 2
+        if not minimum < neutral < maximum:
+            raise ValueError('Invalid servo neutral pulse')
         self._minimum = minimum
         self._maximum = maximum
+        self._max_angle = max_angle
+        self._neutral = neutral
+        self._target = None
         self._pwm = _output_pwm(_output_pin(pin), freq=50, duty_u16=0)
 
     def pulse(self, pulse_us):
-        if not self._minimum <= pulse_us <= self._maximum:
-            raise ValueError('Pulse outside calibrated range')
         if self._pwm is None:
             raise RuntimeError('Servo released')
+        if not self._minimum <= pulse_us <= self._maximum:
+            raise ValueError('Pulse outside calibrated range')
         self._pwm.duty_ns(int(pulse_us * 1000))
-
-    def deinit(self):
-        if self._pwm is not None:
-            channel = self._pwm
-            self._pwm = None
-            try:
-                channel.duty_u16(0)
-            finally:
-                channel.deinit()
-
-class _Servo(_ServoPWM):
-    def __init__(self, pin, minimum=500, maximum=2500, max_angle=180):
-        if not max_angle > 0:
-            raise ValueError('Invalid servo angle range')
-        super().__init__(pin, minimum, maximum)
-        self._max_angle = max_angle
-        self._target = None
-
-    def pulse(self, pulse_us):
-        super().pulse(pulse_us)
         self._target = (pulse_us - self._minimum) * self._max_angle / (self._maximum - self._minimum)
 
     def angle(self, angle):
@@ -120,21 +107,22 @@ class _Servo(_ServoPWM):
     def target_angle(self):
         return self._target
 
-class _ContinuousServo(_ServoPWM):
-    def __init__(self, pin, minimum=1000, neutral=1500, maximum=2000):
-        if not minimum < neutral < maximum:
-            raise ValueError('Invalid servo neutral pulse')
-        super().__init__(pin, minimum, maximum)
-        self._neutral = neutral
-        self.stop()
-
     def speed(self, percent):
         percent = max(-100, min(100, percent))
         span = self._maximum - self._neutral if percent >= 0 else self._neutral - self._minimum
         self.pulse(self._neutral + span * percent / 100)
 
     def stop(self):
-        self.speed(0)`;
+        self.speed(0)
+
+    def deinit(self):
+        if self._pwm is not None:
+            channel = self._pwm
+            self._pwm = None
+            try:
+                channel.duty_u16(0)
+            finally:
+                channel.deinit()`;
 }
 
 const servoArgs = (block, generator, fields) =>
@@ -143,11 +131,7 @@ const servoArgs = (block, generator, fields) =>
 Object.assign(pythonGenerator.forBlock, {
   servo_create(block, generator) {
     prepareServo(generator);
-    return `${variable(block, generator)} = _Servo(${servoArgs(block, generator, [['PIN', '18'], ['MIN', '500'], ['MAX', '2500'], ['MAX_ANGLE', '180']])})\n`;
-  },
-  continuous_servo_create(block, generator) {
-    prepareServo(generator);
-    return `${variable(block, generator)} = _ContinuousServo(${servoArgs(block, generator, [['PIN', '18'], ['MIN', '1000'], ['NEUTRAL', '1500'], ['MAX', '2000']])})\n`;
+    return `${variable(block, generator)} = _Servo(${servoArgs(block, generator, [['PIN', '18'], ['MIN', '500'], ['MAX', '2500'], ['MAX_ANGLE', '180'], ['NEUTRAL', 'None']])})\n`;
   },
   servo_angle(block, generator) {
     return `${variable(block, generator)}.angle(${value(block, generator, 'ANGLE', '90')})\n`;
@@ -161,10 +145,10 @@ Object.assign(pythonGenerator.forBlock, {
   servo_release(block, generator) {
     return `${variable(block, generator)}.deinit()\n`;
   },
-  continuous_servo_speed(block, generator) {
+  servo_speed(block, generator) {
     return `${variable(block, generator)}.speed(${value(block, generator, 'SPEED', '50')})\n`;
   },
-  continuous_servo_stop(block, generator) {
+  servo_stop(block, generator) {
     return `${variable(block, generator)}.stop()\n`;
   },
   buzzer_start(block, generator) {

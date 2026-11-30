@@ -50,9 +50,9 @@ test('servo objects preserve configuration and independent instances and release
     servo('servo_release','arm'),
   ];
   const code=generate({blocks:{languageVersion:0,blocks}});
-  assert.match(code,/arm = _Servo\(18, 500, 2500, 180\)/);
+  assert.match(code,/arm = _Servo\(18, 500, 2500, 180, None\)/);
   assert.match(code,/arm\.angle\(180\)/);
-  assert.doesNotMatch(code,/_servo_channels|move_to|sleep_ms/);
+  assert.doesNotMatch(code,/_servo_channels|move_to|sleep_ms|_ContinuousServo|_ServoPWM/);
   python(code+`
 assert trace[:4]==[('init',18,50,0),('init',19,50,0),(18,500000),(19,1500000)],trace
 assert not any(x[0]=='wait' for x in trace),trace
@@ -63,6 +63,11 @@ except RuntimeError: pass
 else: raise AssertionError('released servo reused')
 other=_Servo(20)
 assert other.target_angle() is None
+other.speed(0)
+assert trace[-1]==(20,1500000) and other.target_angle()==90
+try: _Servo(21,1000,2000,180,2000)
+except ValueError: pass
+else: raise AssertionError('invalid neutral accepted')
 try: other.pulse(3000)
 except ValueError: pass
 else: raise AssertionError('unsafe pulse accepted')
@@ -70,23 +75,23 @@ else: raise AssertionError('unsafe pulse accepted')
 });
 test('continuous servo uses independent asymmetric endpoints and neutral stop',()=>{
   const blocks=[
-    servo('continuous_servo_create','wheel',{PIN:number(18),MIN:number(1000),NEUTRAL:number(1450),MAX:number(2000)}),
-    servo('continuous_servo_speed','wheel',{SPEED:number(-50)}),
-    servo('continuous_servo_speed','wheel',{SPEED:number(50)}),
-    servo('continuous_servo_stop','wheel'),
+    servo('servo_create','wheel',{PIN:number(18),MIN:number(1000),NEUTRAL:number(1450),MAX:number(2000)}),
+    servo('servo_speed','wheel',{SPEED:number(-50)}),
+    servo('servo_speed','wheel',{SPEED:number(50)}),
+    servo('servo_stop','wheel'),
     servo('servo_release','wheel'),
   ];
   const code=generate({blocks:{languageVersion:0,blocks}});
-  assert.match(code,/wheel = _ContinuousServo\(18, 1000, 1450, 2000\)/);
+  assert.match(code,/wheel = _Servo\(18, 1000, 2000, 180, 1450\)/);
   python(code+`
-assert trace==[('init',18,50,0),(18,1450000),(18,1225000),(18,1725000),(18,1450000),('duty',18,0),('release',18)],trace
+assert trace==[('init',18,50,0),(18,1225000),(18,1725000),(18,1450000),('duty',18,0),('release',18)],trace
 `);
 });
 test('servo examples generate in both languages and initialize outside loops',()=>{
   for(const language of ['en','zh-CN']) {
     applyLanguage(language);
     const pwm=createToolbox().contents.find(category=>category.name==='PWM');
-    for(const type of ['servo_create','servo_angle','servo_target','servo_pulse','servo_release','continuous_servo_create','continuous_servo_speed','continuous_servo_stop']) {
+    for(const type of ['servo_create','servo_angle','servo_target','servo_pulse','servo_release','servo_speed','servo_stop']) {
       assert.ok(pwm.contents.some(block=>block.type===type),type);
       const workspace=new Blockly.Workspace();
       try { assert.ok(workspace.newBlock(type)); } finally { workspace.dispose(); }
@@ -97,7 +102,7 @@ test('servo examples generate in both languages and initialize outside loops',()
       assert.match(code,expected);
       const result=spawnSync('python3',['-c','compile('+JSON.stringify(code)+', "<servo>", "exec")'],{encoding:'utf8'});
       assert.equal(result.status,0,result.stderr);
-      if(file!=='continuous-servo') assert.match(code,/^servo = _Servo\(18, 500, 2500, 180\)[\s\S]*^while True:/m);
+      if(file!=='continuous-servo') assert.match(code,/^servo = _Servo\(18, 500, 2500, 180, None\)[\s\S]*^while True:/m);
       else python(code);
       if(file==='servo-slow-sweep') {
         assert.match(code,/for angle in range/);
