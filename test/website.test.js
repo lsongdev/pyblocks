@@ -13,7 +13,7 @@ test('product homepage is independent and links directly to the existing editor'
   assert.doesNotMatch(home, /id="workspace"|src="\/src\/main\.js"|from ['"]blockly/);
   assert.match(home, /pyblocks\.language/);
   assert.match(home, /pyblocks\.theme/);
-  assert.match(editor, /class="app-brand" href="\.\/index\.html"/);
+  assert.match(editor, /class="app-brand" href="\.\/"/);
   assert.match(editor, /id="workspace"/);
   assert.match(editor, /src="\/src\/main\.js"/);
 });
@@ -75,4 +75,15 @@ test('editor loads a single dependency graph with explicit block registration',(
   assert.doesNotMatch(boot,/import\('\.\/blocks\/index\.js'\)/);
   assert.match(editor,/^import '\.\.\/blocks\/index\.js';/);
   assert.match(read('src/blocks/shared/async-procedures.js'),/import 'blockly\/blocks';/);
+});
+
+test('all brand links return to the deployment directory and firmware has a short toolbar label',()=>{
+  for (const path of ['index.html','editor.html','projects.html']) {
+    const dom=new JSDOM(read(path),{url:'https://example.org/pyblocks/'+path});
+    try {
+      assert.equal(dom.window.document.querySelector('.app-brand, .brand').href,'https://example.org/pyblocks/');
+    } finally { dom.window.close(); }
+  }
+  assert.match(read('editor.html'),/id="open-firmware"[^>]*data-i18n="firmwareMenu"[^>]*>Firmware<\/button>/);
+  assert.match(read('editor.html'),/id="firmware-title"[^>]*data-i18n="firmwareTitle"/);
 });

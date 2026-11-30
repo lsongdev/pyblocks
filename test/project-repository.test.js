@@ -54,7 +54,7 @@ test('shared save/load accepts metadata-only creation and updates without losing
 });
 test('readable default identity is the initial name and collisions never overwrite existing projects',async()=>{
   const repo=memory(), identity=projectIdentity(()=>0);
-  assert.deepEqual(identity,{id:'build-robot',name:'build-robot'});
+  assert.deepEqual(identity,{id:'create-ideas',name:'create-ideas'});
   const first=await newProject(repo,{identity});
   const second=await newProject(repo,{identity});
   assert.equal(first.id,identity.id);
@@ -63,7 +63,7 @@ test('readable default identity is the initial name and collisions never overwri
   assert.notEqual(second.id,first.id);
   assert.match(second.id,/^[a-z]+-[a-z]+-[0-9a-f]{8}$/);
   assert.deepEqual(await repo.load(first.id),first);
-  assert.equal(projectURL(first.id,'https://example.org/pyblocks/editor.html').href,'https://example.org/pyblocks/editor.html?id=build-robot');
+  assert.equal(projectURL(first.id,'https://example.org/pyblocks/editor.html').href,'https://example.org/pyblocks/editor.html?id=create-ideas');
 });
 test('stale metadata/content updates, duplicate IDs and deleted records are rejected',async()=>{
   const repo=memory(), first=await repo.save({id:'blink-star',name:'blink-star',revision:null});
@@ -108,4 +108,17 @@ test('generic adapter resolves only after the transaction commits, and aborts on
   assert.equal(await result,'a');
   await assert.rejects(db.transaction('items','readwrite',async()=>{throw new Error('abort me');}),/abort me/);
   db.close();assert.equal(closed,true);
+});
+
+test('generated project identities are topic-neutral across the word lists',()=>{
+  const verbs = new Set(), nouns = new Set();
+  for (let i=0;i<120;i++) {
+    const {id,name}=projectIdentity(()=>i/120);
+    assert.equal(name,id);
+    assert.match(id,/^[a-z]+-[a-z]+$/);
+    const [verb,noun]=id.split('-');
+    verbs.add(verb); nouns.add(noun);
+  }
+  assert.equal(verbs.size,12);
+  assert.deepEqual([...nouns],['ideas','concepts','patterns','possibilities','approaches','designs','solutions','projects','experiments','variations','examples','prototypes']);
 });

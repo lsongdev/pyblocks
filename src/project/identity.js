@@ -1,8 +1,9 @@
 import { ProjectError } from './storage.js';
 
-// Readable, URL-safe verb + noun identities. Display names may change, IDs never do.
-const verbs = ['build','blink','explore','create','draw','move','light','play','read','sense','spark','connect','discover','grow','launch','make','measure','paint','send','spin','wave','drive','learn','trace'];
-const nouns = ['robot','star','pixel','garden','rocket','beacon','cloud','planet','motor','sensor','signal','comet','flower','moon','river','forest','ocean','bridge','lantern','puzzle','button','wave','bird','trail'];
+// Readable, topic-neutral verb + noun identities, without assuming a board or project purpose.
+// Display names may change, IDs never do.
+const verbs = ['create','explore','discover','develop','imagine','shape','design','refine','try','test','combine','invent'];
+const nouns = ['ideas','concepts','patterns','possibilities','approaches','designs','solutions','projects','experiments','variations','examples','prototypes'];
 
 export function projectIdentity(random = Math.random, suffix = '') {
   const pick = words => words[Math.floor(random() * words.length)];

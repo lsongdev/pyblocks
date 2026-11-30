@@ -770,6 +770,7 @@ const messages = {
   themeSwitchDark: ["Switch to dark theme", "切换到暗色主题"],
   doneButton: ["Done", "完成"],
   closeButton: ["Close", "关闭"],
+  firmwareMenu: ["Firmware", "固件"],
   firmwareTitle: ["Install MicroPython firmware", "安装 MicroPython 固件"],
   firmwareMore: ["No matching firmware? Browse MicroPython downloads", "没有匹配的固件？前往 MicroPython 下载"],
   firmwareIntro: ["Choose a device family, then connect and detect its hardware.", "选择设备系列和型号，再连接检测硬件。"],

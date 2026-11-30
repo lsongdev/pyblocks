@@ -120,3 +120,10 @@ test('project icon actions share device button dimensions and keep localized acc
   assert.match(css, /#device-panel \.device-heading-actions button, #device-panel #serial-clear, #blocks-panel \.project-actions button, #blocks-panel #save-project\s*\{[^}]*width:\s*30px;[^}]*height:\s*30px/);
   assert.match(css, /\.device-heading-actions svg, #serial-clear svg, \.project-actions svg, #save-project svg\s*\{[^}]*width:\s*18px;[^}]*height:\s*18px/);
 });
+
+test('project import uses the upload arrow and export uses the download arrow',()=>{
+  const html=readFileSync(new URL('../editor.html',import.meta.url),'utf8');
+  const button=id=>html.match(new RegExp('<button id="'+id+'"[^>]*>[\\s\\S]*?<\\/button>'))[0];
+  assert.ok(button('import-project').includes('d="M12 15V3m-5 5 5-5 5 5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"'));
+  assert.ok(button('export-project').includes('d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"'));
+});

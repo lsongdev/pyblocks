@@ -2,7 +2,7 @@
 
 ## Identity and page lifecycle
 
-Every editor operates on exactly one persisted project ID. Opening `editor.html` without `?id=` creates a project with a readable English verb + noun ID (for example, `build-robot`), using the same string as its initial name. On successful creation the page redirects with `location.replace` to `editor.html?id=build-robot`. The manager's New Project action uses the same creation helper and opens the same URL. Collisions are checked in the create transaction; retry with a short random suffix rather than overwrite an existing record.
+Every editor operates on exactly one persisted project ID. Opening `editor.html` without `?id=` creates a project with a readable, topic-neutral English verb + noun ID (for example, `create-ideas`), using the same string as its initial name. On successful creation the page redirects with `location.replace` to `editor.html?id=create-ideas`. The manager's New Project action uses the same creation helper and opens the same URL. Collisions are checked in the create transaction; retry with a short random suffix rather than overwrite an existing record.
 
 Opening an ID loads that record. Refreshing the editor keeps the ID. Renaming changes only the display name, never the ID. The editor header contains a name input and adjacent Save button. Changes to name, blocks, source and libraries are saved automatically; Save explicitly flushes the same serialized persistence path and reports the result in a three-second toast after the transaction commits. Autosave success is silent; storage errors remain visible until dismissed or recovered. Import feedback uses the same project toast, independent of device progress. Save, Import and Export use the same compact SVG icon-button dimensions as the device toolbar, with localized tooltips and accessible names. Import and Export remain grouped on the right and are also available in My Projects. New projects start empty. After explicit confirmation, editor Import replaces the current program content without changing its ID or name; Export downloads portable format-version-1 JSON using the project name as the filename. The manager supports list, search, new, rename, duplicate, delete, import and export. Manager imports create a new record.
 
@@ -27,8 +27,8 @@ No page imports another page's UI. `src/project/identity.js` provides shared ID 
 
 ```js
 const record = await projects.save({
-  id: 'build-robot',
-  name: 'build-robot',
+  id: 'create-ideas',
+  name: 'create-ideas',
   revision: null
 });
 const loaded = await projects.load(record.id);
