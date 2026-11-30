@@ -76,14 +76,14 @@ common.defineBlocksWithJsonArray([
     ...statement,
   },
   {
-    type: 'display_clear',
-    message0: blockMessage('displayClear'),
+    type: 'display_fill',
+    message0: blockMessage('displayFill'),
     args0: [displayVariableField(), number('COLOR')],
-    tooltip: blockMessage('displayClearHint'),
+    tooltip: blockMessage('displayFillHint'),
     ...statement,
   },
   {
-    type: 'display_refresh',
+    type: 'display_show',
     message0: blockMessage('displayShow'), args0: [displayVariableField()],
     tooltip: blockMessage('displayShowHint'),
     ...statement,

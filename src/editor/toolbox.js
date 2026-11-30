@@ -187,8 +187,8 @@ export function createToolbox() {
         { kind: 'label', text: t('displayDrawing') },
         { type: 'display_text', inputs: { TEXT: textInput('Hello!'), X: numberInput(0), Y: numberInput(0), COLOR: numberInput(65535) } },
         { type: 'display_pixel', inputs: { X: numberInput(0), Y: numberInput(0), COLOR: numberInput(65535) } },
-        { type: 'display_clear', inputs: { COLOR: numberInput(0) } },
-        'display_refresh',
+        { type: 'display_fill', inputs: { COLOR: numberInput(0) } },
+        'display_show',
       ]),
       category(t('pins'), '#29806c', faPlug, [
         { type: 'adc_read_pin', inputs: { PIN: numberInput(0) } },
