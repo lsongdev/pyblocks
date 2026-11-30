@@ -87,3 +87,12 @@ Object.assign(pythonGenerator.forBlock, {
   python_member_set: (b, g) => `${memberReceiver(b, g, 'OBJECT')}.${identifier(b.getFieldValue('NAME').trim(), t('memberName'))} = ${read(b, g, 'VALUE')}\n`,
   python_member_delete: (b, g) => `del ${memberReceiver(b, g, 'OBJECT')}.${identifier(b.getFieldValue('NAME').trim(), t('memberName'))}\n`,
 });
+
+// Blockly's CPython math_change generator imports numbers.Number, unavailable
+// on standard MicroPython. Keep its zero fallback for uninitialized/non-numeric
+// variables using the portable real numeric built-ins instead.
+pythonGenerator.forBlock.math_change = (block, generator) => {
+  const name = generator.getVariableName(block.getFieldValue('VAR'));
+  const delta = generator.valueToCode(block, 'DELTA', Order.NONE) || '0';
+  return `${name} = (${name} if isinstance(${name}, (int, float)) else 0) + (${delta})\n`;
+};

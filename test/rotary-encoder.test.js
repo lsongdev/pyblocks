@@ -223,9 +223,15 @@ test('importable rotary encoder example checks events and prints the position in
       assert.match(code,/if encoder\.left\(\):/);
       assert.match(code,/if encoder\.right\(\):/);
       assert.match(code,/while True:/);
-      assert.doesNotMatch(code,/asyncio|_condition_sample/);
+      assert.doesNotMatch(code,/asyncio|_condition_sample|\bnumbers\b/);
       python(fake+`
-import time
+import time, builtins
+original_import = builtins.__import__
+def without_numbers(name, *args, **kwargs):
+    if name == 'numbers' or name.startswith('numbers.'):
+        raise ImportError('no module named numbers')
+    return original_import(name, *args, **kwargs)
+builtins.__import__ = without_numbers
 values=[]
 print=values.append
 ticks=0
