@@ -58,3 +58,7 @@ The SPIKE confirmation dialog presents a local Hub illustration, detected firmwa
 The product homepage and editor are separate static pages at `index.html` and `editor.html`. See [website architecture](website.md) and [project management](projects.md).
 
 Project notifications share the fixed bottom-right toast stack with device feedback, but use an independent channel. The project header has no transient status line. Explicit saves and imports show brief acknowledgments; successful autosaves are silent.
+
+## Reuse and extensibility
+
+Prioritize ordinary block snippet collection and a native Python source-file/import workflow as separate capabilities. Defer user-defined Blockly blocks and visual class definitions until their interfaces and reuse model are understood. See [reuse design](reuse.md).

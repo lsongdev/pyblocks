@@ -84,3 +84,7 @@ After both reference drivers are reproducible, consider ST7789, SH1106, ILI9341 
 - Bus trace or fake-bus tests: command/data bytes and ordering, reset/delays, address windows, exact payload size and contents; compare equivalent programs with bundled drivers, including boundary dimensions and orientation.
 - Physical acceptance: run both block-built programs on Matrix:bit and XiaoMiao (or equivalent known panels), confirm display output, colors, orientation and refresh. Check memory usage and multiple instances when wiring permits.
 - Done means both drivers are reconstructible without relying on bundled driver code, with results documented; CI alone does not prove hardware parity. The first implementation batch is recorded above; full driver reconstruction and hardware verification are still pending.
+
+## Reuse decision (2026-11-30)
+
+See [reuse design](reuse.md). Visual class definitions and custom blocks are deferred. Function-based driver examples remain the near-term acceptance path; exact class API parity is a later consideration. A future Python file workflow may provide another way to reuse drivers without changing drawing APIs.

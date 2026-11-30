@@ -53,3 +53,7 @@ Version checks cover both metadata and content in a single readwrite transaction
 ## Validation
 
 Test readable identities, collisions, metadata-only saves, unchanged IDs, portable content preservation, stale/deleted saves, transaction completion, URL routing and import/export controls. Browser IndexedDB and navigation behavior still need real-browser verification.
+
+## Future reuse and project source files
+
+See [reuse design](reuse.md). Extend the existing project library/source path for named Python files; keep cross-project block snippet collection separate from project deployment. This is a design direction, not a project-format migration.
