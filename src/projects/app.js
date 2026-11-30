@@ -12,7 +12,7 @@ const messages = {
   localTitle:['Stored on this device','本地存储'],
   localDescription:['Projects stay in this browser and are saved automatically. Export backups before clearing site data.','项目自动保存在当前浏览器中，请在清除网站数据前导出备份。'],
   name:['Project name','项目名称'], untitled:['Untitled project','未命名项目'],
-  open:['Open','打开'], rename:['Rename','重命名'], duplicate:['Duplicate','复制'], export:['Export','导出'], remove:['Delete','删除'],
+  more:['More actions','更多操作'], open:['Open','打开'], rename:['Rename','重命名'], duplicate:['Duplicate','复制'], export:['Export','导出'], remove:['Delete','删除'],
   copied:['copy','副本'], deleteConfirm:['Delete this project? Export a backup first if needed.','删除此项目？如有需要，请先导出备份。'],
   loading:['Loading projects…','正在加载项目…'],
   unavailable:['Could not access local project storage.','无法访问本地项目存储。'],
@@ -52,6 +52,22 @@ function button(key, action) {
   element.addEventListener('click', () => run(action));
   return element;
 }
+function closeMenus(except) {
+  for (const menu of grid.querySelectorAll('.project-menu[open]')) {
+    if (menu !== except) menu.open = false;
+  }
+}
+document.addEventListener('click', event => {
+  closeMenus(event.target.closest('.project-menu'));
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  const menu = grid.querySelector('.project-menu[open]');
+  if (!menu) return;
+  menu.open = false;
+  menu.querySelector('summary').focus();
+  event.preventDefault();
+});
 function render() {
   const query = $('search').value.trim().toLocaleLowerCase();
   const filtered = records.filter(record => record.name.toLocaleLowerCase().includes(query));
@@ -75,17 +91,22 @@ function render() {
     const content = document.createElement('div');
     content.className = 'project-content';
     const title = document.createElement('h2');
-    title.textContent = record.name;
+    const titleLink = document.createElement('a');
+    titleLink.href = preview.href;
+    titleLink.textContent = record.name;
+    title.append(titleLink);
     const time = document.createElement('time');
     time.dateTime = new Date(record.updatedAt).toISOString();
     time.textContent = new Date(record.updatedAt).toLocaleString(language);
+    const menu = document.createElement('details');
+    menu.className = 'project-menu';
+    const summary = document.createElement('summary');
+    summary.textContent = '…';
+    summary.title = t('more');
+    summary.setAttribute('aria-label', t('more') + ': ' + record.name);
     const actions = document.createElement('div');
     actions.className = 'project-actions';
-    const open = document.createElement('a');
-    open.className = 'open';
-    open.href = preview.href;
-    open.textContent = t('open');
-    actions.append(open,
+    actions.append(
       button('rename', async () => {
         const name = prompt(t('name'), record.name);
         if (name !== null) await projects.save({ id: record.id, name, revision: record.revision });
@@ -111,7 +132,14 @@ function render() {
       button('remove', async () => {
         if (confirm(t('deleteConfirm'))) await projects.remove(record.id);
       }));
-    content.append(title, time, actions);
+    menu.append(summary, actions);
+    menu.addEventListener('toggle', () => {
+      if (menu.open) closeMenus(menu);
+    });
+    const heading = document.createElement('div');
+    heading.className = 'project-title-row';
+    heading.append(title, menu);
+    content.append(heading, time);
     card.append(preview, content);
     grid.append(card);
   }

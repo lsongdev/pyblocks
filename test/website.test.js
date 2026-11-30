@@ -87,3 +87,22 @@ test('all brand links return to the deployment directory and firmware has a shor
   assert.match(read('editor.html'),/id="open-firmware"[^>]*data-i18n="firmwareMenu"[^>]*>Firmware<\/button>/);
   assert.match(read('editor.html'),/id="firmware-title"[^>]*data-i18n="firmwareTitle"/);
 });
+
+test('home primary calls to action include two editor links and one project manager link',()=>{
+  const dom=new JSDOM(read('index.html'),{url:'https://example.org/pyblocks/'});
+  try {
+    assert.deepEqual([...dom.window.document.querySelectorAll('a.button.primary')].map(a=>a.getAttribute('href')),['./editor.html','./editor.html','./projects.html']);
+    assert.equal(dom.window.document.querySelector('.closing .primary').textContent.trim(),'My Projects→');
+  } finally { dom.window.close(); }
+});
+test('project cards open via preview and title, with secondary actions in a native disclosure',()=>{
+  const manager=read('src/projects/app.js');
+  assert.match(manager,/preview\.href = editorURL\(record\.id\)/);
+  assert.match(manager,/titleLink\.href = preview\.href/);
+  assert.match(manager,/const menu = document\.createElement\('details'\)/);
+  assert.match(manager,/const summary = document\.createElement\('summary'\)/);
+  assert.match(manager,/actions\.append\([\s\S]*button\('rename'[\s\S]*button\('duplicate'[\s\S]*button\('export'[\s\S]*button\('remove'/);
+  assert.match(manager,/menu\.append\(summary, actions\)/);
+  assert.match(manager,/if \(event\.key !== 'Escape'\) return;/);
+  assert.match(manager,/closeMenus\(event\.target\.closest\('\.project-menu'\)\)/);
+});

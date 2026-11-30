@@ -97,9 +97,9 @@ test('SPIKE dialog places overview and deployment side by side, stacking on narr
   assert.match(css, /@media \(max-width: 760px\)\s*\{[^}]*#spike-device-dialog[^}]*\}\s*\.spike-dialog-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);/);
 });
 
-test('project save is beside its name, with import and export grouped separately', () => {
+test('project save, import and export share the right-side toolbar', () => {
   const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
-  assert.match(html, /class="project-name-row"[\s\S]*?id="project-name"[\s\S]*?id="save-project"[^>]*>[\s\S]*?<\/button>[\s\S]*?class="code-actions project-actions"[\s\S]*?id="import-project"[\s\S]*?id="export-project"/);
+  assert.match(html, /class="project-meta"[\s\S]*?id="project-name"[\s\S]*?<\/div>\s*<div class="code-actions project-actions">[\s\S]*?id="save-project"[\s\S]*?id="import-project"[\s\S]*?id="export-project"/);
   assert.equal(html.split('id="save-project"').length, 2);
   const app = readFileSync(new URL('../src/editor/app.js', import.meta.url), 'utf8');
   assert.match(app, /saveProject\.addEventListener\('click', async \(\) => \{[\s\S]*?queueAutosave\(\);\s*if \(await saveLocally\(\)\) setProjectStatus\(\x27projectSavedLocally\x27\)/);
@@ -117,8 +117,8 @@ test('project icon actions share device button dimensions and keep localized acc
     assert.doesNotMatch(button, / data-i18n="/);
   }
   const css = readFileSync(new URL('../src/styles/editor.css', import.meta.url), 'utf8');
-  assert.match(css, /#device-panel \.device-heading-actions button, #device-panel #serial-clear, #blocks-panel \.project-actions button, #blocks-panel #save-project\s*\{[^}]*width:\s*30px;[^}]*height:\s*30px/);
-  assert.match(css, /\.device-heading-actions svg, #serial-clear svg, \.project-actions svg, #save-project svg\s*\{[^}]*width:\s*18px;[^}]*height:\s*18px/);
+  assert.match(css, /#device-panel \.device-heading-actions button, #device-panel #serial-clear, #blocks-panel \.project-actions button\s*\{[^}]*width:\s*30px;[^}]*height:\s*30px/);
+  assert.match(css, /\.device-heading-actions svg, #serial-clear svg, \.project-actions svg\s*\{[^}]*width:\s*18px;[^}]*height:\s*18px/);
 });
 
 test('project import uses the upload arrow and export uses the download arrow',()=>{

@@ -17,7 +17,7 @@ button { cursor: pointer; border: 0; border-radius: 9px; padding: 10px 12px; fon
 button:focus-visible { outline: 3px solid #8979d1; outline-offset: 3px; }
 #upload { color: white; background: #55448c; }
 .code-actions { display: flex; gap: 6px; }
-.project-actions button, #save-project { background: #eee9ff; color: #473779; font-size: .875rem; }
+.project-actions button { background: #eee9ff; color: #473779; font-size: .875rem; }
 #code-error { margin: 0; padding: 8px 12px; font-size: .875rem; overflow-wrap: anywhere; }
 #code-error { color: #9c2938; }
 #code-error:empty { display: none; }
@@ -258,7 +258,7 @@ dialog .board-card { display: flex; align-items: center; gap: 8px; margin: 0; pa
 :root[data-theme="dark"] .serial-panel, 
 :root[data-theme="dark"] .serial-input-form { border-color: #3c394b; }
 :root[data-theme="dark"] #python, :root[data-theme="dark"] #serial-output { background: #191822; color: #e7e5f2; }
-:root[data-theme="dark"] .app-menu button, :root[data-theme="dark"] .project-actions button, :root[data-theme="dark"] #save-project, :root[data-theme="dark"] #serial-clear, :root[data-theme="dark"] .toolbox-panel button, :root[data-theme="dark"] .dialog-actions button, :root[data-theme="dark"] #firmware-suggestion { background: #363144; color: #e7e1ff; }
+:root[data-theme="dark"] .app-menu button, :root[data-theme="dark"] .project-actions button, :root[data-theme="dark"] #serial-clear, :root[data-theme="dark"] .toolbox-panel button, :root[data-theme="dark"] .dialog-actions button, :root[data-theme="dark"] #firmware-suggestion { background: #363144; color: #e7e1ff; }
 :root[data-theme="dark"] .serial-input-form input, :root[data-theme="dark"] .serial-input-form select, :root[data-theme="dark"] dialog select { background: #211f2c; color: #e7e5f2; border-color: #514d60; }
 :root[data-theme="dark"] dialog { background: #211f2c; border-color: #3c394b; }
 :root[data-theme="dark"] .firmware-details, :root[data-theme="dark"] .board-card:has(input:checked) { background: #2b2838; }
@@ -270,9 +270,9 @@ dialog .board-card { display: flex; align-items: center; gap: 8px; margin: 0; pa
 :root[data-theme="dark"] .device-heading-actions button:not(#upload), :root[data-theme="dark"] #use-block-code, :root[data-theme="dark"] #toggle-code, :root[data-theme="dark"] #download { background: #363144; color: #e7e1ff; }
 
 .device-heading-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; max-width: 72%; align-items: center; justify-content: flex-end; gap: 4px; }
-#device-panel .device-heading-actions button, #device-panel #serial-clear, #blocks-panel .project-actions button, #blocks-panel #save-project { display: inline-grid; place-items: center; flex: 0 0 30px; width: 30px; height: 30px; min-height: 30px; padding: 6px; border-radius: 6px; }
+#device-panel .device-heading-actions button, #device-panel #serial-clear, #blocks-panel .project-actions button { display: inline-grid; place-items: center; flex: 0 0 30px; width: 30px; height: 30px; min-height: 30px; padding: 6px; border-radius: 6px; }
 .device-heading-actions button:not(#upload) { background: #eee9ff; color: #473779; }
-.device-heading-actions svg, #serial-clear svg, .project-actions svg, #save-project svg { display: block; width: 18px; height: 18px; }
+.device-heading-actions svg, #serial-clear svg, .project-actions svg { display: block; width: 18px; height: 18px; }
 #serial-connect .disconnect-icon, #serial-connect[data-connected="true"] .connect-icon { display: none; }
 #serial-connect[data-connected="true"] .disconnect-icon { display: block; }
 
@@ -352,6 +352,4 @@ dialog .spike-slot-grid label { position: relative; display: grid; place-items: 
 #project-name { width: 100%; min-width: 0; border: 1px solid transparent; border-radius: 5px; padding: 2px 4px; background: transparent; color: inherit; font: inherit; }
 #project-name:hover, #project-name:focus { border-color: currentColor; }
 
-.project-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.project-name-row h1 { flex: 0 1 240px; min-width: 0; }
 .project-actions { gap: 4px; }

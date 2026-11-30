@@ -30,3 +30,5 @@ PWA identity and scope remain `./`, while the installed app's start URL is `./ed
 ## Next steps
 
 See [project management](projects.md) for implemented storage and integration contracts. Keep user guides and API inventories as Markdown in `docs/`; link to them from the homepage until a dedicated documentation site is useful. Do not create placeholder routes or restructure working subsystems before they are needed.
+
+The homepage retains editor entry points in the navigation and hero; the closing primary action opens My Projects instead of creating another project.
