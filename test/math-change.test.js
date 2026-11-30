@@ -37,13 +37,13 @@ test('math_change works without the CPython numbers module and preserves real nu
       const code=pythonGenerator.workspaceToCode(workspace);
       assert.doesNotMatch(code,/\bnumbers\b|\bNumber\b/);
       const result=spawnSync('python3',['-c',`import builtins
-  original_import = builtins.__import__
-  def without_numbers(name, *args, **kwargs):
-      if name == 'numbers' or name.startswith('numbers.'):
-          raise ImportError('no module named numbers')
-      return original_import(name, *args, **kwargs)
-  builtins.__import__ = without_numbers
-  `+code],{encoding:'utf8',timeout:5000});
+original_import = builtins.__import__
+def without_numbers(name, *args, **kwargs):
+    if name == 'numbers' or name.startswith('numbers.'):
+        raise ImportError('no module named numbers')
+    return original_import(name, *args, **kwargs)
+builtins.__import__ = without_numbers
+`+code],{encoding:'utf8',timeout:5000});
       assert.equal(result.status,0,result.stderr);
       assert.deepEqual(result.stdout.trim().split('\n'), ['2', '1', '1.5', '3.5', '3']);
     } finally {workspace.dispose();}
