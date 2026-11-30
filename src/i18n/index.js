@@ -634,6 +634,7 @@ const messages = {
   projectImported: ["Project imported.", "项目已导入。"],
   projectInvalid: ["Could not open this Blockly project.", "无法打开此积木项目。"],
   projectUnsupported: ["This project uses an unsupported file version.", "此项目的文件版本不受支持。"],
+  backpackStorageFailed: ["Backpack storage is unavailable. Changes may not be saved across projects.", "背包存储不可用，收藏可能无法跨项目保存。"],
   projectAutosaveFailed: ["Automatic saving is unavailable. Use Export to keep a copy.", "无法自动保存，请使用「导出」保留副本。"],
   serialOutput: ["Console output", "控制台输出"],
   serialConnect: ["Connect", "连接"],

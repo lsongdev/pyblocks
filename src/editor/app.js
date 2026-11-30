@@ -11,6 +11,7 @@ import { createToast } from './toast.js';
 import { setupPanelResize } from './resize.js';
 import { setupDialogs } from './dialogs.js';
 import { createLibraryPanel } from './libraries.js';
+import { setupBackpack } from './backpack.js';
 import { createProject, parseProject, ProjectError } from '../project/storage.js';
 import { projects } from '../project/repository.js';
 
@@ -101,7 +102,7 @@ const projectToast = createToast({
   message: document.querySelector('#project-toast-message'),
   dismiss: document.querySelector('#project-toast-dismiss'),
   translate: t,
-  errors: new Set(['projectNotFound', 'projectManagedUnavailable', 'projectConflict', 'projectAutosaveFailed', 'projectNameInvalid', 'projectInvalid', 'projectUnsupported']),
+  errors: new Set(['projectNotFound', 'projectManagedUnavailable', 'projectConflict', 'projectAutosaveFailed', 'projectNameInvalid', 'projectInvalid', 'projectUnsupported', 'backpackStorageFailed']),
   progress: new Set(['projectSaving']),
 });
 const projectName = document.querySelector('#project-name');
@@ -258,6 +259,10 @@ function updateCode() {
 }
 
 restoreProject();
+await setupBackpack(workspace, { onError(error) {
+  console.warn('Backpack storage unavailable:', error);
+  setProjectStatus('backpackStorageFailed');
+} });
 ready = true;
 projectName.addEventListener('input', queueAutosave);
 projectName.addEventListener('change', () => { void saveLocally(); });

@@ -1,24 +1,18 @@
 # Reuse: block snippets and Python files
 
-Status: design direction agreed 2026-11-30; no new editor features implemented by this document.
+Status: design agreed 2026-11-30; official Backpack integration implemented, browser acceptance pending. Python file workflow remains planned.
 
 ## Two independent near-term tracks
 
 Reuse should not require users to define new Blockly block types. Start with two independent mechanisms: editor-side block snippets and native Python source files. They may complement each other later, but neither requires the other. Preserve the program-first workflow and existing Python generation semantics.
 
-### Block snippets (收藏 / 积木片段)
+### Shared backpack (背包)
 
-A snippet is a saved copy of ordinary, editable blocks (including function definitions and connected block trees). It is not a macro language, a callable custom block, a new Python module, or a runtime dependency.
+Use the official [Blockly workspace-backpack plugin](https://docs.blockly.com/reference/plugins/workspace-backpack/) instead of a custom Snippets category. The pinned plugin release 13.4.0 matches Blockly 13.4.0. Native drag-to-backpack, right-click copy/remove, flyout drag-out and empty operations remain unchanged. A saved item is an ordinary block stack with its nested inputs and following connected blocks, not a new callable block or a runtime dependency. No naming dialog, categories, search, custom slot definitions or management page in this version.
 
-Proposed minimum workflow:
+Keep the plugin's native contents format and save one snapshot in a separate IndexedDB database (`pyblocks-backpack`, store `backpack`, key `global`). Use `skipSerializerRegistration: true` to keep it out of project serialization, import/export, duplication and deletion. Load it when opening an editor and persist on `backpack_change`. Storage failure must not overwrite unreadable saved contents. The first version shares persisted contents across projects in the same browser origin; concurrently open editors do not live-sync and the last saved snapshot wins.
 
-- Save a selected block tree/stack to a local cross-project collection, with a name and optional description.
-- Browse, rename and delete saved snippets, and insert a copy into any project's workspace.
-- After insertion, the copy is ordinary Blockly content. Editing it does not mutate the saved original or previously inserted copies.
-- Preserve block fields, inputs, connections and extra state. Allocate fresh block identities and reconcile variables/procedure references through Blockly's native serialization model; do not silently merge incompatible definitions or overwrite an existing function.
-- If a selection relies on definitions outside the captured fragment, make the missing dependencies apparent; do not invent a dependency resolver or silently import unrelated blocks.
-
-Use existing Blockly serialization and the local storage layer. The exact selection UI, storage schema and variable/procedure collision behavior are implementation decisions to validate before release. No custom parameter slots, automatic synchronization, versions, publishing, marketplace or package manager in this first scope.
+The official plugin supplies serialization and flyout behavior. Browser acceptance must verify drag/copy, nested stacks, variables and procedure definitions/calls across distinct projects, same-name collisions, reload and project import, language/theme changes, and clearing. Missing definitions or external dependencies are not automatically collected. Do not promise automatic dependency resolution or class support.
 
 ### Python files / dependencies
 
@@ -45,7 +39,7 @@ This track may eventually allow a user to save a reusable class or a generated d
 
 ## Near-term order
 
-1. Specify the minimal collection and insertion experience; implement it independently from Python files.
+1. Adopt the official Blockly Backpack and persist its contents independently from Python files; validate browser interactions.
 2. Clarify the project source-file lifecycle and extend the existing library path, retaining native imports.
 3. Revisit classes and custom blocks separately only once concrete reusable workflows justify them.
 
