@@ -10,10 +10,10 @@ References: [MicroPython library](https://docs.micropython.org/en/latest/library
 | machine.PWM | Create, frequency, duty, stop; buzzer/servo compositions | duty_ns, port-specific PWM limits |
 | machine.I2C | Create, scan, read/write, register read/write | Hardware vs soft I2C, address/timeout options |
 | machine.UART | Create, any, read/readline/write/close | Framing parameters, readinto, flow control |
-| machine.SPI | Display configuration uses SPI | General SPI bus blocks and SoftSPI |
+| machine.SPI | ST7735 initialization uses SPI | General SPI bus blocks and SoftSPI |
 | machine.TouchPad | Read, threshold comparison | ESP32-only availability |
 | neopixel | Create/set/fill/write | Read, timing and RGBW differences |
-| display | SSD1306/ST7735 configs, setup, text/pixel/clear/refresh | Hardware-specific capabilities, drawing primitives |
+| display | SSD1306/ST7735 direct initialization, selected-display text/pixel/clear/refresh | Hardware-specific capabilities, drawing primitives |
 | network.WLAN | Station/AP, active, connect/disconnect, status, IP, MAC, RSSI, scans, reconnects, station list | Firmware-specific options and IPv6 |
 | MQTT | Client setup/connect, subscribe/publish, callback, check/ping/disconnect | Reconnect policy remains explicit; QoS/TLS support depends on client |
 | HTTP | Request, headers, response status/text/content/JSON, close/context | Streaming, firmware/client-specific TLS |
@@ -23,3 +23,7 @@ References: [MicroPython library](https://docs.micropython.org/en/latest/library
 | os, sys, machine, gc | Generic Python access, native file I/O | Directory operations, memory info, reset, RTC, WDT, timers; verify side effects |
 
 Source: [shared hardware blocks](../../src/blocks/hardware/). The table is an inventory and candidate list, not a version-specific conformance audit. Shared blocks target compatible firmware; standard micro:bit and SPIKE have separate APIs. Some display, event and servo/buzzer operations are explicit composed components rather than one-to-one native functions.
+
+## Displays
+
+The two driver initialization blocks assign an SSD1306 or ST7735 object to an ordinary variable (default `display`). Board presets initialize the same default variable directly. Drawing blocks select a variable, call framebuffer methods, and do not inject a driver or implicitly refresh. Each used driver class is emitted once in the self-contained Python program; unused drivers are not emitted. There is no runtime factory or configuration dictionary. Multiple displays can use different variables. Current constructors still initialize their own hardware buses; shared bus objects and additional panel variants are future work. Physical display behavior depends on the wiring, firmware and panel revision.

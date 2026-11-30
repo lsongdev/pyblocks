@@ -1,7 +1,7 @@
 import { common } from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { blockMessage } from '../../i18n/index.js';
-import { oledConfig } from '../../python/display.js';
+import { displayName, displayVariableField, oledDisplay } from '../../python/display.js';
 
 const colour = 260;
 
@@ -45,8 +45,9 @@ common.defineBlocksWithJsonArray([
     tooltip: blockMessage('matrixNeopixelHint'), output: 'NeoPixel', colour,
   },
   {
-    type: 'matrixbit_display_config', message0: blockMessage('matrixbitDisplayConfig'),
-    tooltip: blockMessage('matrixbitDisplayConfigHint'), output: 'DisplayConfig', colour,
+    type: 'matrixbit_display_init', message0: blockMessage('matrixbitDisplayConfig'), args0: [displayVariableField()],
+    tooltip: blockMessage('matrixbitDisplayConfigHint'), extensions: ['onboard_display_variable'],
+    previousStatement: null, nextStatement: null, colour,
   },
 ]);
 
@@ -73,7 +74,7 @@ Object.assign(pythonGenerator.forBlock, {
     generator.definitions_.import_matrixbit_neopixel = 'from neopixel import NeoPixel';
     return ['NeoPixel(Pin(17), 3)', Order.FUNCTION_CALL];
   },
-  matrixbit_display_config: (_block, generator) => [oledConfig(generator, {
+  matrixbit_display_init: (block, generator) => `${displayName(block, generator)} = ${oledDisplay(generator, {
     width: '128', height: '64', i2c: '0', scl: '22', sda: '23', address: '60',
-  }), Order.ATOMIC],
+  })}\n`,
 });

@@ -34,15 +34,15 @@ test('XiaoMiao opens directly to its button block without submenus', () => {
   const group = createToolbox().contents.find(category => category.name === 'XiaoMiao');
   assert.equal(group.kind, 'iconCategory');
   assert.deepEqual(group.contents.filter(block => block.type).map(block => block.type), [
-    'xiaomiao_display_config', 'xiaomiao_button_is_pressed',
+    'xiaomiao_display_init', 'xiaomiao_button_is_pressed',
   ]);
   assert.ok(!group.contents.some(item => item.contents));
 });
 
-test('XiaoMiao preset display configuration targets the onboard ST7735', () => {
-  const code = generate({type:'xiaomiao_display_config'});
+test('XiaoMiao direct display initialization targets the onboard ST7735', () => {
+  const code = generate({type:'xiaomiao_display_init'});
   assert.match(code, /class _DisplayST7735/);
-  assert.match(code, /\{'type': 'st7735', 'width': 160, 'height': 128, 'spi': 2, 'baud': 20000000, 'sck': 18, 'mosi': 23, 'cs': 5, 'dc': 4, 'res': 19, 'rotation': 1\}/);
+  assert.match(code, /display = _DisplayST7735\(160, 128, 2, 20000000, 18, 23, 5, 4, 19, 1\)/);
 });
 
 test('XiaoMiao button block generates in both languages', () => {

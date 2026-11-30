@@ -94,7 +94,7 @@ test('new Matrixbit controls generate in both languages', () => {
 test('Matrixbit opens directly to its pin and NeoPixel blocks', () => {
   const matrixbit = createToolbox().contents.find(category => category.name === 'Matrix:bit');
   assert.equal(matrixbit.kind, 'iconCategory');
-  assert.ok(matrixbit.contents.some(block => block.type === 'matrixbit_display_config'));
+  assert.ok(matrixbit.contents.some(block => block.type === 'matrixbit_display_init'));
   assert.ok(matrixbit.contents.some(block => block.type === 'matrixbit_pin_number'));
   assert.ok(matrixbit.contents.some(block => block.type === 'matrixbit_button_is_pressed'));
   assert.ok(matrixbit.contents.some(block => block.type === 'matrixbit_neopixel'));
@@ -124,16 +124,16 @@ test('Matrixbit flyout has no submenu categories or removed RGB blocks', () => {
   const matrixbit = createToolbox().contents.find(category => category.name === 'Matrix:bit');
   assert.ok(!matrixbit.contents.some(item => item.contents));
   assert.deepEqual(matrixbit.contents.filter(block => block.type).map(block => block.type), [
-    'matrixbit_display_config', 'matrixbit_pin_number', 'matrixbit_button_is_pressed', 'matrixbit_neopixel',
+    'matrixbit_display_init', 'matrixbit_pin_number', 'matrixbit_button_is_pressed', 'matrixbit_neopixel',
   ]);
   assert.ok(!matrixbit.contents.some(block => block.type === 'matrixbit_rgb_set'));
   assert.equal(Blockly.Blocks.matrixbit_rgb_set, undefined);
 });
 
-test('Matrixbit preset display configuration targets the onboard OLED', () => {
-  const code = generate({type:'matrixbit_display_config'});
+test('Matrixbit direct display initialization targets the onboard OLED', () => {
+  const code = generate({type:'matrixbit_display_init'});
   assert.match(code, /class _DisplayOLED/);
-  assert.match(code, /\{'type': 'oled', 'width': 128, 'height': 64, 'i2c': 0, 'scl': 22, 'sda': 23, 'address': 60\}/);
+  assert.match(code, /display = _DisplayOLED\(128, 64, 0, 22, 23, 60\)/);
 });
 
 test('Matrixbit display blocks moved to the top-level Display category', () => {

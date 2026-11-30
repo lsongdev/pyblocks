@@ -166,27 +166,14 @@ export function createToolbox() {
       category(t('display'), '#3a7ca5', faDisplay, [
         { kind: 'label', text: t('displaySetup') },
         {
-          type: 'display_setup', inputs: {
-            CONFIG: {
-              shadow: {
-                type: 'display_oled_config', inputs: {
-                  WIDTH: numberInput(128), HEIGHT: numberInput(64),
-                  I2C: numberInput(0), SCL: numberInput(22), SDA: numberInput(23), ADDRESS: numberInput(60),
-                }
-              }
-            },
-          }
-        },
-        { kind: 'label', text: t('displayConfigs') },
-        {
-          type: 'display_oled_config',
+          type: 'display_ssd1306_init',
           inputs: {
             WIDTH: numberInput(128), HEIGHT: numberInput(64),
             I2C: numberInput(0), SCL: numberInput(22), SDA: numberInput(23), ADDRESS: numberInput(60),
           },
         },
         {
-          type: 'display_st7735_config', inputs: {
+          type: 'display_st7735_init', inputs: {
             WIDTH: numberInput(160), HEIGHT: numberInput(128),
             SPI: numberInput(2), BAUD: numberInput(20000000), SCK: numberInput(18), MOSI: numberInput(23),
             CS: numberInput(5), DC: numberInput(4), RES: numberInput(19),
@@ -318,9 +305,9 @@ export function createToolbox() {
         'pico_temperature',
       ]),
 
-      category(t('xiaomiaoBoard'), '#2f7f8f', faMicrochip, ['xiaomiao_display_config', 'xiaomiao_button_is_pressed']),
+      category(t('xiaomiaoBoard'), '#2f7f8f', faMicrochip, ['xiaomiao_display_init', 'xiaomiao_button_is_pressed']),
       category('Matrix:bit', '#745ba5', faMicrochip, [
-        'matrixbit_display_config',
+        'matrixbit_display_init',
         'matrixbit_pin_number',
         'matrixbit_button_is_pressed',
         'matrixbit_neopixel',

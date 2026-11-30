@@ -1,7 +1,8 @@
+import { Extensions } from 'blockly/core';
 import { pythonGenerator } from 'blockly/python';
 
 pythonGenerator.addReservedWords(
-  '_display,_display_create,_DisplayOLED,_DisplayST7735,_display_pin,_display_i2c,_display_spi,_display_framebuf,_display_sleep_ms',
+  '_DisplayOLED,_DisplayST7735,_display_pin,_display_i2c,_display_spi,_display_framebuf,_display_sleep_ms',
 );
 
 const oledDriver = `class _DisplayOLED(_display_framebuf.FrameBuffer):
@@ -80,13 +81,6 @@ const st7735Driver = `class _DisplayST7735(_display_framebuf.FrameBuffer):
         self._cmd(0x2B, bytes((0, 0, (self.height - 1) >> 8, (self.height - 1) & 255)))
         self._cmd(0x2C, self.buffer)`;
 
-const displayFactory = `def _display_create(config):
-    if config['type'] == 'oled':
-        return _DisplayOLED(config['width'], config['height'], config['i2c'], config['scl'], config['sda'], config['address'])
-    if config['type'] == 'st7735':
-        return _DisplayST7735(config['width'], config['height'], config['spi'], config['baud'], config['sck'], config['mosi'], config['cs'], config['dc'], config['res'], config['rotation'])
-    raise ValueError('Unsupported display configuration')`;
-
 export function prepareOledDisplay(generator) {
   generator.definitions_.import_display_pin = 'from machine import Pin as _display_pin';
   generator.definitions_.import_display_i2c = 'from machine import I2C as _display_i2c';
@@ -102,21 +96,24 @@ export function prepareSt7735Display(generator) {
   generator.definitions_.display_st7735_driver = st7735Driver;
 }
 
-export function prepareDisplayFactory(generator) {
-  generator.definitions_.display_factory = displayFactory;
+// Board presets share the ordinary default variable model without a selector.
+export const displayVariableField = () => ({
+  type: 'field_variable', name: 'DISPLAY', variable: 'display',
+});
+Extensions.register('onboard_display_variable', function () {
+  this.getField('DISPLAY').setVisible(false);
+});
+
+export function displayName(block, generator) {
+  return generator.getVariableName(block.getFieldValue('DISPLAY'));
 }
 
-function configCode(type, values) {
-  const fields = Object.entries(values).map(([key, value]) => `'${key}': ${value}`).join(', ');
-  return `{'type': '${type}', ${fields}}`;
-}
-
-export function oledConfig(generator, values) {
+export function oledDisplay(generator, v) {
   prepareOledDisplay(generator);
-  return configCode('oled', values);
+  return `_DisplayOLED(${v.width}, ${v.height}, ${v.i2c}, ${v.scl}, ${v.sda}, ${v.address})`;
 }
 
-export function st7735Config(generator, values) {
+export function st7735Display(generator, v) {
   prepareSt7735Display(generator);
-  return configCode('st7735', values);
+  return `_DisplayST7735(${v.width}, ${v.height}, ${v.spi}, ${v.baud}, ${v.sck}, ${v.mosi}, ${v.cs}, ${v.dc}, ${v.res}, ${v.rotation})`;
 }

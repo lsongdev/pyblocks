@@ -1,7 +1,7 @@
 import { common } from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { blockMessage } from '../../i18n/index.js';
-import { st7735Config } from '../../python/display.js';
+import { displayName, displayVariableField, st7735Display } from '../../python/display.js';
 
 const colour = 200;
 
@@ -27,8 +27,9 @@ common.defineBlocksWithJsonArray([
     colour,
   },
   {
-    type: 'xiaomiao_display_config', message0: blockMessage('xiaomiaoDisplayConfig'),
-    tooltip: blockMessage('xiaomiaoDisplayConfigHint'), output: 'DisplayConfig', colour,
+    type: 'xiaomiao_display_init', message0: blockMessage('xiaomiaoDisplayConfig'), args0: [displayVariableField()],
+    tooltip: blockMessage('xiaomiaoDisplayConfigHint'), extensions: ['onboard_display_variable'],
+    previousStatement: null, nextStatement: null, colour,
   },
 ]);
 
@@ -47,7 +48,7 @@ function pressedExpression(block, generator) {
 
 pythonGenerator.forBlock.xiaomiao_button_is_pressed =
   (block, generator) => [pressedExpression(block, generator), Order.RELATIONAL];
-pythonGenerator.forBlock.xiaomiao_display_config = (_block, generator) => [st7735Config(generator, {
+pythonGenerator.forBlock.xiaomiao_display_init = (block, generator) => `${displayName(block, generator)} = ${st7735Display(generator, {
   width: '160', height: '128', spi: '2', baud: '20000000', sck: '18',
   mosi: '23', cs: '5', dc: '4', res: '19', rotation: '1',
-}), Order.ATOMIC];
+})}\n`;
