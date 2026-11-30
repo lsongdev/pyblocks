@@ -31,7 +31,7 @@ test('Microbit image blocks are available in Display without a separate Images c
   }
 });
 
-test('Matrixbit pin mapping annotates touch keys and A/B buttons', () => {
+test('Matrixbit pin mapping annotates input-only pins, touch keys and A/B buttons', () => {
   for (const [language, buttonA, buttonB, touchP, touchN] of [
     ['en', 'P5 → GPIO0 (button A)', 'P11 → GPIO2 (button B)', 'P23 → GPIO27 (touch key P)', 'P28 → GPIO4 (touch key N)'],
     ['zh-CN', 'P5 → GPIO0 (按键 A)', 'P11 → GPIO2 (按键 B)', 'P23 → GPIO27 (触摸键 P)', 'P28 → GPIO4 (触摸键 N)'],
@@ -42,6 +42,11 @@ test('Matrixbit pin mapping annotates touch keys and A/B buttons', () => {
       const options = workspace.newBlock('matrixbit_pin_number').getField('PIN').getOptions(false);
       const labels = Object.fromEntries(options.map(([label, value]) => [value, label]));
       assert.equal(labels['0'], 'P0 → GPIO33');
+      const inputOnly = language === 'en' ? 'input only' : '仅输入';
+      for (const [pin, gpio] of [['2', 35], ['3', 34], ['4', 39], ['10', 36]]) {
+        assert.equal(labels[pin], `P${pin} → GPIO${gpio} (${inputOnly})`);
+      }
+      assert.deepEqual(Object.keys(labels).filter(pin => labels[pin].includes(`(${inputOnly})`)).sort(), ['10','2','3','4']);
       assert.equal(labels['5'], buttonA);
       assert.equal(labels['11'], buttonB);
       assert.equal(labels['23'], touchP);

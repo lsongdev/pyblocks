@@ -15,6 +15,12 @@ Power off before wiring. Use a regulated 5 V supply for VCC, share ground with t
 
 Example divider: Echo → 1 kΩ → junction → GPIO26; junction → 1.8 kΩ → GND. At 5 V the junction is nominally 3.21 V. Use appropriate resistor tolerances and verify voltage; a suitable logic-level converter is another option. Most HC-SR04 modules accept 3.3 V Trig; if yours does not, use a suitable 3.3-to-5 V translator. Confirm P8/P9 are available on your exact board revision.
 
+### Matrix:bit input-only pins
+
+Board labels are not raw GPIO numbers. P2 (GPIO35), P3 (GPIO34), P4 (GPIO39) and P10 (GPIO36) are input-only and have no internal pull-up/down. They can receive a level-shifted Echo but cannot drive Trig. The pin selector marks these options as input only.
+
+A reported wiring of Echo → P0 and Trig → P2 fails because Trig maps to input-only GPIO35 (`ValueError: pin can only be input`). To use the same two connectors, swap the signal assignments: Trig → P0 (GPIO33), Echo → P2 (GPIO35), **moving the Echo voltage divider with the Echo signal**. Initialize with `_Ultrasonic(33, 35)` or use the corresponding Matrix:bit pin mapping blocks. This alternative wiring has not yet been hardware verified. The P8/P9 example remains unchanged.
+
 ## Example
 
 Import [ultrasonic-distance.blockly.json](../examples/ultrasonic-distance.blockly.json) in the editor. Adjust pins if necessary. It initializes once, prints a reading (including None on timeout) and waits 100 ms before repeating.
