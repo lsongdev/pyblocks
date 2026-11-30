@@ -1,3 +1,4 @@
+import '../blocks/index.js';
 import * as Blockly from 'blockly/core';
 import { faMoon, faSun } from '@fortawesome/free-solid-svg-icons';
 import { pythonGenerator } from 'blockly/python';

@@ -17,6 +17,6 @@ if (!id) {
       : 'Could not create a project. Check browser storage permissions and reload.';
   }
 } else {
-  await import('./blocks/index.js');
+  // One editor dependency graph: its static imports register all blocks first.
   await import('./editor/app.js');
 }

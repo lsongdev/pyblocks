@@ -1,3 +1,6 @@
+// Register the native procedure definitions before extending them, even when
+// this module is imported directly or extracted into a shared build chunk.
+import 'blockly/blocks';
 import { Blocks, FieldCheckbox, Procedures } from 'blockly/core';
 import { pythonGenerator } from 'blockly/python';
 import { t } from '../../i18n/index.js';

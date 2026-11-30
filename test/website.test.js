@@ -68,3 +68,11 @@ test('editor creates and redirects when ID is absent, with no draft mode',()=>{
   assert.doesNotMatch(editor,/save-project-copy/);
   assert.doesNotMatch(app,/openProjectSession|readAutosave|writeAutosave/);
 });
+
+test('editor loads a single dependency graph with explicit block registration',()=>{
+  const boot=read('src/main.js'), editor=read('src/editor/app.js');
+  assert.match(boot,/await import\('\.\/editor\/app\.js'\)/);
+  assert.doesNotMatch(boot,/import\('\.\/blocks\/index\.js'\)/);
+  assert.match(editor,/^import '\.\.\/blocks\/index\.js';/);
+  assert.match(read('src/blocks/shared/async-procedures.js'),/import 'blockly\/blocks';/);
+});
