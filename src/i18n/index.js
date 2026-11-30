@@ -507,8 +507,6 @@ const messages = {
   servoRange: ["angle range %1° pulse %2 to %3 µs", "角度范围 %1° 脉宽 %2 至 %3 微秒"],
   servoHint: ["Creates a 50 Hz positional servo without an initial target. Calibrate the pulse endpoints and angle range to avoid mechanical end stops. Use a separate PWM pin.", "创建 50Hz 位置舵机，初始未设置目标角度。按规格校准脉宽和角度范围，避免撞到机械限位。请使用独立 PWM 引脚。"],
   servoAngleHint: ["Sets the target angle immediately; the physical servo takes time to move.", "立即设置目标角度；舵机实际转动需要时间。"],
-  servoMove: ["move servo %1 to %2° over %3 ms", "舵机 %1 转到 %2° 耗时 %3 毫秒"],
-  servoMoveHint: ["Blocking target interpolation at 20 ms intervals. Set an initial angle first. Actual position and speed are not measured.", "每 20 毫秒渐进更新目标角度，等待结束后继续。先设置初始角度；实际位置和速度未测量。"],
   servoTarget: ["servo %1 target angle", "舵机 %1 目标角度"],
   servoTargetHint: ["Last commanded angle, not measured position; None before the first command.", "上次指令角度，不是实测位置；未设置时为 None。"],
   servoPulse: ["servo %1 pulse %2 µs", "舵机 %1 脉宽 %2 微秒"],

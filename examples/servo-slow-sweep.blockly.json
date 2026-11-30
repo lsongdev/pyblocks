@@ -4,8 +4,12 @@
   "workspace": {
     "variables": [
       {
-        "name": "servo",
-        "id": "servo"
+        "id": "servo",
+        "name": "servo"
+      },
+      {
+        "id": "angle",
+        "name": "angle"
       }
     ],
     "blocks": {
@@ -55,101 +59,159 @@
           },
           "next": {
             "block": {
-              "type": "servo_angle",
+              "type": "controls_whileUntil",
               "fields": {
-                "VAR": {
-                  "id": "servo",
-                  "name": "servo"
-                }
+                "MODE": "WHILE"
               },
               "inputs": {
-                "ANGLE": {
+                "BOOL": {
                   "block": {
-                    "type": "math_number",
+                    "type": "logic_boolean",
                     "fields": {
-                      "NUM": 0
+                      "BOOL": "TRUE"
                     }
                   }
-                }
-              },
-              "next": {
-                "block": {
-                  "type": "timing_wait_ms",
-                  "inputs": {
-                    "MS": {
-                      "block": {
-                        "type": "math_number",
-                        "fields": {
-                          "NUM": 1000
-                        }
+                },
+                "DO": {
+                  "block": {
+                    "type": "controls_for",
+                    "fields": {
+                      "VAR": {
+                        "id": "angle",
+                        "name": "angle"
                       }
-                    }
-                  },
-                  "next": {
-                    "block": {
-                      "type": "controls_whileUntil",
-                      "fields": {
-                        "MODE": "WHILE"
+                    },
+                    "inputs": {
+                      "FROM": {
+                        "block": {
+                          "type": "math_number",
+                          "fields": {
+                            "NUM": 0
+                          }
+                        }
                       },
-                      "inputs": {
-                        "BOOL": {
-                          "block": {
-                            "type": "logic_boolean",
-                            "fields": {
-                              "BOOL": "TRUE"
+                      "TO": {
+                        "block": {
+                          "type": "math_number",
+                          "fields": {
+                            "NUM": 180
+                          }
+                        }
+                      },
+                      "BY": {
+                        "block": {
+                          "type": "math_number",
+                          "fields": {
+                            "NUM": 1
+                          }
+                        }
+                      },
+                      "DO": {
+                        "block": {
+                          "type": "servo_angle",
+                          "fields": {
+                            "VAR": {
+                              "id": "servo",
+                              "name": "servo"
+                            }
+                          },
+                          "inputs": {
+                            "ANGLE": {
+                              "block": {
+                                "type": "variables_get",
+                                "fields": {
+                                  "VAR": {
+                                    "id": "angle",
+                                    "name": "angle"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "timing_wait_ms",
+                              "inputs": {
+                                "MS": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "fields": {
+                                      "NUM": 20
+                                    }
+                                  }
+                                }
+                              }
                             }
                           }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "controls_for",
+                        "fields": {
+                          "VAR": {
+                            "id": "angle",
+                            "name": "angle"
+                          }
                         },
-                        "DO": {
-                          "block": {
-                            "type": "servo_move",
-                            "fields": {
-                              "VAR": {
-                                "id": "servo",
-                                "name": "servo"
+                        "inputs": {
+                          "FROM": {
+                            "block": {
+                              "type": "math_number",
+                              "fields": {
+                                "NUM": 179
                               }
-                            },
-                            "inputs": {
-                              "ANGLE": {
-                                "block": {
-                                  "type": "math_number",
-                                  "fields": {
-                                    "NUM": 180
+                            }
+                          },
+                          "TO": {
+                            "block": {
+                              "type": "math_number",
+                              "fields": {
+                                "NUM": 1
+                              }
+                            }
+                          },
+                          "BY": {
+                            "block": {
+                              "type": "math_number",
+                              "fields": {
+                                "NUM": 1
+                              }
+                            }
+                          },
+                          "DO": {
+                            "block": {
+                              "type": "servo_angle",
+                              "fields": {
+                                "VAR": {
+                                  "id": "servo",
+                                  "name": "servo"
+                                }
+                              },
+                              "inputs": {
+                                "ANGLE": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "angle",
+                                        "name": "angle"
+                                      }
+                                    }
                                   }
                                 }
                               },
-                              "DURATION": {
+                              "next": {
                                 "block": {
-                                  "type": "math_number",
-                                  "fields": {
-                                    "NUM": 3000
-                                  }
-                                }
-                              }
-                            },
-                            "next": {
-                              "block": {
-                                "type": "servo_move",
-                                "fields": {
-                                  "VAR": {
-                                    "id": "servo",
-                                    "name": "servo"
-                                  }
-                                },
-                                "inputs": {
-                                  "ANGLE": {
-                                    "block": {
-                                      "type": "math_number",
-                                      "fields": {
-                                        "NUM": 0
-                                      }
-                                    }
-                                  },
-                                  "DURATION": {
-                                    "block": {
-                                      "type": "math_number",
-                                      "fields": {
-                                        "NUM": 3000
+                                  "type": "timing_wait_ms",
+                                  "inputs": {
+                                    "MS": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 20
+                                        }
                                       }
                                     }
                                   }

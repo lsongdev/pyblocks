@@ -19,6 +19,7 @@
 - Prefer simple functions or commands for one-shot operations, math, timing and convenient access to fixed board peripherals. Do not create wrapper classes merely for uniformity.
 - Let applications (robot cars, arms, irrigation) be composed by users from blocks, variables and functions. Expose capabilities without imposing a universal hardware abstraction.
 - Toolbox grouping is independent of implementation: PWM, buzzer and servo can share a category and source module. Separate types when physical control semantics differ, not just because the nominal angle range differs.
+- Keep application policies outside device drivers: positional servo drivers set target angles; gradual motion, duration, easing and scheduling belong to ordinary math, loop and timing blocks. Expose native timing capabilities when hardware genuinely provides them; do not present synthesized behavior as native capability.
 - Prefer simple code and explicit lifecycle and timing. Distinguish commanded values from measured feedback; do not imply physical guarantees or invent native APIs.
 
 See [servo](servo.md) for the positional and continuous-rotation component design.

@@ -16,7 +16,6 @@ const variable = (block, generator) => generator.getVariableName(block.getFieldV
 common.defineBlocksWithJsonArray([
   { type: 'servo_create', message0: blockMessage('servoCreate'), args0: [servo, pin], message1: blockMessage('servoRange'), args1: [input('MAX_ANGLE'), input('MIN'), input('MAX')], tooltip: blockMessage('servoHint'), ...statement, colour: 155 },
   { type: 'servo_angle', message0: blockMessage('servoAngle'), args0: [servo, input('ANGLE')], tooltip: blockMessage('servoAngleHint'), ...statement, colour: 155 },
-  { type: 'servo_move', message0: blockMessage('servoMove'), args0: [servo, input('ANGLE'), input('DURATION')], tooltip: blockMessage('servoMoveHint'), ...statement, colour: 155 },
   { type: 'servo_target', message0: blockMessage('servoTarget'), args0: [servo], output: 'Number', tooltip: blockMessage('servoTargetHint'), colour: 155 },
   { type: 'servo_pulse', message0: blockMessage('servoPulse'), args0: [servo, input('PULSE')], tooltip: blockMessage('servoPulseHint'), ...statement, colour: 155 },
   { type: 'servo_release', message0: blockMessage('servoRelease'), args0: [servo], tooltip: blockMessage('servoReleaseHint'), ...statement, colour: 155 },
@@ -36,7 +35,7 @@ common.defineBlocksWithJsonArray([
   { type: 'neopixel_write', message0: blockMessage('neoWrite'), args0: [pixels], ...statement, colour: 290 },
 ]);
 
-pythonGenerator.addReservedWords('_output_pin,_output_pwm,_output_neopixel,_buzzer_channels,_buzzer_start,_buzzer_stop,_buzzer_tone,_buzzer_sleep_ms,_ServoPWM,_Servo,_ContinuousServo,_servo_sleep_ms');
+pythonGenerator.addReservedWords('_output_pin,_output_pwm,_output_neopixel,_buzzer_channels,_buzzer_start,_buzzer_stop,_buzzer_tone,_buzzer_sleep_ms,_ServoPWM,_Servo,_ContinuousServo');
 
 const value = (block, generator, name, fallback = '0') =>
   generator.valueToCode(block, name, Order.NONE) || fallback;
@@ -77,7 +76,6 @@ def _buzzer_tone(pin, frequency, duration):
 function prepareServo(generator) {
   generator.definitions_.import_output_pin = 'from machine import Pin as _output_pin';
   generator.definitions_.import_output_pwm = 'from machine import PWM as _output_pwm';
-  generator.definitions_.import_servo_sleep = 'from time import sleep_ms as _servo_sleep_ms';
   generator.definitions_.servo_helpers = `class _ServoPWM:
     def __init__(self, pin, minimum, maximum):
         if not 0 < minimum < maximum < 20000:
@@ -122,26 +120,6 @@ class _Servo(_ServoPWM):
     def target_angle(self):
         return self._target
 
-    def move_to(self, angle, duration_ms):
-        if self._pwm is None:
-            raise RuntimeError('Servo released')
-        if duration_ms < 0:
-            raise ValueError('Negative movement duration')
-        duration_ms = int(duration_ms)
-        if duration_ms == 0:
-            self.angle(angle)
-            return
-        if self._target is None:
-            raise ValueError('Set an initial target angle before moving')
-        start = self._target
-        angle = max(0, min(self._max_angle, angle))
-        elapsed = 0
-        while elapsed < duration_ms:
-            step = min(20, duration_ms - elapsed)
-            _servo_sleep_ms(step)
-            elapsed += step
-            self.angle(start + (angle - start) * elapsed / duration_ms)
-
 class _ContinuousServo(_ServoPWM):
     def __init__(self, pin, minimum=1000, neutral=1500, maximum=2000):
         if not minimum < neutral < maximum:
@@ -173,9 +151,6 @@ Object.assign(pythonGenerator.forBlock, {
   },
   servo_angle(block, generator) {
     return `${variable(block, generator)}.angle(${value(block, generator, 'ANGLE', '90')})\n`;
-  },
-  servo_move(block, generator) {
-    return `${variable(block, generator)}.move_to(${servoArgs(block, generator, [['ANGLE', '90'], ['DURATION', '1000']])})\n`;
   },
   servo_target(block, generator) {
     return [`${variable(block, generator)}.target_angle()`, Order.FUNCTION_CALL];

@@ -222,7 +222,6 @@ export function createToolbox() {
         { kind: 'label', text: t('servo') },
         { type: 'servo_create', inputs: { PIN: numberInput(18), MAX_ANGLE: numberInput(180), MIN: numberInput(500), MAX: numberInput(2500) } },
         { type: 'servo_angle', inputs: { ANGLE: numberInput(90) } },
-        { type: 'servo_move', inputs: { ANGLE: numberInput(180), DURATION: numberInput(2000) } },
         'servo_target',
         { type: 'continuous_servo_create', inputs: { PIN: numberInput(18), MIN: numberInput(1000), NEUTRAL: numberInput(1500), MAX: numberInput(2000) } },
         { type: 'continuous_servo_speed', inputs: { SPEED: numberInput(50) } },

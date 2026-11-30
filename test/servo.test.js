@@ -37,25 +37,25 @@ function python(code) {
   const result=spawnSync('python3',['-c',fake+code],{encoding:'utf8',timeout:5000});
   assert.equal(result.status,0,result.stderr || result.error?.message);
 }
-test('servo objects preserve configuration and independent instances, move and release',()=>{
+test('servo objects preserve configuration and independent instances and release',()=>{
   applyLanguage('en');
   const blocks=[
     servo('servo_create','arm',{PIN:number(18),MIN:number(500),MAX:number(2500),MAX_ANGLE:number(180)}),
     servo('servo_create','wrist',{PIN:number(19),MIN:number(1000),MAX:number(2000),MAX_ANGLE:number(270)}),
     servo('servo_angle','arm',{ANGLE:number(0)}),
     servo('servo_angle','wrist',{ANGLE:number(135)}),
-    servo('servo_move','arm',{ANGLE:number(180),DURATION:number(45)}),
+    servo('servo_angle','arm',{ANGLE:number(180)}),
     servo('servo_pulse','arm',{PULSE:number(1500)}),
     servo('servo_release','arm'),
     servo('servo_release','arm'),
   ];
   const code=generate({blocks:{languageVersion:0,blocks}});
   assert.match(code,/arm = _Servo\(18, 500, 2500, 180\)/);
-  assert.match(code,/arm\.move_to\(180, 45\)/);
-  assert.doesNotMatch(code,/_servo_channels/);
+  assert.match(code,/arm\.angle\(180\)/);
+  assert.doesNotMatch(code,/_servo_channels|move_to|sleep_ms/);
   python(code+`
 assert trace[:4]==[('init',18,50,0),('init',19,50,0),(18,500000),(19,1500000)],trace
-assert [x for x in trace if x[0]=='wait']==[('wait',20),('wait',20),('wait',5)],trace
+assert not any(x[0]=='wait' for x in trace),trace
 assert trace[-4:]==[(18,2500000),(18,1500000),('duty',18,0),('release',18)],trace
 assert arm.target_angle()==90 and wrist.target_angle()==135
 try: arm.angle(0)
@@ -63,9 +63,6 @@ except RuntimeError: pass
 else: raise AssertionError('released servo reused')
 other=_Servo(20)
 assert other.target_angle() is None
-try: other.move_to(10,100)
-except ValueError: pass
-else: raise AssertionError('missing initial target accepted')
 try: other.pulse(3000)
 except ValueError: pass
 else: raise AssertionError('unsafe pulse accepted')
@@ -89,12 +86,12 @@ test('servo examples generate in both languages and initialize outside loops',()
   for(const language of ['en','zh-CN']) {
     applyLanguage(language);
     const pwm=createToolbox().contents.find(category=>category.name==='PWM');
-    for(const type of ['servo_create','servo_angle','servo_move','servo_target','servo_pulse','servo_release','continuous_servo_create','continuous_servo_speed','continuous_servo_stop']) {
+    for(const type of ['servo_create','servo_angle','servo_target','servo_pulse','servo_release','continuous_servo_create','continuous_servo_speed','continuous_servo_stop']) {
       assert.ok(pwm.contents.some(block=>block.type===type),type);
       const workspace=new Blockly.Workspace();
       try { assert.ok(workspace.newBlock(type)); } finally { workspace.dispose(); }
     }
-    for(const [file,expected] of [['servo-sweep',/servo\.angle\(180\)/],['servo-slow-sweep',/servo\.move_to\(180, 3000\)/],['continuous-servo',/motor\.stop\(\)/]]) {
+    for(const [file,expected] of [['servo-sweep',/servo\.angle\(180\)/],['servo-slow-sweep',/servo\.angle\(angle\)/],['continuous-servo',/motor\.stop\(\)/]]) {
       const project=parseProject(readFileSync(new URL('../examples/'+file+'.blockly.json',import.meta.url),'utf8'));
       const code=generate(project.workspace);
       assert.match(code,expected);
@@ -102,6 +99,25 @@ test('servo examples generate in both languages and initialize outside loops',()
       assert.equal(result.status,0,result.stderr);
       if(file!=='continuous-servo') assert.match(code,/^servo = _Servo\(18, 500, 2500, 180\)[\s\S]*^while True:/m);
       else python(code);
+      if(file==='servo-slow-sweep') {
+        assert.match(code,/for angle in range/);
+        assert.match(code,/_timing_time\.sleep_ms\(int\(20\)\)/);
+        assert.doesNotMatch(code,/move_to|_servo_sleep/);
+        python(`
+class Done(Exception): pass
+def finish(ms):
+    trace.append(('wait',ms))
+    if trace.count(('wait',20))==360: raise Done()
+time.sleep_ms=finish
+try:
+`+code.split('\n').map(line=>'    '+line).join('\n')+`
+except Done: pass
+assert trace[0]==('init',18,50,0),trace
+pulses=[x[1] for x in trace if x[0]==18]
+assert len(pulses)==360 and pulses[0]==500000 and pulses[180]==2500000 and pulses[-1]==511111,pulses
+assert trace.count(('wait',20))==360
+`);
+      }
     }
   }
   applyLanguage('en');

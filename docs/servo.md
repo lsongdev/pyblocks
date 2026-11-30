@@ -9,12 +9,22 @@ Create a named object once with the actual pin, angle range and calibrated minim
 ```python
 arm = _Servo(18, 500, 2500, 180)
 arm.angle(0)
-arm.move_to(180, 3000)
-arm.move_to(0, 3000)
+arm.angle(180)
+arm.angle(0)
 arm.deinit()
 ```
 
-Creation allocates PWM but sends no target until the first angle or pulse command. `angle(degrees)` clamps to the configured range; `pulse(us)` is restricted to the calibrated endpoints and updates the target estimate. `target_angle()` reports the last commanded angle (None initially), never measured shaft position. `move_to(angle, duration_ms)` interpolates target commands at approximately 20 ms intervals and blocks until the final command. Set an initial target before moving; wait for physical settling when necessary. Zero duration is immediate; negative duration is invalid. Actual motion depends on mechanics, load and the servo's speed. Asynchronous movement is intentionally deferred: do not run this blocking helper in IRQ callbacks or latency-sensitive async tasks.
+Creation allocates PWM but sends no target until the first angle or pulse command. `angle(degrees)` clamps to the configured range; `pulse(us)` is restricted to the calibrated endpoints and updates the target estimate. `target_angle()` reports the last commanded angle (None initially), never measured shaft position. The driver has no motion timing, interpolation, or scheduler. Actual motion depends on mechanics, load and the servo's speed.
+
+Gradual motion is an application policy composed of ordinary loop, angle and wait blocks, for example:
+
+```python
+for angle in range(0, 181):
+    arm.angle(angle)
+    time.sleep_ms(20)
+```
+
+Choose the step size, delay, direction, and any easing or feedback in the application. This changes the commanded target, not measured physical speed. Wait for physical settling as needed; there is no implicit blocking until the shaft reaches its target. Do not present synthesized movement timing as a native servo capability.
 
 ## Continuous rotation servo
 
@@ -35,7 +45,7 @@ Use the manufacturer's pulse range and supply requirements. The example's 500–
 ## Examples
 
 - [Immediate sweep](../examples/servo-sweep.blockly.json): alternate 0 and 180 with delays.
-- [Slow sweep](../examples/servo-slow-sweep.blockly.json): establish initial target, then interpolate both directions.
+- [Slow sweep](../examples/servo-slow-sweep.blockly.json): compose a gradual sweep from standard counting loops, angle commands and waits; no servo-specific motion helper.
 - [Continuous rotation](../examples/continuous-servo.blockly.json): rotate, reverse, stop and release.
 
 The old pin-based servo block format is replaced, not migrated. Recreate those blocks in existing saved projects. Tests simulate generated Python with fake PWM/time; physical-board validation is separate.
