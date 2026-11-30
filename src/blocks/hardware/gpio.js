@@ -28,6 +28,7 @@ const irqTriggers = {
 };
 
 common.defineBlocksWithJsonArray([
+  { type: 'gpio_time_pulse_us', message0: blockMessage('gpioTimePulse'), args0: [pin, level, { type: 'input_value', name: 'TIMEOUT', check: 'Number' }], output: 'Number', colour, tooltip: blockMessage('gpioTimePulseHint'), inputsInline: true },
   { type: 'gpio_pin_create', message0: blockMessage('gpioPinCreate'), args0: [pin, {
     type: 'field_dropdown', name: 'MODE', options: [['IN', 'IN'], ['OUT', 'OUT'], ['OPEN_DRAIN', 'OPEN_DRAIN']],
   }], message1: blockMessage('gpioPinOptions'), args1: [pullField(true), { type: 'input_value', name: 'VALUE', check: ['Number', 'Boolean'] }],
@@ -84,7 +85,7 @@ common.defineBlocksWithJsonArray([
   },
 ]);
 
-pythonGenerator.addReservedWords('_gpio_pin,_gpio_irq_inputs,_gpio_callback_pin');
+pythonGenerator.addReservedWords('_gpio_pin,_gpio_irq_inputs,_gpio_callback_pin,_gpio_time_pulse_us');
 
 function pinId(block, generator) {
   generator.definitions_.import_gpio_pin = 'from machine import Pin as _gpio_pin';
@@ -98,6 +99,12 @@ function pullOption(block) {
 }
 
 Object.assign(pythonGenerator.forBlock, {
+  gpio_time_pulse_us: (block, generator) => {
+    const id = pinId(block, generator);
+    const timeout = generator.valueToCode(block, 'TIMEOUT', Order.NONE) || '30000';
+    generator.definitions_.import_gpio_time_pulse = 'from machine import time_pulse_us as _gpio_time_pulse_us';
+    return [`_gpio_time_pulse_us(_gpio_pin(${id}, _gpio_pin.IN), ${block.getFieldValue('LEVEL')}, int(${timeout}))`, Order.FUNCTION_CALL];
+  },
   gpio_pin_create: (block, generator) => {
     const id = pinId(block, generator);
     const mode = block.getFieldValue('MODE');

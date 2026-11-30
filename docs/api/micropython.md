@@ -5,6 +5,8 @@ References: [MicroPython library](https://docs.micropython.org/en/latest/library
 | Module/capability | Wrapped today | Candidate / boundary |
 | --- | --- | --- |
 | machine.Pin | Digital read/write, pulls, edge IRQ, reusable Pin creation/value | Additional pin modes/options, IRQ trigger variants |
+| machine.time_pulse_us | Pulse measurement with explicit level and timeout | Native -2/-1 codes, blocking |
+| Ultrasonic distance (component) | Initialize Trig/Echo variable; read cm | HC-SR04-style, returns None on timeout; see [ultrasonic](../ultrasonic.md) |
 | Rotary encoder (component) | Initialize variable, consume left/right steps using machine.Pin IRQ | Full-cycle mechanical quadrature; no native encoder API or high-speed guarantee; see [encoder](../encoder.md) |
 | machine.ADC | Pin analog read | Resolution/attenuation/read_uv per port; verify units |
 | machine.PWM | Create, frequency, duty, stop; buzzer/servo compositions | duty_ns, port-specific PWM limits |
@@ -17,7 +19,7 @@ References: [MicroPython library](https://docs.micropython.org/en/latest/library
 | network.WLAN | Station/AP, active, connect/disconnect, status, IP, MAC, RSSI, scans, reconnects, station list | Firmware-specific options and IPv6 |
 | MQTT | Client setup/connect, subscribe/publish, callback, check/ping/disconnect | Reconnect policy remains explicit; QoS/TLS support depends on client |
 | HTTP | Request, headers, response status/text/content/JSON, close/context | Streaming, firmware/client-specific TLS |
-| time | Sleep, ticks, elapsed, epoch, datetime | RTC setters, monotonic variants |
+| time | Sleep (ms/µs), ticks, elapsed, epoch, datetime | RTC setters, monotonic variants |
 | ntptime | Configuration, query, synchronization | Network/timezone behavior; UTC is not local timezone |
 | asyncio | Explicit scheduling, create task, sleep, cancel, generic await | Event/Lock/Queue where supported |
 | os, sys, machine, gc | Generic Python access, native file I/O | Directory operations, memory info, reset, RTC, WDT, timers; verify side effects |

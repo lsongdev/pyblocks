@@ -11,6 +11,7 @@
 - [Examples](../examples/): importable projects.
 
 - [Rotary encoder](encoder.md): GPIO quadrature acquisition and consuming direction reads.
+- [Ultrasonic distance](ultrasonic.md): HC-SR04, safe 5 V wiring and measurement example.
 - [FrameBuffer and user-defined display drivers](framebuf.md): native graphics APIs, driver-building primitives and reference-driver acceptance plan.
 - [Reuse: block snippets and Python files](reuse.md): agreed independent reuse tracks and deferred custom blocks/classes.
 - [Project Python dependencies](libraries.md): curated Registry, remote/local imports, project snapshots and deployment.
