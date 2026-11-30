@@ -13,12 +13,13 @@ const boardPins = {
   19: 22, 20: 23, 23: 27, 24: 14, 25: 12, 26: 13, 27: 15, 28: 4,
 };
 
-// Mark shared onboard touch keys and A/B button pins in the mapping. Touch keys
+// Mark shared onboard touch keys, buzzer and A/B button pins in the mapping. Touch keys
 // use generic TouchPad blocks; A/B buttons have a dedicated board block.
 const pinNotes = Object.fromEntries([
   ...Object.entries(boardPins).filter(([, gpio]) => gpio >= 34 && gpio <= 39)
     .map(([pin]) => [pin, blockMessage('pinInputOnlyNote')]),
   [5, `${blockMessage('pinButtonNote')} A`],
+  [6, blockMessage('pinBuzzerNote')],
   [11, `${blockMessage('pinButtonNote')} B`],
   ...[...'PYTHON'].map((key, index) => [23 + index, `${blockMessage('pinTouchKeyNote')} ${key}`]),
 ]);

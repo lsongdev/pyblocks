@@ -32,6 +32,10 @@ The two driver initialization blocks assign an SSD1306 or ST7735 object to an or
 
 Planned native graphics coverage and reconstruction of both reference drivers are tracked in [FrameBuffer and user-defined display drivers](../framebuf.md).
 
+## Buzzer
+
+Matrix:bit's onboard buzzer is connected to GPIO16 (board P6, not P16). Use the shared PWM/buzzer blocks; there is no separate Matrix:bit buzzer driver. See [board mapping](boards.md#matrixbit-onboard-buzzer).
+
 ## Servo examples
 
 See [servo](../servo.md) for configuration and semantics. Import [servo-sweep](../../examples/servo-sweep.blockly.json), [slow sweep](../../examples/servo-slow-sweep.blockly.json) or [continuous servo](../../examples/continuous-servo.blockly.json). GPIO18 is Matrix:bit P13; select the actual wired pin and calibrate before use.
