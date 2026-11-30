@@ -153,8 +153,8 @@ test('Matrixbit board pin numbers plug into generic GPIO, PWM and UART inputs', 
   const pin = PIN => ({block:{type:'matrixbit_pin_number',fields:{PIN}}});
   const gpio = generate({type:'gpio_write_digital',inputs:{PIN:pin('0')}});
   assert.match(gpio, /_gpio_pin\(33, _gpio_pin.OUT, value=0\)/);
-  const buzzer = generate({type:'buzzer_tone',inputs:{PIN:pin('6'),FREQ:number(440),DURATION:number(100)}});
-  assert.match(buzzer, /_buzzer_tone\(16, 440, 100\)/);
+  const buzzer = generate({type:'buzzer_create',inputs:{PIN:pin('6')}});
+  assert.match(buzzer, /buzzer = _Buzzer\(16\)/);
   const uart = generate({type:'uart_create',inputs:{ID:number(1),TX:pin('13'),RX:pin('14'),BAUD:number(9600),TIMEOUT:number(100)}});
   assert.match(uart, /tx=_bus_pin\(18\), rx=_bus_pin\(19\)/);
   assert.ok(!uart.includes('import microbit'));

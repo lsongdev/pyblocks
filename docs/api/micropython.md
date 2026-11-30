@@ -9,7 +9,7 @@ References: [MicroPython library](https://docs.micropython.org/en/latest/library
 | Ultrasonic distance (component) | Initialize Trig/Echo variable; read cm | HC-SR04-style, returns None on timeout; see [ultrasonic](../ultrasonic.md) |
 | Rotary encoder (component) | Initialize variable, consume left/right steps using machine.Pin IRQ | Full-cycle mechanical quadrature; no native encoder API or high-speed guarantee; see [encoder](../encoder.md) |
 | machine.ADC | Pin analog read | Resolution/attenuation/read_uv per port; verify units |
-| machine.PWM | Create, frequency, duty, stop; buzzer commands and [servo objects](../servo.md) (50 Hz; calibrated pulse endpoints) | duty_ns, port-specific PWM limits |
+| machine.PWM | Native constructor (frequency, either duty unit, optional inversion), init, freq/duty_u16/duty_ns read and write, deinit; passive buzzer and [servo objects](../servo.md) | Inversion, timers, precision and frequency limits depend on port/firmware |
 | machine.I2C | Create, scan, read/write, register read/write, raw buffer write and writevto | Hardware vs soft I2C, address/timeout options |
 | machine.UART | Create, any, read/readline/write/close | Framing parameters, readinto, flow control |
 | machine.SPI | Hardware SPI create/write/deinit | Read/readinto/write_readinto, SoftSPI |
@@ -32,7 +32,23 @@ The two driver initialization blocks assign an SSD1306 or ST7735 object to an or
 
 Planned native graphics coverage and reconstruction of both reference drivers are tracked in [FrameBuffer and user-defined display drivers](../framebuf.md).
 
+## PWM
+
+Native API reference: [machine.PWM](https://docs.micropython.org/en/latest/library/machine.PWM.html). Creation and reconfiguration accept either `duty_u16` (0–65535) or `duty_ns` (nanoseconds), never both. Unconnected frequency/duty settings are omitted. The optional inversion checkbox passes `invert=True` only when selected; not every port supports it. Frequency, duty ratio and pulse width have separate getter and setter blocks that call native methods without unit conversion. `init()` modifies the existing object; `deinit()` releases it. Frequency changes can affect other channels sharing a generator; real limits and resolution depend on the hardware.
+
 ## Buzzer
+
+The generic passive buzzer is a small `_Buzzer` component implemented in the same PWM module. Create once, then call `play(frequency)` (Hz, 50% duty, returns immediately), `stop()` (zero duty, retains PWM), or `deinit()` (silences and releases PWM). No global pin registry, per-tone reallocation, built-in duration, melody, or scheduler. Active buzzers have different electrical behavior and are not represented by this component.
+
+```python
+buzzer = _Buzzer(16)
+buzzer.play(440)
+time.sleep_ms(200)
+buzzer.stop()
+buzzer.deinit()
+```
+
+Import [buzzer-tone](../../examples/buzzer-tone.blockly.json) for two tones using ordinary wait blocks. Old pin-based buzzer blocks are replaced without a compatibility layer; recreate them in existing projects. Native micro:bit and SPIKE sound blocks remain unchanged.
 
 Matrix:bit's onboard buzzer is connected to GPIO16 (board P6, not P16). Use the shared PWM/buzzer blocks; there is no separate Matrix:bit buzzer driver. See [board mapping](boards.md#matrixbit-onboard-buzzer).
 
