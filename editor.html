@@ -32,7 +32,6 @@
               <h1 id="workspace-label"><input id="project-name" type="text" maxlength="120" data-i18n-aria="projectNamePrompt" aria-label="Project name" autocomplete="off" spellcheck="false"></h1>
               <button id="save-project" type="button" data-i18n-title="projectSave" data-i18n-aria="projectSave" title="Save" aria-label="Save"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg></button>
             </div>
-            <p id="project-status" role="status"></p>
           </div>
           <div class="code-actions project-actions">
             <button id="import-project" type="button" data-i18n-title="projectImport" data-i18n-aria="projectImport" title="Import" aria-label="Import"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></button>
@@ -213,9 +212,15 @@
         <button id="firmware-install" class="primary" type="button" data-i18n="firmwareInstall" hidden>Install firmware</button>
       </div>
     </dialog>
-    <div id="device-toast" class="device-toast" hidden>
-      <span id="device-toast-message" role="status" aria-live="polite" aria-atomic="true"></span>
-      <button id="device-toast-dismiss" type="button" data-i18n-title="closeButton" data-i18n-aria="closeButton" aria-label="Close" title="Close">×</button>
+    <div class="toast-stack">
+      <div id="project-toast" class="toast" hidden>
+        <span id="project-toast-message" role="status" aria-live="polite" aria-atomic="true"></span>
+        <button id="project-toast-dismiss" type="button" data-i18n-title="closeButton" data-i18n-aria="closeButton" aria-label="Close" title="Close">×</button>
+      </div>
+      <div id="device-toast" class="toast" hidden>
+        <span id="device-toast-message" role="status" aria-live="polite" aria-atomic="true"></span>
+        <button id="device-toast-dismiss" type="button" data-i18n-title="closeButton" data-i18n-aria="closeButton" aria-label="Close" title="Close">×</button>
+      </div>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>

@@ -61,14 +61,14 @@ test('all code actions live in the code header without an extra synchronization 
   assert.doesNotMatch(panel, /code-sync/);
 });
 
-test('project feedback is a subtitle in the blocks header, not a separate row', () => {
+test('project feedback uses the toast stack outside the panels', () => {
   const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
-  const panel = html.slice(html.indexOf('id="blocks-panel"'), html.indexOf('id="panel-resizer"'));
-  assert.match(panel, /class="panel-heading"[\s\S]*?class="project-meta"[\s\S]*?id="workspace-label"[\s\S]*?id="project-status"[\s\S]*?<\/div>[\s\S]*?class="code-actions project-actions"/);
-  assert.equal(panel.split('id="project-status"').length, 2);
+  assert.doesNotMatch(html, /id="project-status"/);
+  assert.match(html, /class="toast-stack"[\s\S]*?id="project-toast" class="toast" hidden[\s\S]*?id="device-toast" class="toast" hidden/);
+  assert.ok(html.indexOf('id="project-toast"') > html.indexOf('</main>'));
   const css = readFileSync(new URL('../src/styles/editor.css', import.meta.url), 'utf8');
+  assert.match(css, /\.toast-stack\s*\{[^}]*position:\s*fixed/);
   assert.match(css, /\.project-meta, \.device-meta\s*\{[^}]*justify-content:\s*center/);
-  assert.match(css, /\.device-identity, #project-status\s*\{[^}]*font-size:\s*\.6875rem/);
 });
 
 test('SPIKE confirmation presents identity, six informational capabilities, slots and actions', () => {
@@ -99,10 +99,10 @@ test('SPIKE dialog places overview and deployment side by side, stacking on narr
 
 test('project save is beside its name, with import and export grouped separately', () => {
   const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
-  assert.match(html, /class="project-name-row"[\s\S]*?id="project-name"[\s\S]*?id="save-project"[^>]*>[\s\S]*?<\/button>[\s\S]*?id="project-status"[\s\S]*?class="code-actions project-actions"[\s\S]*?id="import-project"[\s\S]*?id="export-project"/);
+  assert.match(html, /class="project-name-row"[\s\S]*?id="project-name"[\s\S]*?id="save-project"[^>]*>[\s\S]*?<\/button>[\s\S]*?class="code-actions project-actions"[\s\S]*?id="import-project"[\s\S]*?id="export-project"/);
   assert.equal(html.split('id="save-project"').length, 2);
   const app = readFileSync(new URL('../src/editor/app.js', import.meta.url), 'utf8');
-  assert.match(app, /saveProject\.addEventListener\('click', async \(\) => \{[\s\S]*?queueAutosave\(\);\s*await saveLocally\(\)/);
+  assert.match(app, /saveProject\.addEventListener\('click', async \(\) => \{[\s\S]*?queueAutosave\(\);\s*if \(await saveLocally\(\)\) setProjectStatus\(\x27projectSavedLocally\x27\)/);
   assert.match(app, /if \(!window\.confirm\(t\('projectImportConfirm'\)\)\) return;\s*applyProject\(project\)/);
 });
 

@@ -1,5 +1,5 @@
 import { t } from '../i18n/index.js';
-import { createDeviceToast } from './device-status.js';
+import { createToast } from './toast.js';
 import { portProtocol } from '../device/detect.js';
 import { SerialOpenError } from '../device/transport/serial.js';
 import { connectSpike } from '../device/spike/index.js';
@@ -30,7 +30,9 @@ export function createDevicePanel({ getSource, getLibraries }) {
   const changeDevice = document.querySelector('#change-device');
   const changeSlot = document.querySelector('#change-slot');
   const deviceName = document.querySelector('#deployment-device');
-  const toast = createDeviceToast({
+  const toast = createToast({
+    errors: new Set(['serialFailed', 'serialSendFailed', 'serialOpenFailed', 'serialConnectionFailed', 'flashFailed', 'spikeFirmwareUnsupported', 'spikeLibrariesUnsupported', 'spikeDisconnected']),
+    progress: new Set(['selectPort', 'serialConnecting', 'spikeDetecting', 'spikeWriting', 'writingCode']),
     element: document.querySelector('#device-toast'),
     message: document.querySelector('#device-toast-message'),
     dismiss: document.querySelector('#device-toast-dismiss'),

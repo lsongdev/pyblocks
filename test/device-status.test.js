@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createDeviceToast } from '../src/editor/device-status.js';
+import { createToast } from '../src/editor/toast.js';
 
 test('toast replaces progress, expires success, and preserves errors until dismissed', () => {
   const element = { hidden: true, classList: { toggle(_name, value) { element.error = value; } } };
@@ -9,8 +9,10 @@ test('toast replaces progress, expires success, and preserves errors until dismi
   const timers = new Map();
   let id = 0;
   let language = 'en';
-  const toast = createDeviceToast({
+  const toast = createToast({
     element, message, dismiss,
+    errors: new Set(['serialOpenFailed']),
+    progress: new Set(['spikeWriting', 'selectPort']),
     translate: (key, detail) => [language,key,detail].filter(x => x !== undefined).join(':'),
     schedule(fn, ms) { assert.equal(ms, 3000); timers.set(++id, fn); return id; },
     cancel(id) { timers.delete(id); },
@@ -37,4 +39,28 @@ test('toast replaces progress, expires success, and preserves errors until dismi
   toast.show('selectPort');
   toast.show();
   assert.equal(element.hidden, true);
+});
+
+test('independent project notifications expire without clearing device progress', () => {
+  const make = () => {
+    const element = { hidden: true, classList: { toggle(_key, value) { element.error = value; } } };
+    const timers = new Map();
+    let next = 0;
+    const toast = createToast({
+      element, message: { textContent: '' }, dismiss: new EventTarget(), translate: key => key,
+      errors: new Set(['projectConflict']), progress: new Set(['spikeWriting']),
+      schedule(fn) { timers.set(++next, fn); return next; }, cancel(id) { timers.delete(id); },
+    });
+    return { element, timers, toast };
+  };
+  const device = make(), project = make();
+  device.toast.show('spikeWriting');
+  project.toast.show('projectSavedLocally');
+  assert.equal(project.toast.key, 'projectSavedLocally');
+  [...project.timers.values()][0]();
+  assert.equal(project.element.hidden, true);
+  assert.equal(device.element.hidden, false);
+  project.toast.show('projectConflict');
+  assert.equal(project.element.error, true);
+  assert.equal(project.timers.size, 0);
 });

@@ -12,7 +12,11 @@ if (!id) {
     document.querySelector('#editor-panels').inert = true;
     let chinese = false;
     try { chinese = localStorage.getItem('pyblocks.language') === 'zh-CN'; } catch {}
-    document.querySelector('#project-status').textContent = chinese
+    const toast = document.querySelector('#project-toast');
+    toast.hidden = false;
+    toast.classList.add('error');
+    document.querySelector('#project-toast-dismiss').addEventListener('click', () => { toast.hidden = true; });
+    document.querySelector('#project-toast-message').textContent = chinese
       ? '无法创建项目，请检查浏览器存储权限并刷新。'
       : 'Could not create a project. Check browser storage permissions and reload.';
   }

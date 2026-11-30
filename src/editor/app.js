@@ -7,6 +7,7 @@ import { applyLanguage, getSavedLanguage, normalizeLanguage, saveLanguage, t } f
 import { createCodePanel } from './code-panel.js';
 import { procedureFlyout } from '../blocks/shared/async-procedures.js';
 import { createDevicePanel } from './device-panel.js';
+import { createToast } from './toast.js';
 import { setupPanelResize } from './resize.js';
 import { setupDialogs } from './dialogs.js';
 import { createLibraryPanel } from './libraries.js';
@@ -95,7 +96,14 @@ const saveProject = document.querySelector('#save-project');
 const importProject = document.querySelector('#import-project');
 const exportProject = document.querySelector('#export-project');
 const projectFile = document.querySelector('#project-file');
-const projectStatus = document.querySelector('#project-status');
+const projectToast = createToast({
+  element: document.querySelector('#project-toast'),
+  message: document.querySelector('#project-toast-message'),
+  dismiss: document.querySelector('#project-toast-dismiss'),
+  translate: t,
+  errors: new Set(['projectNotFound', 'projectManagedUnavailable', 'projectConflict', 'projectAutosaveFailed', 'projectNameInvalid', 'projectInvalid', 'projectUnsupported']),
+  progress: new Set(['projectSaving']),
+});
 const projectName = document.querySelector('#project-name');
 projectName.value = record?.name ?? projectId;
 const codePanel = createCodePanel({
@@ -107,15 +115,13 @@ const devicePanel = createDevicePanel({
   getSource: () => codePanel.source,
   getLibraries: () => libraryPanel.files,
 });
-let projectMessage;
 let autosaveTimer;
 let ready = false, changeVersion = 0, submittedVersion = 0, savedVersion = 0;
 let pendingSave = Promise.resolve(true);
 let writeTail = Promise.resolve();
 
 function setProjectStatus(key) {
-  projectMessage = key;
-  projectStatus.textContent = key ? t(key) : '';
+  projectToast.show(key);
 }
 
 function captureProject() {
@@ -178,7 +184,8 @@ function saveLocally() {
   const task = writeTail.then(async () => {
     record = await projects.save({ id: projectId, name, project, revision: record.revision });
     savedVersion = version;
-    if (savedVersion === changeVersion) setProjectStatus('projectSavedLocally');
+    // Silent autosave. Clear a recovered storage error, without hiding import feedback.
+    if (savedVersion === changeVersion && ['projectAutosaveFailed', 'projectNameInvalid'].includes(projectToast.key)) projectToast.clear();
     return true;
   });
   pendingSave = task.catch(error => {
@@ -221,7 +228,7 @@ function renderLanguage() {
     element.setAttribute('aria-label', t(element.dataset.i18nAria));
   });
   document.querySelector('#firmware-progress').setAttribute('aria-label', t('firmwareProgress'));
-  setProjectStatus(projectMessage);
+  projectToast.render();
   libraryPanel.render();
   codePanel.render();
   devicePanel.renderLanguage();
@@ -261,7 +268,7 @@ saveProject.addEventListener('click', async () => {
   try {
     // Use the same serialized save path as autosave, including revision checks.
     queueAutosave();
-    await saveLocally();
+    if (await saveLocally()) setProjectStatus('projectSavedLocally');
   } catch {
     submittedVersion = savedVersion;
     setProjectStatus('projectAutosaveFailed');
