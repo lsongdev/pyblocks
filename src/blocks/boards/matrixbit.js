@@ -1,7 +1,7 @@
 import { common } from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { blockMessage } from '../../i18n/index.js';
-import { displayName, displayVariableField, oledDisplay } from '../../python/display.js';
+import { displayName, displayVariableField, oledDisplay, warnMissingDisplayDriver } from '../../python/display.js';
 
 const colour = 260;
 
@@ -74,7 +74,10 @@ Object.assign(pythonGenerator.forBlock, {
     generator.definitions_.import_matrixbit_neopixel = 'from neopixel import NeoPixel';
     return ['NeoPixel(Pin(17), 3)', Order.FUNCTION_CALL];
   },
-  matrixbit_display_init: (block, generator) => `${displayName(block, generator)} = ${oledDisplay(generator, {
+  matrixbit_display_init: (block, generator) => {
+    warnMissingDisplayDriver(block, 'display_ssd1306_driver', 'SSD1306');
+    return `${displayName(block, generator)} = ${oledDisplay({
     width: '128', height: '64', i2c: '0', scl: '22', sda: '23', address: '60',
-  })}\n`,
+    })}\n`;
+  },
 });

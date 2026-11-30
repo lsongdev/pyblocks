@@ -1,7 +1,7 @@
 import { common } from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { blockMessage } from '../../i18n/index.js';
-import { displayName, displayVariableField, oledDisplay, st7735Display } from '../../python/display.js';
+import { displayName, displayVariableField, oledDisplay, st7735Display, prepareOledDisplay, prepareSt7735Display, warnMissingDisplayDriver } from '../../python/display.js';
 
 const colour = 155;
 const statement = { previousStatement: null, nextStatement: null, colour };
@@ -19,6 +19,10 @@ const rotationField = {
 };
 
 common.defineBlocksWithJsonArray([
+  { type: 'display_ssd1306_driver', message0: blockMessage('displayOledDriver'),
+    tooltip: blockMessage('displayDriverHint'), hat: 'cap', colour },
+  { type: 'display_st7735_driver', message0: blockMessage('displaySt7735Driver'),
+    tooltip: blockMessage('displayDriverHint'), hat: 'cap', colour },
   {
     type: 'display_ssd1306_init',
     message0: blockMessage('displayOledSetup'), args0: [displayVariableField()],
@@ -74,21 +78,31 @@ common.defineBlocksWithJsonArray([
 ]);
 
 Object.assign(pythonGenerator.forBlock, {
+  display_ssd1306_driver: (_block, generator) => {
+    prepareOledDisplay(generator);
+    return '';
+  },
+  display_st7735_driver: (_block, generator) => {
+    prepareSt7735Display(generator);
+    return '';
+  },
   display_ssd1306_init: (block, generator) => {
+    warnMissingDisplayDriver(block, 'display_ssd1306_driver', 'SSD1306');
     const values = Object.fromEntries([
       ['width', 'WIDTH', '128'], ['height', 'HEIGHT', '64'], ['i2c', 'I2C', '0'],
       ['scl', 'SCL', '22'], ['sda', 'SDA', '23'], ['address', 'ADDRESS', '60'],
     ].map(([key, name, fallback]) => [key, value(block, generator, name, fallback)]));
-    return `${displayName(block, generator)} = ${oledDisplay(generator, values)}\n`;
+    return `${displayName(block, generator)} = ${oledDisplay(values)}\n`;
   },
   display_st7735_init: (block, generator) => {
+    warnMissingDisplayDriver(block, 'display_st7735_driver', 'ST7735');
     const values = Object.fromEntries([
       ['width', 'WIDTH', '160'], ['height', 'HEIGHT', '128'],
       ['spi', 'SPI', '2'], ['baud', 'BAUD', '20000000'], ['sck', 'SCK', '18'],
       ['mosi', 'MOSI', '23'], ['cs', 'CS', '5'], ['dc', 'DC', '4'], ['res', 'RES', '19'],
     ].map(([key, name, fallback]) => [key, value(block, generator, name, fallback)]));
     values.rotation = block.getFieldValue('ROTATION');
-    return `${displayName(block, generator)} = ${st7735Display(generator, values)}\n`;
+    return `${displayName(block, generator)} = ${st7735Display(values)}\n`;
   },
   display_text: (block, generator) => {
     const text = value(block, generator, 'TEXT', "''");

@@ -132,7 +132,7 @@ test('Matrixbit flyout has no submenu categories or removed RGB blocks', () => {
 
 test('Matrixbit direct display initialization targets the onboard OLED', () => {
   const code = generate({type:'matrixbit_display_init'});
-  assert.match(code, /class _DisplayOLED/);
+  assert.doesNotMatch(code, /class _Display|from machine import|import framebuf/);
   assert.match(code, /display = _DisplayOLED\(128, 64, 0, 22, 23, 60\)/);
 });
 

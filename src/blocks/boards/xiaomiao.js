@@ -1,7 +1,7 @@
 import { common } from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { blockMessage } from '../../i18n/index.js';
-import { displayName, displayVariableField, st7735Display } from '../../python/display.js';
+import { displayName, displayVariableField, st7735Display, warnMissingDisplayDriver } from '../../python/display.js';
 
 const colour = 200;
 
@@ -48,7 +48,10 @@ function pressedExpression(block, generator) {
 
 pythonGenerator.forBlock.xiaomiao_button_is_pressed =
   (block, generator) => [pressedExpression(block, generator), Order.RELATIONAL];
-pythonGenerator.forBlock.xiaomiao_display_init = (block, generator) => `${displayName(block, generator)} = ${st7735Display(generator, {
+pythonGenerator.forBlock.xiaomiao_display_init = (block, generator) => {
+    warnMissingDisplayDriver(block, 'display_st7735_driver', 'ST7735');
+    return `${displayName(block, generator)} = ${st7735Display({
   width: '160', height: '128', spi: '2', baud: '20000000', sck: '18',
   mosi: '23', cs: '5', dc: '4', res: '19', rotation: '1',
-})}\n`;
+    })}\n`;
+};

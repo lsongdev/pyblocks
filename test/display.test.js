@@ -33,10 +33,13 @@ function compile(code) {
 }
 const draw = (type, DISPLAY, inputs={}) => ({type,fields:{DISPLAY},inputs});
 const variable = name => ({name,id:name});
+const oledDriver = () => ({type:'display_ssd1306_driver'});
+const tftDriver = () => ({type:'display_st7735_driver'});
 
 test('Display toolbox has two direct driver initializers and shared drawing blocks', () => {
   const display = createToolbox().contents.find(category => category.name === 'Display');
   assert.deepEqual(display.contents.filter(block => block.type).map(block => block.type), [
+    'display_ssd1306_driver', 'display_st7735_driver',
     'display_ssd1306_init', 'display_st7735_init',
     'display_text', 'display_pixel', 'display_clear', 'display_refresh',
   ]);
@@ -45,9 +48,9 @@ test('Display toolbox has two direct driver initializers and shared drawing bloc
   }
 });
 
-test('OLED initialization includes only its driver and no implicit drawing', () => {
+test('OLED initialization only emits its constructor, without driver or implicit drawing', () => {
   const code = generate(oled());
-  assert.equal(code.match(/class _DisplayOLED/g)?.length, 1);
+  assert.doesNotMatch(code, /class _DisplayOLED|import machine|from machine import|import framebuf/);
   assert.match(code, /display = _DisplayOLED\(128, 64, 0, 22, 23, 60\)/);
   assert.doesNotMatch(code, /_display_create|class _DisplayST7735|display\.fill\(|display\.show\(/);
   compile(code);
@@ -61,9 +64,12 @@ test('multiple named screens share drivers and drawing addresses the selected va
     draw('display_text', b, {TEXT:text('Hi'),X:number(4),Y:number(8),COLOR:number(1)}),
     draw('display_pixel', d, {X:number(1),Y:number(2),COLOR:number(65535)}),
     draw('display_clear', a, {COLOR:number(0)}), draw('display_refresh', b),
+    oledDriver(), oledDriver(), tftDriver(),
   );
   assert.equal(code.match(/class _DisplayOLED/g)?.length, 1);
   assert.equal(code.match(/class _DisplayST7735/g)?.length, 1);
+  assert.ok(code.indexOf('class _DisplayOLED') < code.indexOf('display = _DisplayOLED'));
+  assert.ok(code.indexOf('class _DisplayST7735') < code.indexOf('third = _DisplayST7735'));
   assert.match(code, /display = _DisplayOLED\(128, 64, 0, 22, 23, 60\)/);
   assert.match(code, /second = _DisplayOLED\(128, 32, 0, 22, 23, 60\)/);
   assert.match(code, /third = _DisplayST7735\(128, 160, 2, 20000000, 18, 23, 5, 4, 19, 0\)/);
@@ -87,6 +93,7 @@ test('onboard initializers and drawing share the default variable without showin
       const code = pythonGenerator.workspaceToCode(workspace);
       assert.match(code, new RegExp('display = _Display'+driver+'\\('));
       assert.match(code, /display\.show\(\)/);
+      assert.doesNotMatch(code, /class _Display|from machine import|import framebuf/);
       compile(code);
     } finally { workspace.dispose(); }
   }
@@ -104,4 +111,41 @@ test('drawing alone does not inject any driver; blocks generate in both language
     compile(code);
   }
   applyLanguage('en');
+});
+
+test('driver blocks alone emit only their own class and imports, once per type', () => {
+  for (const [driver, expected, other] of [[oledDriver,'OLED','ST7735'],[tftDriver,'ST7735','OLED']]) {
+    const code = generate(driver(), driver());
+    assert.equal(code.match(new RegExp('class _Display'+expected,'g'))?.length, 1);
+    assert.doesNotMatch(code, new RegExp('class _Display'+other));
+    assert.doesNotMatch(code, /display = _Display/);
+    compile(code);
+  }
+});
+
+test('ST7735 initialization does not inject driver or imports', () => {
+  const code = generate(tft());
+  assert.match(code, /display = _DisplayST7735\(/);
+  assert.doesNotMatch(code, /class _Display|from machine import|import framebuf/);
+  compile(code);
+});
+
+test('missing driver is advisory and clears when matching top-level driver is present', () => {
+  const workspace = new Blockly.Workspace();
+  try {
+    const setup = workspace.newBlock('display_ssd1306_init');
+    let warning;
+    setup.setWarningText = message => { warning = message; };
+    pythonGenerator.workspaceToCode(workspace);
+    assert.match(warning, /SSD1306/);
+    workspace.newBlock('display_st7735_driver');
+    pythonGenerator.workspaceToCode(workspace);
+    assert.match(warning, /SSD1306/);
+    const driver = workspace.newBlock('display_ssd1306_driver');
+    assert.match(pythonGenerator.workspaceToCode(workspace), /class _DisplayOLED/);
+    assert.equal(warning, null);
+    driver.dispose();
+    assert.doesNotMatch(pythonGenerator.workspaceToCode(workspace), /class _DisplayOLED/);
+    assert.match(warning, /SSD1306/);
+  } finally { workspace.dispose(); }
 });

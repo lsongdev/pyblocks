@@ -1,5 +1,6 @@
 import { Extensions } from 'blockly/core';
 import { pythonGenerator } from 'blockly/python';
+import { t } from '../i18n/index.js';
 
 pythonGenerator.addReservedWords(
   '_DisplayOLED,_DisplayST7735,_display_pin,_display_i2c,_display_spi,_display_framebuf,_display_sleep_ms',
@@ -108,12 +109,18 @@ export function displayName(block, generator) {
   return generator.getVariableName(block.getFieldValue('DISPLAY'));
 }
 
-export function oledDisplay(generator, v) {
-  prepareOledDisplay(generator);
+export function oledDisplay(v) {
   return `_DisplayOLED(${v.width}, ${v.height}, ${v.i2c}, ${v.scl}, ${v.sda}, ${v.address})`;
 }
 
-export function st7735Display(generator, v) {
-  prepareSt7735Display(generator);
+export function st7735Display(v) {
   return `_DisplayST7735(${v.width}, ${v.height}, ${v.spi}, ${v.baud}, ${v.sck}, ${v.mosi}, ${v.cs}, ${v.dc}, ${v.res}, ${v.rotation})`;
+}
+
+// A missing explicit driver is advisory: keep the constructor code visible
+// and allow advanced users to supply the class from an external module.
+export function warnMissingDisplayDriver(block, driverType, name) {
+  const present = block.workspace.getTopBlocks(false).some(candidate =>
+    candidate.type === driverType && candidate.isEnabled());
+  block.setWarningText?.(present ? null : t('displayDriverMissing', name), 'display-driver');
 }

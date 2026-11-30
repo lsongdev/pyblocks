@@ -164,6 +164,8 @@ export function createToolbox() {
         'asyncio_return', 'asyncio_cancel_task',
       ]),
       category(t('display'), '#3a7ca5', faDisplay, [
+        { kind: 'label', text: t('displayDrivers') },
+        'display_ssd1306_driver', 'display_st7735_driver',
         { kind: 'label', text: t('displaySetup') },
         {
           type: 'display_ssd1306_init',

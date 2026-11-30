@@ -41,7 +41,7 @@ test('XiaoMiao opens directly to its button block without submenus', () => {
 
 test('XiaoMiao direct display initialization targets the onboard ST7735', () => {
   const code = generate({type:'xiaomiao_display_init'});
-  assert.match(code, /class _DisplayST7735/);
+  assert.doesNotMatch(code, /class _Display|from machine import|import framebuf/);
   assert.match(code, /display = _DisplayST7735\(160, 128, 2, 20000000, 18, 23, 5, 4, 19, 1\)/);
 });
 

@@ -22,7 +22,7 @@ Select the exact product when known: an ESP32 chip and flash capacity do not ide
 
 ### XiaoMiao model
 
-The XiaoMiao handheld uses a classic ESP32-WROVER-B with 4 MB flash and 8 MB PSRAM. Under the **ESP32** family, select **ESP32_GENERIC-SPIRAM (XiaoMiao, 4 MB + PSRAM)**. The installer writes the PSRAM-enabled `ESP32_GENERIC-SPIRAM` image at address `0x1000`; do not use the 8 MB Matrix:bit image or an ESP32-S3 image. The top-level Display setup blocks generate their own ST7735 or OLED helpers, so no extra Python driver upload is required. Display reset wiring may differ between board revisions.
+The XiaoMiao handheld uses a classic ESP32-WROVER-B with 4 MB flash and 8 MB PSRAM. Under the **ESP32** family, select **ESP32_GENERIC-SPIRAM (XiaoMiao, 4 MB + PSRAM)**. The installer writes the PSRAM-enabled `ESP32_GENERIC-SPIRAM` image at address `0x1000`; do not use the 8 MB Matrix:bit image or an ESP32-S3 image. Add the matching ST7735 or SSD1306 driver block in the top-level Display category to embed the driver in the program. Board initialization blocks only create screen objects; no extra Python driver file upload is required. Display reset wiring may differ between board revisions.
 
 Click **Connect and detect**, then choose the USB device in the browser. Use Chrome/Edge over HTTPS or localhost. Detection does not install firmware. For serial ESP devices it enters the bootloader and loads a RAM stub, so the currently running program is interrupted; closing or returning resets and releases the connection.
 
