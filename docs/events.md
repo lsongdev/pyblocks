@@ -36,7 +36,13 @@ The timer only schedules the callback; it is independent of events. Keep the pro
 
 ## Other boards
 
-The same definitions and check statement may be used in an ordinary loop or an explicit yielding asyncio loop. M5Stack updates remain explicit. No asyncio loop starts automatically. Async handlers and a dedicated asyncio periodic-task convenience block are deferred; SPIKE runloop is unchanged. Choose one scheduling location per program to avoid concurrent consumption. Slow handlers delay later checks, and brief unsampled changes can be missed. GPIO IRQ latching and encoder capture remain separate hardware capabilities.
+The same definitions and check statement may be used in an ordinary loop or an explicit yielding asyncio loop. M5Stack updates remain explicit. No asyncio loop starts automatically. Public handlers remain synchronous; SPIKE's existing native async listeners are unchanged. Choose one scheduling location per program to avoid concurrent consumption. Slow handlers delay later checks, and brief unsampled changes can be missed. GPIO IRQ latching and encoder capture remain separate hardware capabilities.
+
+## Explicit start shortcuts
+
+Each platform's **start checking events every N ms** uses the same update_events function. The micro:bit V2 shortcut calls native run_every(update_events, ms=N), registers and returns. The asyncio shortcut at top level runs an infinite coroutine with asyncio.run; inside an existing async program it schedules that coroutine with create_task. Keep the main coroutine alive. The SPIKE shortcut at top level runs a periodic coroutine through runloop.run; directly inside SPIKE run tasks it adds a concurrent coroutine to that same runloop.run call. Do not nest event loops. Use one event-checking schedule per program.
+
+The general asyncio **run asynchronously every N ms** block uses the same scheduling pattern with a user-defined async body. Each iteration runs immediately, awaits completion, then sleeps; it is a fixed delay rather than a hard real-time period. The shortcuts clamp asyncio/SPIKE sleep intervals to at least 1 ms. No public event implicitly starts a scheduler.
 
 See the micro:bit, Matrix:bit and M5 examples under examples/. Old inline/automatic async condition event projects are not migrated; replace their events with independent definitions, explicit checks, and an explicit edge detector if required.
 

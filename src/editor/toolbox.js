@@ -158,6 +158,8 @@ export function createToolbox() {
       ]),
       category(t('asyncCategory'), '#7755aa', faRotateRight, [
         'python_await', 'python_await_value', 'asyncio_run', 'asyncio_create_task',
+        { type: 'asyncio_run_every', inputs: { MS: numberInput(20) } },
+        { type: 'asyncio_start_events', inputs: { MS: numberInput(20) } },
         { type: 'asyncio_sleep', inputs: { DURATION: numberInput(100) } },
         'asyncio_return', 'asyncio_cancel_task',
       ]),
@@ -352,6 +354,7 @@ export function createToolbox() {
         contents: [
           category(t('timing'), '#b05039', faClock, [
             { type: 'microbit_run_every', inputs: { MS: numberInput(20) } },
+             { type: 'microbit_start_events', inputs: { MS: numberInput(20) } },
           ]),
           category(t('display'), '#b05039', faDisplay, [
             'microbit_show', 'microbit_scroll', 'microbit_display_power', 'microbit_display_is_on',
@@ -408,6 +411,7 @@ export function createToolbox() {
         contents: [
           category(t('spikeProgram'), '#b08a20', faCode, [
             'spike_run',
+             { type: 'spike_start_events', inputs: { MS: numberInput(20) } },
             { type: 'spike_run_awaitables', inputs: { TASKS: { shadow: { type: 'lists_create_with', extraState: { itemCount: 0 } } } } },
             { type: 'spike_on_condition', inputs: { CONDITION: { shadow: { type: 'logic_boolean', fields: { BOOL: 'FALSE' } } } } },
             { type: 'spike_until', inputs: { CONDITION: { shadow: { type: 'logic_boolean', fields: { BOOL: 'TRUE' } } }, TIMEOUT: numberInput(0) } },

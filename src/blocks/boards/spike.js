@@ -3,6 +3,7 @@ import { Order, pythonGenerator } from 'blockly/python';
 import { blockMessage, t } from '../../i18n/index.js';
 import { PythonBlockError } from '../../python/errors.js';
 import { eventHandler } from '../../python/events.js';
+import { updateEventsName } from '../../python/event-scheduler.js';
 import { inAsyncFunction, functionContext } from '../../python/async-context.js';
 
 // LEGO official SPIKE App 3 API (not Legacy's spike module or Pybricks).
@@ -30,6 +31,7 @@ for (const [type, message, args, hint] of [
     message1: blockMessage('buttonEventBody'), args1: [{ type: 'input_statement', name: 'DO' }],
     colour, ...statement, tooltip: blockMessage(hint) });
 }
+define('start_events', 'startEventChecks', [number('MS')], undefined, 'spikeStartEventsHint');
 define('until', 'spikeUntil', [{ type: 'input_value', name: 'CONDITION', check: 'Boolean' }, number('TIMEOUT')], null, 'spikeUntilHint');
 define('sleep', 'spikeSleep', [number('DURATION')], null);
 define('write', 'spikeWrite', [{ type: 'input_value', name: 'TEXT', check: 'String' }, number('BRIGHTNESS'), number('DURATION')], null);
@@ -175,6 +177,19 @@ pythonGenerator.forBlock.spike_run = (b, g) => {
     if (previous) runContexts.set(g, previous);
     else runContexts.delete(g);
   }
+};
+pythonGenerator.forBlock.spike_start_events = (b, g) => {
+  const nested = inAsyncFunction(g);
+  const context = nested ? requireEventScope(b, g) : null;
+  if (!nested && b.getSurroundParent()) throw new PythonBlockError(t('spikeEventScope'));
+  const runloop = module(g, 'runloop');
+  const ms = value(b, g, 'MS', '20');
+  const name = g.nameDB_.getDistinctName('_spike_check_events', Names.NameType.PROCEDURE);
+  const interval = g.nameDB_.getDistinctName('_spike_period_ms', Names.NameType.VARIABLE);
+  const update = updateEventsName(g);
+  g.definitions_[name] = `async def ${name}():\n    ${interval} = max(1, int(${ms}))\n    while True:\n        ${update}()\n        await ${runloop}.sleep_ms(${interval})\n`;
+  if (context) { context.listeners.push(name); return ''; }
+  return `${runloop}.run(${name}())\n`;
 };
 function conditionCode(b, g) {
   const condition = functionContext(g, false, () => g.valueToCode(b, 'CONDITION', Order.NONE));

@@ -2,6 +2,7 @@ import { common, Extensions } from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { blockMessage } from '../../i18n/index.js';
 import { eventHandler } from '../../python/events.js';
+import { updateEventsName } from '../../python/event-scheduler.js';
 
 const colour = 20;
 const statement = { previousStatement: null, nextStatement: null, colour };
@@ -491,10 +492,17 @@ common.defineBlocksWithJsonArray([
     args0: [value('MS')], message1: blockMessage('buttonEventBody'),
     args1: [{ type: 'input_statement', name: 'DO' }], ...statement,
     tooltip: blockMessage('microbitRunEveryHint') },
+  { type: 'microbit_start_events', message0: blockMessage('startEventChecks'), args0: [value('MS')],
+    ...statement, tooltip: blockMessage('microbitStartEventsHint') },
 ]);
 pythonGenerator.forBlock.microbit_run_every = (block, generator) => {
   const ms = generator.valueToCode(block, 'MS', Order.NONE) || '20';
   const { name, code } = eventHandler(block, generator, '_microbit_periodic');
   generator.definitions_[name] = code;
   return microbitModule(generator) + '.run_every(' + name + ', ms=int(' + ms + '))\n';
+};
+
+pythonGenerator.forBlock.microbit_start_events = (block, generator) => {
+  const ms = generator.valueToCode(block, 'MS', Order.NONE) || '20';
+  return microbitModule(generator) + '.run_every(' + updateEventsName(generator) + ', ms=int(' + ms + '))\n';
 };

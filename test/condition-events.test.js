@@ -155,7 +155,7 @@ test('toolbox and current examples generate in both languages', () => {
   for (const language of ['en','zh-CN']) {
     applyLanguage(language);
     const toolbox = JSON.stringify(createToolbox());
-    for (const type of ['events_when','events_update','events_change','microbit_run_every','spike_on_condition']) assert.ok(toolbox.includes(type));
+    for (const type of ['events_when','events_update','events_change','microbit_run_every','spike_on_condition','asyncio_run_every','asyncio_start_events','microbit_start_events','spike_start_events']) assert.ok(toolbox.includes(type));
     assert.ok(!toolbox.includes('events_when_async'));
     for (const file of ['microbit-condition-events','matrixbit-condition-events','m5-condition-events','m5-sync-sensors']) {
       const project = JSON.parse(readFileSync(new URL('../examples/'+file+'.blockly.json', import.meta.url)));
@@ -164,4 +164,59 @@ test('toolbox and current examples generate in both languages', () => {
     }
   }
   applyLanguage('en');
+});
+
+test('microbit start-events registers the common update function', () => {
+  const code = generate([b('microbit_start_events', {}, {MS:num(20)}),
+    when(b('logic_boolean',{BOOL:'TRUE'}),print(text('event')))]);
+  assert.match(code, /_microbit\.run_every\(update_events\w*, ms=int\(20\)\)/);
+  assert.equal(python([
+    'import sys, types',
+    "sys.modules['microbit'] = types.SimpleNamespace(run_every=lambda callback, ms: (callback(), callback()))",
+    code,
+  ].join('\n')).trim(), 'event\nevent');
+});
+test('asyncio and SPIKE shortcuts use a single explicit scheduler and common event checks', () => {
+  for (const [start, run, module] of [['asyncio_start_events','asyncio_run','_asyncio'],['spike_start_events','spike_run','_spike_runloop']]) {
+    const block = () => b(start, {}, {MS:num(20)});
+    const event = () => when(b('logic_boolean',{BOOL:'TRUE'}),print(text('event')));
+    const standalone = generate([block(),event()]);
+    const nested = generate([b(run,{}, {DO:block()}),event()]);
+    for (const code of [standalone,nested]) {
+      assert.equal(code.match(new RegExp(module+'\\.run\\(', 'g'))?.length,1);
+      assert.match(code,/update_events\w*\(\)\n\s+await /);
+      python('compile('+JSON.stringify(code)+', "<events>", "exec")');
+    }
+    const output = python([
+      'import sys, types, asyncio',
+      'class Done(Exception): pass',
+      'calls=0',
+      'async def sleep_ms(ms):',
+      '    global calls',
+      '    assert ms == 20',
+      '    calls += 1',
+      '    if calls == 2: raise Done()',
+      '    await asyncio.sleep(0)',
+      'original_run = asyncio.run',
+      'def run(*tasks):',
+      '    async def main(): await asyncio.gather(*tasks)',
+      '    try: original_run(main())',
+      '    except Done: pass',
+      'asyncio.sleep_ms = sleep_ms',
+      'asyncio.run = run',
+      "sys.modules['runloop'] = types.SimpleNamespace(run=run, sleep_ms=sleep_ms)",
+      standalone,
+    ].join('\n'));
+    assert.equal(output.trim(),'event\nevent');
+  }
+});
+test('generic asyncio periodic action is independent of events', () => {
+  const action = () => b('asyncio_run_every', {}, {MS:num(25),DO:print(text('tick'))});
+  const top = generate([action()]);
+  const nested = generate([b('asyncio_run',{}, {DO:action()})]);
+  assert.match(top,/_asyncio\.run\(_async_periodic\w*\(max\(1, int\(25\)\)\)\)/);
+  assert.match(nested,/_asyncio\.create_task\(/);
+  assert.match(top,/await _async_periodic_body\w*\(\)\n\s+await _asyncio\.sleep_ms\(interval\)/);
+  assert.doesNotMatch(top,/update_events/);
+  for (const code of [top,nested]) python('compile('+JSON.stringify(code)+', "<periodic>", "exec")');
 });

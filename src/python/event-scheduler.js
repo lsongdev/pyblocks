@@ -18,8 +18,11 @@ export function registerCondition(g, name) {
   s.entries.push(name);
   emit(g, s);
 }
-export function updateEvents(g) {
+export function updateEventsName(g) {
   const s = state(g);
   emit(g, s);
-  return s.name + '()\n';
+  return s.name;
+}
+export function updateEvents(g) {
+  return updateEventsName(g) + '()\n';
 }

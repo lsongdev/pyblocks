@@ -41,7 +41,7 @@ test('SPIKE toolbox blocks in both languages compile, including all awaited acti
     applyLanguage(language);
     const group = createToolbox().contents.find(item => item.name === 'SPIKE Prime');
     const entries = group.contents.flatMap(item => item.contents).filter(item => item.kind === 'block');
-    assert.equal(entries.length, 87);
+    assert.equal(entries.length, 88);
     for (const entry of entries) {
       if (['spike_run', 'spike_on_condition', 'spike_run_awaitables'].includes(entry.type)) continue;
       const workspace = new Blockly.Workspace();

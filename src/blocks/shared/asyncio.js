@@ -1,8 +1,9 @@
-import { common } from 'blockly/core';
+import { common, Names } from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { blockMessage, t } from '../../i18n/index.js';
 import { PythonBlockError } from '../../python/errors.js';
 import { eventHandler } from '../../python/events.js';
+import { updateEventsName } from '../../python/event-scheduler.js';
 import { inAsyncFunction } from '../../python/async-context.js';
 
 const colour = 260;
@@ -14,6 +15,10 @@ common.defineBlocksWithJsonArray([
     args1: [body], ...statement, colour, tooltip: blockMessage('asyncRunHint') },
   { type: 'asyncio_create_task', message0: blockMessage('asyncCreateTask'), message1: blockMessage('buttonEventBody'),
     args1: [body], output: 'AsyncTask', colour, tooltip: blockMessage('asyncCreateTaskHint') },
+  { type: 'asyncio_run_every', message0: blockMessage('asyncRunEvery'), args0: [{ type: 'input_value', name: 'MS', check: 'Number' }],
+    message1: blockMessage('buttonEventBody'), args1: [body], ...statement, colour, tooltip: blockMessage('asyncRunEveryHint') },
+  { type: 'asyncio_start_events', message0: blockMessage('startEventChecks'), args0: [{ type: 'input_value', name: 'MS', check: 'Number' }],
+    ...statement, colour, tooltip: blockMessage('asyncStartEventsHint') },
   { type: 'asyncio_sleep', message0: blockMessage('asyncSleep'), args0: [
     { type: 'input_value', name: 'DURATION', check: 'Number' },
     { type: 'field_dropdown', name: 'UNIT', options: [[blockMessage('milliseconds'), 'MS'], [blockMessage('asyncSeconds'), 'S']] },
@@ -36,7 +41,25 @@ function taskCode(block, generator, order = Order.NONE) {
   if (!code) throw new PythonBlockError(t('requiredExpression', t('asyncTask')));
   return code;
 }
+// At top level owns the loop; inside an async program schedules a task.
+function periodic(block, generator, callback) {
+  const nested = inAsyncFunction(generator);
+  if (!nested && block.getSurroundParent()) throw new PythonBlockError(t('asyncContextRequired'));
+  const asyncModule = module(generator);
+  const ms = generator.valueToCode(block, 'MS', Order.NONE) || '20';
+  const name = generator.nameDB_.getDistinctName('_async_periodic', Names.NameType.PROCEDURE);
+  generator.definitions_[name] = `async def ${name}(interval):\n    while True:\n        ${callback}\n        await ${asyncModule}.sleep_ms(interval)\n`;
+  return `${asyncModule}.${nested ? 'create_task' : 'run'}(${name}(max(1, int(${ms}))))\n`;
+}
 Object.assign(pythonGenerator.forBlock, {
+  asyncio_run_every(block, generator) {
+    const { name, code } = eventHandler(block, generator, '_async_periodic_body', { asynchronous: true });
+    generator.definitions_[name] = code;
+    return periodic(block, generator, `await ${name}()`);
+  },
+  asyncio_start_events(block, generator) {
+    return periodic(block, generator, updateEventsName(generator) + '()');
+  },
   asyncio_run(block, generator) {
     if (inAsyncFunction(generator)) throw new PythonBlockError(t('asyncNestedRun'));
     module(generator);
