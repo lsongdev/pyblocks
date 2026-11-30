@@ -99,9 +99,24 @@ test('SPIKE dialog places overview and deployment side by side, stacking on narr
 
 test('project save is beside its name, with import and export grouped separately', () => {
   const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
-  assert.match(html, /class="project-name-row"[\s\S]*?id="project-name"[\s\S]*?id="save-project"[^>]*>Save<\/button>[\s\S]*?id="project-status"[\s\S]*?class="code-actions project-actions"[\s\S]*?id="import-project"[\s\S]*?id="export-project"/);
+  assert.match(html, /class="project-name-row"[\s\S]*?id="project-name"[\s\S]*?id="save-project"[^>]*>[\s\S]*?<\/button>[\s\S]*?id="project-status"[\s\S]*?class="code-actions project-actions"[\s\S]*?id="import-project"[\s\S]*?id="export-project"/);
   assert.equal(html.split('id="save-project"').length, 2);
   const app = readFileSync(new URL('../src/editor/app.js', import.meta.url), 'utf8');
   assert.match(app, /saveProject\.addEventListener\('click', async \(\) => \{[\s\S]*?queueAutosave\(\);\s*await saveLocally\(\)/);
   assert.match(app, /if \(!window\.confirm\(t\('projectImportConfirm'\)\)\) return;\s*applyProject\(project\)/);
+});
+
+test('project icon actions share device button dimensions and keep localized accessible names', () => {
+  const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
+  for (const [id, key, label] of [['save-project','projectSave','Save'], ['import-project','projectImport','Import'], ['export-project','projectExport','Export']]) {
+    const button = html.match(new RegExp('<button id="' + id + '"[^>]*>[\\s\\S]*?<\\/button>'))[0];
+    assert.ok(button.includes('data-i18n-title="' + key + '"'));
+    assert.ok(button.includes('data-i18n-aria="' + key + '"'));
+    assert.ok(button.includes('aria-label="' + label + '"'));
+    assert.match(button, /<svg aria-hidden="true"/);
+    assert.doesNotMatch(button, / data-i18n="/);
+  }
+  const css = readFileSync(new URL('../src/styles/editor.css', import.meta.url), 'utf8');
+  assert.match(css, /#device-panel \.device-heading-actions button, #device-panel #serial-clear, #blocks-panel \.project-actions button, #blocks-panel #save-project\s*\{[^}]*width:\s*30px;[^}]*height:\s*30px/);
+  assert.match(css, /\.device-heading-actions svg, #serial-clear svg, \.project-actions svg, #save-project svg\s*\{[^}]*width:\s*18px;[^}]*height:\s*18px/);
 });

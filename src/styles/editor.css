@@ -270,9 +270,9 @@ dialog .board-card { display: flex; align-items: center; gap: 8px; margin: 0; pa
 :root[data-theme="dark"] .device-heading-actions button:not(#upload), :root[data-theme="dark"] #use-block-code, :root[data-theme="dark"] #toggle-code, :root[data-theme="dark"] #download { background: #363144; color: #e7e1ff; }
 
 .device-heading-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; max-width: 72%; align-items: center; justify-content: flex-end; gap: 4px; }
-#device-panel .device-heading-actions button, #device-panel #serial-clear { display: inline-grid; place-items: center; flex: 0 0 30px; width: 30px; height: 30px; min-height: 30px; padding: 6px; border-radius: 6px; }
+#device-panel .device-heading-actions button, #device-panel #serial-clear, #blocks-panel .project-actions button, #blocks-panel #save-project { display: inline-grid; place-items: center; flex: 0 0 30px; width: 30px; height: 30px; min-height: 30px; padding: 6px; border-radius: 6px; }
 .device-heading-actions button:not(#upload) { background: #eee9ff; color: #473779; }
-.device-heading-actions svg, #serial-clear svg { display: block; width: 18px; height: 18px; }
+.device-heading-actions svg, #serial-clear svg, .project-actions svg, #save-project svg { display: block; width: 18px; height: 18px; }
 #serial-connect .disconnect-icon, #serial-connect[data-connected="true"] .connect-icon { display: none; }
 #serial-connect[data-connected="true"] .disconnect-icon { display: block; }
 
@@ -353,4 +353,4 @@ dialog .spike-slot-grid label { position: relative; display: grid; place-items: 
 
 .project-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .project-name-row h1 { flex: 0 1 240px; min-width: 0; }
-#save-project { flex: 0 0 auto; white-space: nowrap; }
+.project-actions { gap: 4px; }

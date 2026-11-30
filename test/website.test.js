@@ -63,8 +63,8 @@ test('editor creates and redirects when ID is absent, with no draft mode',()=>{
   const boot=read('src/main.js'), editor=read('editor.html'), app=read('src/editor/app.js');
   assert.match(boot,/if \(!id\)[\s\S]*await newProject\(projects\)[\s\S]*location\.replace\(projectURL\(record\.id\)\.href\)/);
   assert.match(editor,/id="project-name" type="text"/);
-  assert.match(editor,/id="import-project"[^>]*>Import<\/button>/);
-  assert.match(editor,/id="export-project"[^>]*>Export<\/button>/);
+  assert.match(editor,/id="import-project"[^>]*aria-label="Import"[^>]*><svg/);
+  assert.match(editor,/id="export-project"[^>]*aria-label="Export"[^>]*><svg/);
   assert.doesNotMatch(editor,/save-project-copy/);
   assert.doesNotMatch(app,/openProjectSession|readAutosave|writeAutosave/);
 });
