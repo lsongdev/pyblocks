@@ -9,6 +9,7 @@ import { pythonGenerator } from 'blockly/python';
 import { applyLanguage } from '../src/i18n/index.js';
 import { createToolbox } from '../src/editor/toolbox.js';
 import '../src/blocks/hardware/pwm.js';
+import '../src/blocks/hardware/timing.js';
 
 applyLanguage('en');
 const number = NUM => ({block:{type:'math_number',fields:{NUM}}});
