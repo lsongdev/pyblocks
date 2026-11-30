@@ -90,6 +90,7 @@ function syncToolboxPanels() {
 workspace.addChangeListener(event => {
   if (event.type === Blockly.Events.TOOLBOX_ITEM_SELECT) syncToolboxPanels();
 });
+const saveProject = document.querySelector('#save-project');
 const importProject = document.querySelector('#import-project');
 const exportProject = document.querySelector('#export-project');
 const projectFile = document.querySelector('#project-file');
@@ -167,7 +168,9 @@ function saveLocally() {
   submittedVersion = version;
   if (!record || loadError) {
     setProjectStatus(loadError instanceof ProjectError ? loadError.code : 'projectManagedUnavailable');
-    return Promise.resolve(false);
+    submittedVersion = savedVersion;
+    pendingSave = Promise.resolve(false);
+    return pendingSave;
   }
   const name = projectName.value.trim();
   const project = captureProject();
@@ -250,7 +253,21 @@ restoreProject();
 ready = true;
 projectName.addEventListener('input', queueAutosave);
 projectName.addEventListener('change', () => { void saveLocally(); });
-projectName.addEventListener('keydown', event => { if (event.key === 'Enter') projectName.blur(); });
+projectName.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing) projectName.blur(); });
+saveProject.addEventListener('click', async () => {
+  saveProject.disabled = true;
+  setProjectStatus('projectSaving');
+  try {
+    // Use the same serialized save path as autosave, including revision checks.
+    queueAutosave();
+    await saveLocally();
+  } catch {
+    submittedVersion = savedVersion;
+    setProjectStatus('projectAutosaveFailed');
+  } finally {
+    saveProject.disabled = false;
+  }
+});
 workspace.addChangeListener(event => {
   if (event.isUiEvent) return;
   updateCode();
@@ -296,6 +313,7 @@ projectFile.addEventListener('change', async () => {
   importProject.disabled = true;
   try {
     const project = parseProject(await file.text());
+    if (!window.confirm(t('projectImportConfirm'))) return;
     applyProject(project);
     setProjectStatus('projectImported');
     queueAutosave();

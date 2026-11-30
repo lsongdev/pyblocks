@@ -96,3 +96,12 @@ test('SPIKE dialog places overview and deployment side by side, stacking on narr
   assert.match(css, /\.spike-dialog-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\) minmax\(0, 1fr\)/);
   assert.match(css, /@media \(max-width: 760px\)\s*\{[^}]*#spike-device-dialog[^}]*\}\s*\.spike-dialog-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);/);
 });
+
+test('project save is beside its name, with import and export grouped separately', () => {
+  const html = readFileSync(new URL('../editor.html', import.meta.url), 'utf8');
+  assert.match(html, /class="project-name-row"[\s\S]*?id="project-name"[\s\S]*?id="save-project"[^>]*>Save<\/button>[\s\S]*?id="project-status"[\s\S]*?class="code-actions project-actions"[\s\S]*?id="import-project"[\s\S]*?id="export-project"/);
+  assert.equal(html.split('id="save-project"').length, 2);
+  const app = readFileSync(new URL('../src/editor/app.js', import.meta.url), 'utf8');
+  assert.match(app, /saveProject\.addEventListener\('click', async \(\) => \{[\s\S]*?queueAutosave\(\);\s*await saveLocally\(\)/);
+  assert.match(app, /if \(!window\.confirm\(t\('projectImportConfirm'\)\)\) return;\s*applyProject\(project\)/);
+});
