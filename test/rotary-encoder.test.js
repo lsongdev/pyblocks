@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { parseProject } from '../src/project/storage.js';
 import * as Blockly from 'blockly/core';
 import { pythonGenerator } from 'blockly/python';
 import { applyLanguage } from '../src/i18n/index.js';
@@ -94,15 +96,14 @@ test('three encoder blocks generate standalone GPIO code, without a scheduler',(
         pin.setFieldValue(value,'NUM');
         create.getInput(name).connection.connect(pin.outputConnection);
       }
-      const assign=workspace.newBlock('variables_set');
-      assign.setFieldValue(variable.getId(),'VAR');
-      assign.getInput('VALUE').connection.connect(create.outputConnection);
-      let last=assign;
+      create.setFieldValue(variable.getId(),'VAR');
+      assert.ok(create.previousConnection && create.nextConnection);
+      assert.equal(create.outputConnection,null);
+      let last=create;
       for(const type of ['encoder_left','encoder_right']){
         const read=workspace.newBlock(type);
-        const get=workspace.newBlock('variables_get');
-        get.setFieldValue(variable.getId(),'VAR');
-        read.getInput('ENCODER').connection.connect(get.outputConnection);
+        read.setFieldValue(variable.getId(),'VAR');
+        assert.ok(read.outputConnection);
         const condition=workspace.newBlock('controls_if');
         condition.getInput('IF0').connection.connect(read.outputConnection);
         last.nextConnection.connect(condition.previousConnection);
@@ -128,16 +129,12 @@ function encoderEvents(async = false) {
     type, fields, inputs: Object.fromEntries(Object.entries(inputs).map(([k, block]) => [k, {block}])),
   });
   const num = NUM => b('math_number', {NUM});
-  const read = direction => b('encoder_'+direction, {}, {
-    ENCODER:b('variables_get',{VAR:{id:'enc'}}),
-  });
+  const read = direction => b('encoder_'+direction, {VAR:{id:'enc'}});
   const event = direction => b('events_when', {}, {
     CONDITION:read(direction),
     DO:b('text_print',{}, {TEXT:b('text',{TEXT:direction})}),
   });
-  const create = b('variables_set',{VAR:{id:'enc'}},{
-    VALUE:b('encoder_create',{}, {CLK:num(32),DT:num(33)}),
-  });
+  const create = b('encoder_create',{VAR:{id:'enc'}}, {CLK:num(32),DT:num(33)});
   create.next = {block:async ? b('asyncio_start_events',{}, {MS:num(20)}) : b('events_update')};
   const workspace = new Blockly.Workspace();
   try {
@@ -212,4 +209,47 @@ test('asyncio event checker drains generated encoder events after IRQ bursts bet
     'asyncio.run = run\nasyncio.sleep_ms = sleep_ms\n' +
     code + '\nassert events.count("right") == 140 and events.count("left") == 85, events\n' +
     'assert len(events) == 225\nassert not encoder.left() and not encoder.right()\n');
+});
+
+test('importable rotary encoder example checks events and prints the position in both languages',()=>{
+  const project=parseProject(readFileSync(new URL('../examples/rotary-encoder.blockly.json',import.meta.url),'utf8'));
+  for(const language of ['en','zh-CN']){
+    applyLanguage(language);
+    const workspace=new Blockly.Workspace();
+    try{
+      Blockly.serialization.workspaces.load(project.workspace,workspace);
+      const code=pythonGenerator.workspaceToCode(workspace);
+      assert.match(code,/encoder = _RotaryEncoder\(32, 33\)/);
+      assert.match(code,/if encoder\.left\(\):/);
+      assert.match(code,/if encoder\.right\(\):/);
+      assert.match(code,/while True:/);
+      assert.doesNotMatch(code,/asyncio|_condition_sample/);
+      python(fake+`
+import time
+values=[]
+print=values.append
+ticks=0
+class Done(Exception): pass
+def sleep_ms(ms):
+    global ticks
+    assert ms==5
+    ticks+=1
+    if ticks==1:
+        step(32,33)
+        step(32,33)
+    elif ticks==3:
+        step(32,33,False)
+    elif ticks==5:
+        raise Done()
+time.sleep_ms=sleep_ms
+try:
+`+code.split('\n').map(line=>'    '+line).join('\n')+`
+except Done:
+    pass
+assert values==[1,2,1],values
+assert position==1
+`);
+    }finally{workspace.dispose();}
+  }
+  applyLanguage('en');
 });

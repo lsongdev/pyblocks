@@ -1,0 +1,223 @@
+{
+  "format": "pyblocks",
+  "version": 1,
+  "workspace": {
+    "variables": [
+      {
+        "name": "encoder",
+        "id": "encoder"
+      },
+      {
+        "name": "position",
+        "id": "position"
+      }
+    ],
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "encoder_create",
+          "fields": {
+            "VAR": {
+              "id": "encoder"
+            }
+          },
+          "inputs": {
+            "CLK": {
+              "block": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 32
+                }
+              }
+            },
+            "DT": {
+              "block": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 33
+                }
+              }
+            }
+          },
+          "next": {
+            "block": {
+              "type": "variables_set",
+              "fields": {
+                "VAR": {
+                  "id": "position"
+                }
+              },
+              "inputs": {
+                "VALUE": {
+                  "block": {
+                    "type": "math_number",
+                    "fields": {
+                      "NUM": 0
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "controls_whileUntil",
+                  "fields": {
+                    "MODE": "WHILE"
+                  },
+                  "inputs": {
+                    "BOOL": {
+                      "block": {
+                        "type": "logic_boolean",
+                        "fields": {
+                          "BOOL": "TRUE"
+                        }
+                      }
+                    },
+                    "DO": {
+                      "block": {
+                        "type": "events_update",
+                        "next": {
+                          "block": {
+                            "type": "timing_wait_ms",
+                            "inputs": {
+                              "MS": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 5
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "x": 32,
+          "y": 32
+        },
+        {
+          "type": "events_when",
+          "fields": {
+            "ASYNC": false
+          },
+          "inputs": {
+            "CONDITION": {
+              "block": {
+                "type": "encoder_left",
+                "fields": {
+                  "VAR": {
+                    "id": "encoder"
+                  }
+                }
+              }
+            },
+            "DO": {
+              "block": {
+                "type": "math_change",
+                "fields": {
+                  "VAR": {
+                    "id": "position"
+                  }
+                },
+                "inputs": {
+                  "DELTA": {
+                    "block": {
+                      "type": "math_number",
+                      "fields": {
+                        "NUM": -1
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "text_print",
+                    "inputs": {
+                      "TEXT": {
+                        "block": {
+                          "type": "variables_get",
+                          "fields": {
+                            "VAR": {
+                              "id": "position"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "x": 420,
+          "y": 32
+        },
+        {
+          "type": "events_when",
+          "fields": {
+            "ASYNC": false
+          },
+          "inputs": {
+            "CONDITION": {
+              "block": {
+                "type": "encoder_right",
+                "fields": {
+                  "VAR": {
+                    "id": "encoder"
+                  }
+                }
+              }
+            },
+            "DO": {
+              "block": {
+                "type": "math_change",
+                "fields": {
+                  "VAR": {
+                    "id": "position"
+                  }
+                },
+                "inputs": {
+                  "DELTA": {
+                    "block": {
+                      "type": "math_number",
+                      "fields": {
+                        "NUM": 1
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "text_print",
+                    "inputs": {
+                      "TEXT": {
+                        "block": {
+                          "type": "variables_get",
+                          "fields": {
+                            "VAR": {
+                              "id": "position"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "x": 420,
+          "y": 250
+        }
+      ]
+    }
+  },
+  "manualCode": null,
+  "libraries": []
+}

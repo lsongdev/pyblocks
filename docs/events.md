@@ -45,7 +45,7 @@ Each platform's **start checking events every N ms** uses the same update_events
 
 The general asyncio **run asynchronously every N ms** block uses the same scheduling pattern with a user-defined async body. Each iteration runs immediately, awaits completion, then sleeps; it is a fixed delay rather than a hard real-time period. The shortcuts clamp asyncio/SPIKE sleep intervals to at least 1 ms. No public event implicitly starts a scheduler.
 
-See the micro:bit, Matrix:bit and M5 examples under examples/. Old inline/automatic async condition event projects are not migrated; replace their events with independent definitions, explicit checks, and an explicit edge detector if required.
+See the micro:bit, Matrix:bit, M5 and [rotary encoder](../examples/rotary-encoder.blockly.json) examples under examples/. Old inline/automatic async condition event projects are not migrated; replace their events with independent definitions, explicit checks, and an explicit edge detector if required.
 
 Automated generation and simulated runtime tests cover plain Boolean events, change detection, debounce, explicit scheduling and micro:bit native API calls. Physical timing and callback behavior require board testing.
 
