@@ -5,6 +5,7 @@ References: [MicroPython library](https://docs.micropython.org/en/latest/library
 | Module/capability | Wrapped today | Candidate / boundary |
 | --- | --- | --- |
 | machine.Pin | Digital read/write, pulls, edge IRQ | Drive/open drain, IRQ trigger variants, pin objects |
+| Rotary encoder (component) | Create, consume left/right steps using machine.Pin IRQ | Full-cycle mechanical quadrature; no native encoder API or high-speed guarantee; see [encoder](../encoder.md) |
 | machine.ADC | Pin analog read | Resolution/attenuation/read_uv per port; verify units |
 | machine.PWM | Create, frequency, duty, stop; buzzer/servo compositions | duty_ns, port-specific PWM limits |
 | machine.I2C | Create, scan, read/write, register read/write | Hardware vs soft I2C, address/timeout options |

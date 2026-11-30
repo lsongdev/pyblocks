@@ -9,3 +9,5 @@
 - [Project management](projects.md): future local multi-project design.
 - [API coverage](api/README.md): native APIs and validation status.
 - [Examples](../examples/): importable projects.
+
+- [Rotary encoder](encoder.md): GPIO quadrature acquisition and consuming direction reads.

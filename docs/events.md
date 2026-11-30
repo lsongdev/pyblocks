@@ -113,3 +113,9 @@ The specialized Micro:bit/Matrix:bit button and touch events have been replaced;
 ## Validation
 
 Automated checks cover bounce, held states, release/re-press, initial true state, tick wrap, independent states, sensor sampling and explicit updates in the same user loop, procedure parameters, first-sample timing, callback globals and both languages. Async simulations verify other listeners can progress during an awaited handler, with and without an explicit asyncio entry. The shared condition events have not yet been verified on physical boards.
+
+## Consuming hardware events is different from checking a condition
+
+The rotary encoder component in Pins collects CLK/DT changes with `machine.Pin.irq` and decodes complete quadrature cycles. Its left/right Boolean readers **consume one pending step**, unlike button current-state readers. Use them directly in ordinary `if` statements in a main loop or a yielding asyncio task. Do not wrap them in the condition-edge/debounce blocks: an initial true or two consecutive true reads would be suppressed by edge detection. The IRQ only updates the decoder and pending cursors; user code runs in the chosen main or async loop. There is no additional event runner.
+
+The first implementation requires compatible MicroPython `machine.Pin.irq` firmware, not standard micro:bit or SPIKE. See [rotary encoder](encoder.md). Board-specific input acquisition and the application scheduling model are separate responsibilities.

@@ -12,6 +12,7 @@ import './boards/microbit.js';
 import './boards/pico.js';
 import './boards/xiaomiao.js';
 import './hardware/gpio.js';
+import './hardware/encoder.js';
 import './hardware/adc.js';
 import './hardware/display.js';
 import './hardware/touch.js';
