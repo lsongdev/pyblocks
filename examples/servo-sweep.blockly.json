@@ -2,120 +2,134 @@
   "format": "pyblocks",
   "version": 1,
   "workspace": {
-    "variables": [],
+    "variables": [
+      {
+        "name": "servo",
+        "id": "servo"
+      }
+    ],
     "blocks": {
       "languageVersion": 0,
       "blocks": [
         {
-          "type": "controls_whileUntil",
+          "type": "servo_create",
           "fields": {
-            "MODE": "WHILE"
+            "VAR": {
+              "id": "servo",
+              "name": "servo"
+            }
           },
           "inputs": {
-            "BOOL": {
+            "PIN": {
               "block": {
-                "type": "logic_boolean",
+                "type": "math_number",
                 "fields": {
-                  "BOOL": "TRUE"
+                  "NUM": 18
                 }
               }
             },
-            "DO": {
+            "MAX_ANGLE": {
               "block": {
-                "type": "servo_angle",
-                "inputs": {
-                  "PIN": {
-                    "block": {
-                      "type": "math_number",
-                      "fields": {
-                        "NUM": 18
-                      }
-                    }
-                  },
-                  "ANGLE": {
-                    "block": {
-                      "type": "math_number",
-                      "fields": {
-                        "NUM": 0
-                      }
-                    }
-                  },
-                  "MIN": {
-                    "block": {
-                      "type": "math_number",
-                      "fields": {
-                        "NUM": 500
-                      }
-                    }
-                  },
-                  "MAX": {
-                    "block": {
-                      "type": "math_number",
-                      "fields": {
-                        "NUM": 2500
-                      }
+                "type": "math_number",
+                "fields": {
+                  "NUM": 180
+                }
+              }
+            },
+            "MIN": {
+              "block": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 500
+                }
+              }
+            },
+            "MAX": {
+              "block": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 2500
+                }
+              }
+            }
+          },
+          "next": {
+            "block": {
+              "type": "controls_whileUntil",
+              "fields": {
+                "MODE": "WHILE"
+              },
+              "inputs": {
+                "BOOL": {
+                  "block": {
+                    "type": "logic_boolean",
+                    "fields": {
+                      "BOOL": "TRUE"
                     }
                   }
                 },
-                "next": {
+                "DO": {
                   "block": {
-                    "type": "timing_wait_ms",
+                    "type": "servo_angle",
+                    "fields": {
+                      "VAR": {
+                        "id": "servo",
+                        "name": "servo"
+                      }
+                    },
                     "inputs": {
-                      "MS": {
+                      "ANGLE": {
                         "block": {
                           "type": "math_number",
                           "fields": {
-                            "NUM": 1000
+                            "NUM": 0
                           }
                         }
                       }
                     },
                     "next": {
                       "block": {
-                        "type": "servo_angle",
+                        "type": "timing_wait_ms",
                         "inputs": {
-                          "PIN": {
+                          "MS": {
                             "block": {
                               "type": "math_number",
                               "fields": {
-                                "NUM": 18
-                              }
-                            }
-                          },
-                          "ANGLE": {
-                            "block": {
-                              "type": "math_number",
-                              "fields": {
-                                "NUM": 180
-                              }
-                            }
-                          },
-                          "MIN": {
-                            "block": {
-                              "type": "math_number",
-                              "fields": {
-                                "NUM": 500
-                              }
-                            }
-                          },
-                          "MAX": {
-                            "block": {
-                              "type": "math_number",
-                              "fields": {
-                                "NUM": 2500
+                                "NUM": 1000
                               }
                             }
                           }
                         },
                         "next": {
                           "block": {
-                            "type": "timing_wait_ms",
+                            "type": "servo_angle",
+                            "fields": {
+                              "VAR": {
+                                "id": "servo",
+                                "name": "servo"
+                              }
+                            },
                             "inputs": {
-                              "MS": {
+                              "ANGLE": {
                                 "block": {
                                   "type": "math_number",
                                   "fields": {
-                                    "NUM": 1000
+                                    "NUM": 180
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "timing_wait_ms",
+                                "inputs": {
+                                  "MS": {
+                                    "block": {
+                                      "type": "math_number",
+                                      "fields": {
+                                        "NUM": 1000
+                                      }
+                                    }
                                   }
                                 }
                               }

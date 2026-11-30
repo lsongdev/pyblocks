@@ -15,3 +15,5 @@
 - [FrameBuffer and user-defined display drivers](framebuf.md): native graphics APIs, driver-building primitives and reference-driver acceptance plan.
 - [Reuse: block snippets and Python files](reuse.md): agreed independent reuse tracks and deferred custom blocks/classes.
 - [Project Python dependencies](libraries.md): curated Registry, remote/local imports, project snapshots and deployment.
+
+- [Servo](servo.md): positional and continuous-rotation components, calibration, motion and resource lifetime.

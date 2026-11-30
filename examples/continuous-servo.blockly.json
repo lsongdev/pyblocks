@@ -1,0 +1,158 @@
+{
+  "format": "pyblocks",
+  "version": 1,
+  "workspace": {
+    "variables": [
+      {
+        "name": "motor",
+        "id": "motor"
+      }
+    ],
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "continuous_servo_create",
+          "fields": {
+            "VAR": {
+              "id": "motor",
+              "name": "motor"
+            }
+          },
+          "inputs": {
+            "PIN": {
+              "block": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 18
+                }
+              }
+            },
+            "MIN": {
+              "block": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 1000
+                }
+              }
+            },
+            "NEUTRAL": {
+              "block": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 1500
+                }
+              }
+            },
+            "MAX": {
+              "block": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 2000
+                }
+              }
+            }
+          },
+          "next": {
+            "block": {
+              "type": "continuous_servo_speed",
+              "fields": {
+                "VAR": {
+                  "id": "motor",
+                  "name": "motor"
+                }
+              },
+              "inputs": {
+                "SPEED": {
+                  "block": {
+                    "type": "math_number",
+                    "fields": {
+                      "NUM": 50
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "timing_wait_ms",
+                  "inputs": {
+                    "MS": {
+                      "block": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 1000
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "continuous_servo_speed",
+                      "fields": {
+                        "VAR": {
+                          "id": "motor",
+                          "name": "motor"
+                        }
+                      },
+                      "inputs": {
+                        "SPEED": {
+                          "block": {
+                            "type": "math_number",
+                            "fields": {
+                              "NUM": -50
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "timing_wait_ms",
+                          "inputs": {
+                            "MS": {
+                              "block": {
+                                "type": "math_number",
+                                "fields": {
+                                  "NUM": 1000
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "continuous_servo_stop",
+                              "fields": {
+                                "VAR": {
+                                  "id": "motor",
+                                  "name": "motor"
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "servo_release",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "motor",
+                                      "name": "motor"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "x": 32,
+          "y": 32
+        }
+      ]
+    }
+  },
+  "manualCode": null,
+  "libraries": []
+}

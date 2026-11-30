@@ -1,0 +1,176 @@
+{
+  "format": "pyblocks",
+  "version": 1,
+  "workspace": {
+    "variables": [
+      {
+        "name": "servo",
+        "id": "servo"
+      }
+    ],
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "servo_create",
+          "fields": {
+            "VAR": {
+              "id": "servo",
+              "name": "servo"
+            }
+          },
+          "inputs": {
+            "PIN": {
+              "block": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 18
+                }
+              }
+            },
+            "MAX_ANGLE": {
+              "block": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 180
+                }
+              }
+            },
+            "MIN": {
+              "block": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 500
+                }
+              }
+            },
+            "MAX": {
+              "block": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 2500
+                }
+              }
+            }
+          },
+          "next": {
+            "block": {
+              "type": "servo_angle",
+              "fields": {
+                "VAR": {
+                  "id": "servo",
+                  "name": "servo"
+                }
+              },
+              "inputs": {
+                "ANGLE": {
+                  "block": {
+                    "type": "math_number",
+                    "fields": {
+                      "NUM": 0
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "timing_wait_ms",
+                  "inputs": {
+                    "MS": {
+                      "block": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 1000
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_whileUntil",
+                      "fields": {
+                        "MODE": "WHILE"
+                      },
+                      "inputs": {
+                        "BOOL": {
+                          "block": {
+                            "type": "logic_boolean",
+                            "fields": {
+                              "BOOL": "TRUE"
+                            }
+                          }
+                        },
+                        "DO": {
+                          "block": {
+                            "type": "servo_move",
+                            "fields": {
+                              "VAR": {
+                                "id": "servo",
+                                "name": "servo"
+                              }
+                            },
+                            "inputs": {
+                              "ANGLE": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 180
+                                  }
+                                }
+                              },
+                              "DURATION": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 3000
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "servo_move",
+                                "fields": {
+                                  "VAR": {
+                                    "id": "servo",
+                                    "name": "servo"
+                                  }
+                                },
+                                "inputs": {
+                                  "ANGLE": {
+                                    "block": {
+                                      "type": "math_number",
+                                      "fields": {
+                                        "NUM": 0
+                                      }
+                                    }
+                                  },
+                                  "DURATION": {
+                                    "block": {
+                                      "type": "math_number",
+                                      "fields": {
+                                        "NUM": 3000
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "x": 32,
+          "y": 32
+        }
+      ]
+    }
+  },
+  "manualCode": null,
+  "libraries": []
+}

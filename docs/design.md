@@ -10,6 +10,19 @@
 
 **Unify the experience, preserve the differences.** Use native APIs faithfully. Share transport, lifecycle and UI where appropriate; do not invent a lowest-common-denominator hardware API or impose board-specific editing silos.
 
+## Hardware abstraction boundaries
+
+**Native primitives, object-based components, composed applications.** Keep the real hardware APIs visible instead of making every block a custom class.
+
+- Native hardware primitives (Pin, ADC, PWM, I2C, SPI, UART) should map directly to firmware APIs. Convenient pin-based reads and writes can coexist with native object creation.
+- Use an explicit, named object for a component when it owns a resource, retains configuration or state across operations, or has an initialization/operation/release lifecycle. Configure it once, then operate on the same instance. Avoid implicit global dictionaries keyed by pin for such components. Examples: servo, ultrasonic sensor, rotary encoder, display and MQTT client.
+- Prefer simple functions or commands for one-shot operations, math, timing and convenient access to fixed board peripherals. Do not create wrapper classes merely for uniformity.
+- Let applications (robot cars, arms, irrigation) be composed by users from blocks, variables and functions. Expose capabilities without imposing a universal hardware abstraction.
+- Toolbox grouping is independent of implementation: PWM, buzzer and servo can share a category and source module. Separate types when physical control semantics differ, not just because the nominal angle range differs.
+- Prefer simple code and explicit lifecycle and timing. Distinguish commanded values from measured feedback; do not imply physical guarantees or invent native APIs.
+
+See [servo](servo.md) for the positional and continuous-rotation component design.
+
 ## Separate concerns
 
 - **Program:** workspace, generated or manually edited Python, project libraries. May depend on board-specific APIs, but is not bound to a board identity.

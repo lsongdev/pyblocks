@@ -9,7 +9,7 @@ References: [MicroPython library](https://docs.micropython.org/en/latest/library
 | Ultrasonic distance (component) | Initialize Trig/Echo variable; read cm | HC-SR04-style, returns None on timeout; see [ultrasonic](../ultrasonic.md) |
 | Rotary encoder (component) | Initialize variable, consume left/right steps using machine.Pin IRQ | Full-cycle mechanical quadrature; no native encoder API or high-speed guarantee; see [encoder](../encoder.md) |
 | machine.ADC | Pin analog read | Resolution/attenuation/read_uv per port; verify units |
-| machine.PWM | Create, frequency, duty, stop; buzzer/servo compositions (50 Hz; configurable 500–2500 µs default angle endpoints, calibrate to servo limits) | duty_ns, port-specific PWM limits |
+| machine.PWM | Create, frequency, duty, stop; buzzer commands and [servo objects](../servo.md) (50 Hz; calibrated pulse endpoints) | duty_ns, port-specific PWM limits |
 | machine.I2C | Create, scan, read/write, register read/write, raw buffer write and writevto | Hardware vs soft I2C, address/timeout options |
 | machine.UART | Create, any, read/readline/write/close | Framing parameters, readinto, flow control |
 | machine.SPI | Hardware SPI create/write/deinit | Read/readinto/write_readinto, SoftSPI |
@@ -32,6 +32,6 @@ The two driver initialization blocks assign an SSD1306 or ST7735 object to an or
 
 Planned native graphics coverage and reconstruction of both reference drivers are tracked in [FrameBuffer and user-defined display drivers](../framebuf.md).
 
-## Servo example
+## Servo examples
 
-Import [servo-sweep.blockly.json](../../examples/servo-sweep.blockly.json) to alternate a positional servo between 0° and 180° every second, using GPIO18 (Matrix:bit P13). The pulse range is 500–2500 µs at 50 Hz; calibrate the endpoints before running the full sweep, and use a suitable separate servo power supply with common ground. Adjust the pin to your board. Continuous-rotation servos interpret pulse widths as speed/direction rather than angle.
+See [servo](../servo.md) for configuration and semantics. Import [servo-sweep](../../examples/servo-sweep.blockly.json), [slow sweep](../../examples/servo-slow-sweep.blockly.json) or [continuous servo](../../examples/continuous-servo.blockly.json). GPIO18 is Matrix:bit P13; select the actual wired pin and calibrate before use.
