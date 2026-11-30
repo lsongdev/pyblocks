@@ -55,4 +55,4 @@ The SPIKE confirmation dialog presents a local Hub illustration, detected firmwa
 
 ## Website
 
-The product homepage and editor are separate static pages at `index.html` and `editor.html`. See [website architecture](website.md) and [planned project management](projects.md).
+The product homepage and editor are separate static pages at `index.html` and `editor.html`. See [website architecture](website.md) and [project management](projects.md).

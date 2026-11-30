@@ -67,3 +67,5 @@ When redesigning a shared library, prefer the clearest context-aware public API 
 - Maintain docs/api/ as a coverage inventory. Distinguish dedicated wrappers, candidates and actual physical validation. Keep runtime-specific capabilities separate from general language features.
 
 - Prepare pinned firmware images from original upstream URLs before development/build, validate SHA-256 and serve them as same-origin static assets. Never commit firmware binaries or precache them in the PWA. Validate the deployment output and every image before flashing, including optional local copies.
+
+- Keep IndexedDB mechanics in `src/storage/indexeddb.js`, domain operations in `src/project/repository.js`, and optional editor persistence in `src/project/session.js`. Pages must not import one another. An editor without a project ID must not require IndexedDB; named projects use optimistic content revisions to prevent stale saves or resurrection after deletion.

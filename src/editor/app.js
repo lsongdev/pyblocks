@@ -10,7 +10,14 @@ import { setupPanelResize } from './resize.js';
 import { setupDialogs } from './dialogs.js';
 import { createLibraryPanel } from './libraries.js';
 import { example } from './example.js';
-import { createProject, parseProject, ProjectError, readAutosave, writeAutosave } from '../project/storage.js';
+import { createProject, parseProject, ProjectError } from '../project/storage.js';
+import { openProjectSession } from '../project/session.js';
+import { projects } from '../project/repository.js';
+
+const projectId = new URLSearchParams(location.search).get('id');
+let projectSession, sessionError;
+try { projectSession = await openProjectSession(projectId); }
+catch (error) { sessionError = error; }
 
 let language = getSavedLanguage();
 applyLanguage(language);
@@ -63,7 +70,7 @@ applyTheme();
 
 const filesPanel = document.querySelector('#files-panel');
 const librariesPanel = document.querySelector('#libraries-panel');
-const libraryPanel = createLibraryPanel({ onChange: saveLocally });
+const libraryPanel = createLibraryPanel({ onChange: queueAutosave });
 function syncToolboxPanels() {
   const toolbox = workspace.getToolbox();
   const selected = toolbox.getSelectedItem()?.getId();
@@ -98,10 +105,12 @@ const devicePanel = createDevicePanel({
 });
 let projectMessage;
 let autosaveTimer;
+let ready = false, changeVersion = 0, submittedVersion = 0, savedVersion = 0;
+let pendingSave = Promise.resolve(true);
 
 function setProjectStatus(key) {
   projectMessage = key;
-  projectStatus.textContent = key ? t(key) : '';
+  projectStatus.textContent = [projectSession?.name, key ? t(key) : ''].filter(Boolean).join(' · ');
 }
 
 function captureProject() {
@@ -150,27 +159,61 @@ function applyProject(project, validate = true) {
 function saveLocally() {
   clearTimeout(autosaveTimer);
   autosaveTimer = undefined;
-  try {
-    writeAutosave(captureProject());
-    if (projectMessage === 'projectAutosaveFailed') setProjectStatus();
-  } catch {
-    setProjectStatus('projectAutosaveFailed');
+  if (!ready || changeVersion === submittedVersion) return pendingSave;
+  const version = changeVersion;
+  submittedVersion = version;
+  if (!projectSession) {
+    setProjectStatus(sessionError instanceof ProjectError ? sessionError.code : 'projectManagedUnavailable');
+    return Promise.resolve(false);
   }
+  function success() {
+    savedVersion = Math.max(savedVersion, version);
+    if (savedVersion === changeVersion && projectMessage !== 'projectCopySaved') {
+      if (projectSession.id !== null) setProjectStatus('projectSavedLocally');
+      else if (projectMessage === 'projectAutosaveFailed') setProjectStatus();
+    }
+    return true;
+  }
+  function failure(error) {
+    // Never write into another project or recreate a deleted record.
+    setProjectStatus(error instanceof ProjectError ? error.code : 'projectAutosaveFailed');
+    if (submittedVersion === version) submittedVersion = savedVersion;
+    return false;
+  }
+  try {
+    const result = projectSession.save(captureProject());
+    // Draft saving remains synchronous, including during pagehide.
+    if (!result?.then) return Promise.resolve(success());
+    pendingSave = result.then(success, failure);
+  } catch (error) {
+    pendingSave = Promise.resolve(failure(error));
+  }
+  return pendingSave;
 }
 
 function queueAutosave() {
+  if (!ready) return;
+  changeVersion++;
   clearTimeout(autosaveTimer);
   autosaveTimer = setTimeout(saveLocally, 200);
 }
 
 function restoreProject() {
   try {
-    const saved = readAutosave();
+    if (sessionError) throw sessionError;
+    const saved = projectSession.load();
     if (saved) {
       applyProject(saved);
       return;
     }
   } catch (error) {
+    if (projectId !== null) {
+      sessionError = error;
+      projectSession = undefined;
+      applyProject(createProject({}), false);
+      setProjectStatus(error instanceof ProjectError ? error.code : 'projectManagedUnavailable');
+      return;
+    }
     setProjectStatus(error.name === 'SecurityError' ? 'projectAutosaveFailed' : 'projectRestoreFailed');
   }
   applyProject(createProject(example), false);
@@ -218,14 +261,25 @@ function updateCode() {
 }
 
 restoreProject();
+ready = true;
 workspace.addChangeListener(event => {
   if (event.isUiEvent) return;
   updateCode();
   queueAutosave();
 });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') void saveLocally();
+});
 window.addEventListener('pagehide', () => {
-  if (autosaveTimer !== undefined) saveLocally();
+  void saveLocally();
   void devicePanel.close().catch(() => {});
+});
+window.addEventListener('beforeunload', event => {
+  if (projectSession?.id === null) void saveLocally();
+  if (savedVersion !== changeVersion) {
+    event.preventDefault();
+    event.returnValue = '';
+  }
 });
 new ResizeObserver(() => {
   Blockly.svgResize(workspace);
@@ -256,13 +310,42 @@ projectFile.addEventListener('change', async () => {
     const project = parseProject(await file.text());
     applyProject(project);
     setProjectStatus('projectOpened');
-    saveLocally();
+    queueAutosave();
+    void saveLocally();
   } catch (error) {
     setProjectStatus(error instanceof ProjectError ? error.code : 'projectInvalid');
   } finally {
     openProject.disabled = false;
   }
 });
+
+const saveCopy = document.querySelector('#save-project-copy');
+saveCopy.addEventListener('click', async () => {
+  const name = window.prompt(t('projectNamePrompt'), projectSession?.name || t('projectUntitled'));
+  if (name === null) return;
+  saveCopy.disabled = true;
+  try {
+    await projects.create(name, captureProject());
+    setProjectStatus('projectCopySaved');
+  } catch (error) {
+    setProjectStatus(error instanceof ProjectError ? error.code : 'projectManagedUnavailable');
+  } finally { saveCopy.disabled = false; }
+});
+
+// The page link is the only UI coupling. Finish pending writes on explicit navigation.
+for (const link of document.querySelectorAll('.app-brand, #my-projects')) {
+  link.addEventListener('click', async event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (savedVersion === changeVersion) return;
+    event.preventDefault();
+    await saveLocally();
+    if (savedVersion === changeVersion) location.assign(link.href);
+    else if (window.confirm(t('projectLeaveUnsaved'))) {
+      savedVersion = changeVersion;
+      location.assign(link.href);
+    }
+  });
+}
 
 setupDialogs({
   getLanguage: () => language,

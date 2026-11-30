@@ -17,10 +17,11 @@ test('product homepage is independent and links directly to the existing editor'
   assert.match(editor, /id="workspace"/);
   assert.match(editor, /src="\/src\/main\.js"/);
 });
-test('both pages are build inputs and PWA launches the editor without a homepage fallback',()=>{
+test('all three pages are build inputs and PWA launches the editor without a homepage fallback',()=>{
   const config=read('vite.config.js');
   assert.match(config, /home: fileURLToPath\(new URL\('\.\/index\.html'/);
   assert.match(config, /editor: fileURLToPath\(new URL\('\.\/editor\.html'/);
+  assert.match(config, /projects: fileURLToPath\(new URL\('\.\/projects\.html'/);
   assert.match(config, /start_url: '\.\/editor\.html'/);
   assert.match(config, /navigateFallback: null/);
   assert.match(read('src/project/storage.js'), /storageKey = 'pyblocks\.project'/);
@@ -41,4 +42,15 @@ test('homepage restores shared preferences and switches both languages without l
   assert.equal(window.localStorage.getItem('pyblocks.language'),'en');
   assert.match(window.document.querySelector('h1').textContent,/Build with blocks/);
   assert.equal(window.document.querySelector('.hero .primary').href,'https://example.org/pyblocks/editor.html');
+});
+
+test('projects page and editor communicate through URLs and repository, not UI imports',()=>{
+  assert.match(read('index.html'), /href="\.\/projects\.html"/);
+  assert.match(read('editor.html'), /href="\.\/projects\.html"/);
+  assert.match(read('projects.html'), /src="\.\/src\/projects\/app\.js"/);
+  const manager=read('src/projects/app.js'), editor=read('src/editor/app.js');
+  assert.match(manager, /url\.searchParams\.set\('id', id\)/);
+  assert.match(editor, /new URLSearchParams\(location\.search\)\.get\('id'\)/);
+  assert.doesNotMatch(manager, /from ['"].*\/editor\/|from ['"]blockly/);
+  assert.doesNotMatch(editor, /from ['"].*\/projects\/app/);
 });

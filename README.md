@@ -51,7 +51,7 @@ npm run dev
 
 `npm test` runs the automated checks; `npm run build` creates the production site in `dist/`. Firmware preparation runs automatically before development and builds. Pushes to `main` deploy to GitHub Pages.
 
-The static product homepage is `index.html`; the editor is `editor.html`. See the [website architecture](docs/website.md) and [documentation index](docs/README.md).
+The static product homepage is `index.html`; the editor is `editor.html`; local project management is `projects.html`. Open the editor directly to continue the separate draft, or open a named IndexedDB project from My Projects. See the [website architecture](docs/website.md) and [documentation index](docs/README.md).
 
 Block definitions and Python generators live in `src/blocks/`, editor UI in `src/editor/`, device communication in `src/device/`, and installers in `src/firmware/`.
 

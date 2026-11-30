@@ -8,12 +8,12 @@ PyBlocks uses flat, static HTML entry points built by Vite. No router, backend o
 | --- | --- | --- |
 | `/` (`index.html`) | Product introduction, features, hardware support, guide and editor links | Implemented |
 | `/editor.html` | Blocks, Python, device and project editing | Implemented |
-| `/projects.html` | Local project management | Planned |
-| `/editor.html?id=<id>` | Open a specific project | Planned; not interpreted yet |
+| `/projects.html` | Local project management | Implemented |
+| `/editor.html?id=<id>` | Open a specific local project | Implemented |
 | `/examples.html` | Example discovery | Optional future page |
 | `/firmware/` | Build-generated, checksum-verified firmware files | Existing |
 
-The homepage links straight to the editor. The editor brand links back home. It restores the current project with the same `pyblocks.project` localStorage key. There is no empty projects page or forced board selection.
+The homepage links directly to both the editor and My Projects. The editor brand links back home. Opening the editor without an ID restores the independent draft under the original `pyblocks.project` localStorage key; opening with an ID uses IndexedDB. Both pages depend only on the project repository, not each other's UI.
 
 ## Homepage
 
@@ -23,10 +23,10 @@ Both pages share the existing `pyblocks.language` and `pyblocks.theme` preferenc
 
 ## Build and deployment
 
-Vite builds both root-level HTML entries using `build.rolldownOptions.input`. Keep all resource paths relative to the deployment directory for custom domains and GitHub Pages subpaths. The firmware preparation and postbuild checks remain in npm scripts. Moving the editor to a same-directory file does not change the firmware path or storage origin.
+Vite builds all three root-level HTML entries using `build.rolldownOptions.input`. Keep all resource paths relative to the deployment directory for custom domains and GitHub Pages subpaths. The firmware preparation and postbuild checks remain in npm scripts. Moving the editor to a same-directory file does not change the firmware path or storage origin.
 
-PWA identity and scope remain `./`, while the installed app's start URL is `./editor.html`. Both HTML pages are precached; no SPA navigation fallback may replace an editor request with the product homepage. Firmware remains on-demand, outside the precache. Existing installed apps may retain old manifest metadata until the browser refreshes it.
+PWA identity and scope remain `./`, while the installed app's start URL is `./editor.html`. All three HTML pages are precached, and the editor's `id` parameter is ignored for cache matching (not for application selection); no SPA navigation fallback may replace an editor request with the product homepage. Firmware remains on-demand, outside the precache. Existing installed apps may retain old manifest metadata until the browser refreshes it.
 
 ## Next steps
 
-See [project management design](projects.md). Keep user guides and API inventories as Markdown in `docs/`; link to them from the homepage until a dedicated documentation site is useful. Do not create placeholder routes or restructure working subsystems before they are needed.
+See [project management](projects.md) for implemented storage and integration contracts. Keep user guides and API inventories as Markdown in `docs/`; link to them from the homepage until a dedicated documentation site is useful. Do not create placeholder routes or restructure working subsystems before they are needed.

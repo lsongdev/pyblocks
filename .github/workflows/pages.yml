@@ -30,6 +30,8 @@ jobs:
         run: |
           test -s dist/index.html
           test -s dist/editor.html
+          test -s dist/projects.html
+          grep -q 'projects.html' dist/sw.js
           grep -q 'editor.html' dist/manifest.webmanifest
           grep -q 'editor.html' dist/sw.js
       - if: github.event_name != 'pull_request'

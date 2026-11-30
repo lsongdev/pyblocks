@@ -36,6 +36,7 @@ export default defineConfig({
       input: {
         home: fileURLToPath(new URL('./index.html', import.meta.url)),
         editor: fileURLToPath(new URL('./editor.html', import.meta.url)),
+        projects: fileURLToPath(new URL('./projects.html', import.meta.url)),
       },
     },
   },
@@ -66,6 +67,8 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         // Each HTML page is precached separately; do not serve the home page for editor navigation.
         navigateFallback: null,
+        // The editor reads id from the real URL; all IDs share its cached HTML.
+        ignoreURLParametersMatching: [/^id$/, /^utm_/, /^fbclid$/],
       },
     }),
   ],
