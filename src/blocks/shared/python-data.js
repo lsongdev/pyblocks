@@ -31,7 +31,7 @@ common.defineBlocksWithJsonArray([
   { type: 'python_set_add', message0: blockMessage('py_set_add'), args0: [value('OBJECT'), value('VALUE')], ...statement, colour: 260 },
   { type: 'python_set_discard', message0: blockMessage('py_set_discard'), args0: [value('OBJECT'), value('VALUE')], ...statement, colour: 260 },
   { type: 'python_set_operation', message0: blockMessage('py_set_operation'), args0: [value('OBJECT'), dropdown('OP', ["union","intersection","difference","symmetric_difference"]), value('VALUE')], output: null, colour: 260 },
-  { type: 'python_convert', message0: blockMessage('py_convert'), args0: [dropdown('TYPE', ["list","tuple","dict","set","bytes","bytearray","int","float","str","bool"]), value('VALUE')], output: null, colour: 260 },
+  { type: 'python_convert', message0: blockMessage('py_convert'), args0: [dropdown('TYPE', ["list","tuple","dict","set","bytes","bytearray","memoryview","int","float","str","bool"]), value('VALUE')], output: null, colour: 260 },
   { type: 'python_length', message0: blockMessage('py_length'), args0: [value('VALUE')], output: "Number", colour: 260 },
   { type: 'python_range', message0: blockMessage('py_range'), args0: [value('START'), value('STOP'), value('STEP')], output: null, colour: 260 },
   { type: 'python_membership', message0: blockMessage('py_membership'), args0: [value('VALUE'), dropdown('OP', ["in","not in","is","is not"]), value('OBJECT')], output: "Boolean", colour: 210 },

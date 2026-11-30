@@ -1,0 +1,1188 @@
+{
+  "format": "pyblocks",
+  "version": 1,
+  "workspace": {
+    "variables": [
+      {
+        "id": "screen_width",
+        "name": "screen_width"
+      },
+      {
+        "id": "screen_height",
+        "name": "screen_height"
+      },
+      {
+        "id": "i2c_address",
+        "name": "i2c_address"
+      },
+      {
+        "id": "pixels",
+        "name": "pixels"
+      },
+      {
+        "id": "i2c_bus",
+        "name": "i2c_bus"
+      },
+      {
+        "id": "display",
+        "name": "display"
+      },
+      {
+        "id": "init_bus",
+        "name": "init_bus"
+      },
+      {
+        "id": "init_address",
+        "name": "init_address"
+      },
+      {
+        "id": "init_height",
+        "name": "init_height"
+      },
+      {
+        "id": "show_bus",
+        "name": "show_bus"
+      },
+      {
+        "id": "show_address",
+        "name": "show_address"
+      },
+      {
+        "id": "show_width",
+        "name": "show_width"
+      },
+      {
+        "id": "show_height",
+        "name": "show_height"
+      },
+      {
+        "id": "show_buffer",
+        "name": "show_buffer"
+      }
+    ],
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "procedures_defnoreturn",
+          "fields": {
+            "NAME": "ssd1306_init"
+          },
+          "inputs": {
+            "STACK": {
+              "block": {
+                "type": "i2c_write_buffer",
+                "inputs": {
+                  "BUS": {
+                    "block": {
+                      "type": "variables_get",
+                      "fields": {
+                        "VAR": {
+                          "id": "init_bus"
+                        }
+                      }
+                    }
+                  },
+                  "ADDRESS": {
+                    "block": {
+                      "type": "variables_get",
+                      "fields": {
+                        "VAR": {
+                          "id": "init_address"
+                        }
+                      }
+                    }
+                  },
+                  "DATA": {
+                    "block": {
+                      "type": "python_convert",
+                      "fields": {
+                        "TYPE": "bytes"
+                      },
+                      "inputs": {
+                        "VALUE": {
+                          "block": {
+                            "type": "lists_create_with",
+                            "inputs": {
+                              "ADD0": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 0
+                                  }
+                                }
+                              },
+                              "ADD1": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 174
+                                  }
+                                }
+                              },
+                              "ADD2": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 32
+                                  }
+                                }
+                              },
+                              "ADD3": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 0
+                                  }
+                                }
+                              },
+                              "ADD4": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 64
+                                  }
+                                }
+                              },
+                              "ADD5": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 161
+                                  }
+                                }
+                              },
+                              "ADD6": {
+                                "block": {
+                                  "type": "math_arithmetic",
+                                  "fields": {
+                                    "OP": "MINUS"
+                                  },
+                                  "inputs": {
+                                    "A": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "init_height"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "B": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 1
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "ADD7": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 200
+                                  }
+                                }
+                              },
+                              "ADD8": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 211
+                                  }
+                                }
+                              },
+                              "ADD9": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 0
+                                  }
+                                }
+                              },
+                              "ADD10": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 218
+                                  }
+                                }
+                              },
+                              "ADD11": {
+                                "block": {
+                                  "type": "logic_ternary",
+                                  "inputs": {
+                                    "IF": {
+                                      "block": {
+                                        "type": "logic_compare",
+                                        "fields": {
+                                          "OP": "GTE"
+                                        },
+                                        "inputs": {
+                                          "A": {
+                                            "block": {
+                                              "type": "variables_get",
+                                              "fields": {
+                                                "VAR": {
+                                                  "id": "init_height"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "B": {
+                                            "block": {
+                                              "type": "math_number",
+                                              "fields": {
+                                                "NUM": 48
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "THEN": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 18
+                                        }
+                                      }
+                                    },
+                                    "ELSE": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 2
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "ADD12": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 213
+                                  }
+                                }
+                              },
+                              "ADD13": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 128
+                                  }
+                                }
+                              },
+                              "ADD14": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 217
+                                  }
+                                }
+                              },
+                              "ADD15": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 241
+                                  }
+                                }
+                              },
+                              "ADD16": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 219
+                                  }
+                                }
+                              },
+                              "ADD17": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 48
+                                  }
+                                }
+                              },
+                              "ADD18": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 129
+                                  }
+                                }
+                              },
+                              "ADD19": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 127
+                                  }
+                                }
+                              },
+                              "ADD20": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 164
+                                  }
+                                }
+                              },
+                              "ADD21": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 166
+                                  }
+                                }
+                              },
+                              "ADD22": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 141
+                                  }
+                                }
+                              },
+                              "ADD23": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 20
+                                  }
+                                }
+                              },
+                              "ADD24": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 175
+                                  }
+                                }
+                              }
+                            },
+                            "extraState": {
+                              "itemCount": 25
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraState": {
+            "params": [
+              {
+                "name": "init_bus",
+                "id": "init_bus"
+              },
+              {
+                "name": "init_address",
+                "id": "init_address"
+              },
+              {
+                "name": "init_height",
+                "id": "init_height"
+              }
+            ]
+          },
+          "x": 32,
+          "y": 32
+        },
+        {
+          "type": "procedures_defnoreturn",
+          "fields": {
+            "NAME": "ssd1306_show"
+          },
+          "inputs": {
+            "STACK": {
+              "block": {
+                "type": "i2c_write_buffer",
+                "inputs": {
+                  "BUS": {
+                    "block": {
+                      "type": "variables_get",
+                      "fields": {
+                        "VAR": {
+                          "id": "show_bus"
+                        }
+                      }
+                    }
+                  },
+                  "ADDRESS": {
+                    "block": {
+                      "type": "variables_get",
+                      "fields": {
+                        "VAR": {
+                          "id": "show_address"
+                        }
+                      }
+                    }
+                  },
+                  "DATA": {
+                    "block": {
+                      "type": "python_convert",
+                      "fields": {
+                        "TYPE": "bytes"
+                      },
+                      "inputs": {
+                        "VALUE": {
+                          "block": {
+                            "type": "lists_create_with",
+                            "inputs": {
+                              "ADD0": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 0
+                                  }
+                                }
+                              },
+                              "ADD1": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 33
+                                  }
+                                }
+                              },
+                              "ADD2": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 0
+                                  }
+                                }
+                              },
+                              "ADD3": {
+                                "block": {
+                                  "type": "math_arithmetic",
+                                  "fields": {
+                                    "OP": "MINUS"
+                                  },
+                                  "inputs": {
+                                    "A": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "show_width"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "B": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 1
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "ADD4": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 34
+                                  }
+                                }
+                              },
+                              "ADD5": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 0
+                                  }
+                                }
+                              },
+                              "ADD6": {
+                                "block": {
+                                  "type": "math_arithmetic",
+                                  "fields": {
+                                    "OP": "MINUS"
+                                  },
+                                  "inputs": {
+                                    "A": {
+                                      "block": {
+                                        "type": "python_bitwise",
+                                        "fields": {
+                                          "OP": "//"
+                                        },
+                                        "inputs": {
+                                          "A": {
+                                            "block": {
+                                              "type": "variables_get",
+                                              "fields": {
+                                                "VAR": {
+                                                  "id": "show_height"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "B": {
+                                            "block": {
+                                              "type": "math_number",
+                                              "fields": {
+                                                "NUM": 8
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "B": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 1
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "extraState": {
+                              "itemCount": 7
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "i2c_writev",
+                    "inputs": {
+                      "BUS": {
+                        "block": {
+                          "type": "variables_get",
+                          "fields": {
+                            "VAR": {
+                              "id": "show_bus"
+                            }
+                          }
+                        }
+                      },
+                      "ADDRESS": {
+                        "block": {
+                          "type": "variables_get",
+                          "fields": {
+                            "VAR": {
+                              "id": "show_address"
+                            }
+                          }
+                        }
+                      },
+                      "DATA": {
+                        "block": {
+                          "type": "lists_create_with",
+                          "inputs": {
+                            "ADD0": {
+                              "block": {
+                                "type": "python_convert",
+                                "fields": {
+                                  "TYPE": "bytes"
+                                },
+                                "inputs": {
+                                  "VALUE": {
+                                    "block": {
+                                      "type": "lists_create_with",
+                                      "inputs": {
+                                        "ADD0": {
+                                          "block": {
+                                            "type": "math_number",
+                                            "fields": {
+                                              "NUM": 64
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "extraState": {
+                                        "itemCount": 1
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "ADD1": {
+                              "block": {
+                                "type": "variables_get",
+                                "fields": {
+                                  "VAR": {
+                                    "id": "show_buffer"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "extraState": {
+                            "itemCount": 2
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "extraState": {
+            "params": [
+              {
+                "name": "show_bus",
+                "id": "show_bus"
+              },
+              {
+                "name": "show_address",
+                "id": "show_address"
+              },
+              {
+                "name": "show_width",
+                "id": "show_width"
+              },
+              {
+                "name": "show_height",
+                "id": "show_height"
+              },
+              {
+                "name": "show_buffer",
+                "id": "show_buffer"
+              }
+            ]
+          },
+          "x": 32,
+          "y": 680
+        },
+        {
+          "type": "variables_set",
+          "fields": {
+            "VAR": {
+              "id": "screen_width"
+            }
+          },
+          "inputs": {
+            "VALUE": {
+              "block": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 128
+                }
+              }
+            }
+          },
+          "next": {
+            "block": {
+              "type": "variables_set",
+              "fields": {
+                "VAR": {
+                  "id": "screen_height"
+                }
+              },
+              "inputs": {
+                "VALUE": {
+                  "block": {
+                    "type": "math_number",
+                    "fields": {
+                      "NUM": 64
+                    }
+                  }
+                }
+              },
+              "next": {
+                "block": {
+                  "type": "variables_set",
+                  "fields": {
+                    "VAR": {
+                      "id": "i2c_address"
+                    }
+                  },
+                  "inputs": {
+                    "VALUE": {
+                      "block": {
+                        "type": "math_number",
+                        "fields": {
+                          "NUM": 60
+                        }
+                      }
+                    }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_if",
+                      "inputs": {
+                        "IF0": {
+                          "block": {
+                            "type": "logic_compare",
+                            "fields": {
+                              "OP": "NEQ"
+                            },
+                            "inputs": {
+                              "A": {
+                                "block": {
+                                  "type": "math_modulo",
+                                  "inputs": {
+                                    "DIVIDEND": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "screen_height"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "DIVISOR": {
+                                      "block": {
+                                        "type": "math_number",
+                                        "fields": {
+                                          "NUM": 8
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "B": {
+                                "block": {
+                                  "type": "math_number",
+                                  "fields": {
+                                    "NUM": 0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "DO0": {
+                          "block": {
+                            "type": "exception_raise",
+                            "fields": {
+                              "TYPE": "ValueError"
+                            },
+                            "inputs": {
+                              "MESSAGE": {
+                                "block": {
+                                  "type": "text",
+                                  "fields": {
+                                    "TEXT": "OLED height must be a multiple of 8"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "variables_set",
+                          "fields": {
+                            "VAR": {
+                              "id": "pixels"
+                            }
+                          },
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "python_convert",
+                                "fields": {
+                                  "TYPE": "bytearray"
+                                },
+                                "inputs": {
+                                  "VALUE": {
+                                    "block": {
+                                      "type": "python_bitwise",
+                                      "fields": {
+                                        "OP": "//"
+                                      },
+                                      "inputs": {
+                                        "A": {
+                                          "block": {
+                                            "type": "math_arithmetic",
+                                            "fields": {
+                                              "OP": "MULTIPLY"
+                                            },
+                                            "inputs": {
+                                              "A": {
+                                                "block": {
+                                                  "type": "variables_get",
+                                                  "fields": {
+                                                    "VAR": {
+                                                      "id": "screen_width"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "B": {
+                                                "block": {
+                                                  "type": "variables_get",
+                                                  "fields": {
+                                                    "VAR": {
+                                                      "id": "screen_height"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "B": {
+                                          "block": {
+                                            "type": "math_number",
+                                            "fields": {
+                                              "NUM": 8
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "variables_set",
+                              "fields": {
+                                "VAR": {
+                                  "id": "i2c_bus"
+                                }
+                              },
+                              "inputs": {
+                                "VALUE": {
+                                  "block": {
+                                    "type": "i2c_create",
+                                    "inputs": {
+                                      "ID": {
+                                        "block": {
+                                          "type": "math_number",
+                                          "fields": {
+                                            "NUM": 0
+                                          }
+                                        }
+                                      },
+                                      "SCL": {
+                                        "block": {
+                                          "type": "math_number",
+                                          "fields": {
+                                            "NUM": 22
+                                          }
+                                        }
+                                      },
+                                      "SDA": {
+                                        "block": {
+                                          "type": "math_number",
+                                          "fields": {
+                                            "NUM": 23
+                                          }
+                                        }
+                                      },
+                                      "FREQ": {
+                                        "block": {
+                                          "type": "math_number",
+                                          "fields": {
+                                            "NUM": 400000
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "framebuf_create",
+                                  "fields": {
+                                    "DISPLAY": {
+                                      "id": "display"
+                                    }
+                                  },
+                                  "inputs": {
+                                    "BUFFER": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "pixels"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "WIDTH": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "screen_width"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "HEIGHT": {
+                                      "block": {
+                                        "type": "variables_get",
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "screen_height"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "FORMAT": {
+                                      "block": {
+                                        "type": "framebuf_format",
+                                        "fields": {
+                                          "FORMAT": "MONO_VLSB"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "procedures_callnoreturn",
+                                      "inputs": {
+                                        "ARG0": {
+                                          "block": {
+                                            "type": "variables_get",
+                                            "fields": {
+                                              "VAR": {
+                                                "id": "i2c_bus"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "ARG1": {
+                                          "block": {
+                                            "type": "variables_get",
+                                            "fields": {
+                                              "VAR": {
+                                                "id": "i2c_address"
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "ARG2": {
+                                          "block": {
+                                            "type": "variables_get",
+                                            "fields": {
+                                              "VAR": {
+                                                "id": "screen_height"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "extraState": {
+                                        "name": "ssd1306_init",
+                                        "params": [
+                                          "init_bus",
+                                          "init_address",
+                                          "init_height"
+                                        ]
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "display_clear",
+                                          "fields": {
+                                            "DISPLAY": {
+                                              "id": "display"
+                                            }
+                                          },
+                                          "inputs": {
+                                            "COLOR": {
+                                              "block": {
+                                                "type": "math_number",
+                                                "fields": {
+                                                  "NUM": 0
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "next": {
+                                            "block": {
+                                              "type": "display_text",
+                                              "fields": {
+                                                "DISPLAY": {
+                                                  "id": "display"
+                                                }
+                                              },
+                                              "inputs": {
+                                                "TEXT": {
+                                                  "block": {
+                                                    "type": "text",
+                                                    "fields": {
+                                                      "TEXT": "Hello SSD1306"
+                                                    }
+                                                  }
+                                                },
+                                                "X": {
+                                                  "block": {
+                                                    "type": "math_number",
+                                                    "fields": {
+                                                      "NUM": 0
+                                                    }
+                                                  }
+                                                },
+                                                "Y": {
+                                                  "block": {
+                                                    "type": "math_number",
+                                                    "fields": {
+                                                      "NUM": 0
+                                                    }
+                                                  }
+                                                },
+                                                "COLOR": {
+                                                  "block": {
+                                                    "type": "math_number",
+                                                    "fields": {
+                                                      "NUM": 1
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "next": {
+                                                "block": {
+                                                  "type": "display_pixel",
+                                                  "fields": {
+                                                    "DISPLAY": {
+                                                      "id": "display"
+                                                    }
+                                                  },
+                                                  "inputs": {
+                                                    "X": {
+                                                      "block": {
+                                                        "type": "math_number",
+                                                        "fields": {
+                                                          "NUM": 3
+                                                        }
+                                                      }
+                                                    },
+                                                    "Y": {
+                                                      "block": {
+                                                        "type": "math_number",
+                                                        "fields": {
+                                                          "NUM": 10
+                                                        }
+                                                      }
+                                                    },
+                                                    "COLOR": {
+                                                      "block": {
+                                                        "type": "math_number",
+                                                        "fields": {
+                                                          "NUM": 1
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "next": {
+                                                    "block": {
+                                                      "type": "procedures_callnoreturn",
+                                                      "inputs": {
+                                                        "ARG0": {
+                                                          "block": {
+                                                            "type": "variables_get",
+                                                            "fields": {
+                                                              "VAR": {
+                                                                "id": "i2c_bus"
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "ARG1": {
+                                                          "block": {
+                                                            "type": "variables_get",
+                                                            "fields": {
+                                                              "VAR": {
+                                                                "id": "i2c_address"
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "ARG2": {
+                                                          "block": {
+                                                            "type": "variables_get",
+                                                            "fields": {
+                                                              "VAR": {
+                                                                "id": "screen_width"
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "ARG3": {
+                                                          "block": {
+                                                            "type": "variables_get",
+                                                            "fields": {
+                                                              "VAR": {
+                                                                "id": "screen_height"
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "ARG4": {
+                                                          "block": {
+                                                            "type": "variables_get",
+                                                            "fields": {
+                                                              "VAR": {
+                                                                "id": "pixels"
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      },
+                                                      "extraState": {
+                                                        "name": "ssd1306_show",
+                                                        "params": [
+                                                          "show_bus",
+                                                          "show_address",
+                                                          "show_width",
+                                                          "show_height",
+                                                          "show_buffer"
+                                                        ]
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "x": 1020,
+          "y": 32
+        }
+      ]
+    }
+  },
+  "manualCode": null,
+  "libraries": []
+}

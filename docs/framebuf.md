@@ -1,6 +1,6 @@
 # FrameBuffer and user-defined display drivers
 
-Status: P0 initialization and raw hardware transfer blocks implemented in the first batch; drawing expansion and reference driver reconstruction remain planned. Hardware verification pending. Design agreed 2026-11-30.
+Status: P0 initialization and raw hardware transfer blocks implemented in the first batch; drawing expansion remains planned. The first SSD1306 block-built example and bus trace regression tests are added; ST7735 and hardware verification remain pending. Design agreed 2026-11-30.
 
 ## Objective and acceptance boundary
 
@@ -10,7 +10,7 @@ Keep driver definition, object creation, drawing, and hardware refresh independe
 
 ## First implementation batch
 
-Implemented: FrameBuffer constructor using a caller-owned buffer and optional stride, all seven pixel format constants, reusable Pin objects, hardware SPI creation/write/deinit, and native I2C writeto/writevto buffer transfers. Existing I2C convenience write and existing display drivers are unchanged. Drawing expansion, SoftSPI, additional SPI read methods, generic class support, and both block-built driver examples remain follow-up work. No additional display driver is introduced by these blocks.
+Implemented: FrameBuffer constructor using a caller-owned buffer and optional stride, all seven pixel format constants, reusable Pin objects, hardware SPI creation/write/deinit, and native I2C writeto/writevto buffer transfers. Existing I2C convenience write and existing display drivers are unchanged. Drawing expansion, SoftSPI, additional SPI read methods, generic class support, and the ST7735 block-built driver example remain follow-up work. No additional display driver is introduced by these blocks.
 
 ## P0 — native buffer and graphics foundation
 
@@ -41,7 +41,7 @@ FrameBuffer is only the drawing layer. These primitives are necessary to reprodu
 
 | Capability | Required operations | Current / gap |
 | --- | --- | --- |
-| Raw data | bytes/bytearray construction from numeric sequences, indexing, slicing, bit shifts/masks, concatenation, memoryview | Conversion/index/bitwise blocks exist; verify raw binary data and zero-copy views; add missing operations only |
+| Raw data | bytes/bytearray construction from numeric sequences, indexing, slicing, bit shifts/masks, concatenation, memoryview | Conversion/index/bitwise blocks exist; memoryview added to native conversion. SSD1306 example exercises bytearray allocation, bytes from a list and raw vector writes. |
 | I2C | create with pins/frequency, writeto, writevto | Create/write and direct buffer/vectored writes implemented; verify on hardware |
 | SPI | create with bus, baudrate, polarity, phase, SCK/MOSI and optional MISO; write | Hardware SPI creation/write/deinit implemented; SoftSPI and read methods pending |
 | GPIO | reusable Pin objects, OUT mode, initial value, value(0/1) | Reusable Pin creation/value read/write implemented; verify on hardware |
@@ -54,6 +54,8 @@ Reuse existing generic Python blocks where sufficient. Add the smallest missing 
 ## P1 — reconstruct the existing drivers in blocks
 
 ### SSD1306 / Matrix:bit
+
+[Import the first block-built driver](../examples/ssd1306-from-blocks.blockly.json). The sample uses two ordinary procedures, `ssd1306_init` and `ssd1306_show`, a caller-owned bytearray, a native FrameBuffer, I2C raw writes, and shared drawing blocks. It uses no bundled driver blocks, external library, or handwritten program. The screen size/address/bus are explicit; 128×64 is the default, and 128×32 is covered by the bus trace test. Generic class syntax is not required for this first composition-based example. It does not implement the original class interface or its `.show()` method: refresh is the explicit user-defined procedure. Real hardware verification is still pending.
 
 - Allocate MONO_VLSB buffer and construct FrameBuffer with 128×64 and 128×32 variants.
 - Create I2C with configurable bus, SCL/SDA, frequency and address (current Matrix:bit preset: bus 0, SCL 22, SDA 23, 0x3C).

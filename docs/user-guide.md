@@ -280,3 +280,7 @@ Keep Code as generated for these activities. Manual edits are preserved separate
 When learners are comfortable with sequence, repetition, variables, and input, explore the [other example projects](../README.md#examples). Wi-Fi, HTTP, MQTT, NTP, and asynchronous tasks need more setup and are better introduced as separate lessons. Networking examples currently target the supplied ESP32 firmware. See the [runtime notes](../README.md#runtime-notes) for firmware limits.
 
 The editor can also be installed as a PWA for offline use after its initial assets have cached. Offline editing still needs a suitable browser for USB access, and Internet services still need a network connection.
+
+### Build an OLED driver from scratch
+
+[Import the SSD1306 driver built entirely from blocks](../examples/ssd1306-from-blocks.blockly.json). It targets the Matrix:bit OLED (I2C 0, SCL 22, SDA 23, address 0x3C) by default and shows how to allocate a buffer, create a FrameBuffer, initialize a controller and send its pixels using ordinary functions and I2C operations. It does not require the bundled driver or a separate Python file. See [FrameBuffer design and acceptance plan](framebuf.md). Hardware verification is pending.
