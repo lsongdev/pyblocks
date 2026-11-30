@@ -252,7 +252,7 @@ test('SPIKE run blocks execute independently in program order', () => {
 sys.modules['runloop'] = types.SimpleNamespace(run=asyncio.run)
 ${code}`);
   assert.equal(output.trim(), 'first\nbetween\nsecond');
-  assert.throws(() => generate([run(b('events_when', {}, { CONDITION: b('spike_button_pressed') }))]), /top level/);
+  assert.throws(() => generate([run(b('events_when', {}, { CONDITION: b('spike_button_pressed') }))]), /missing a\(n\) previous\s+connection/);
   assert.throws(() => generate([run(b('controls_repeat_ext', {}, {
     TIMES: num(2), DO: b('spike_start_events', {}, { MS: num(20) }),
   }))]), /directly inside/);
