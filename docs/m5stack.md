@@ -64,7 +64,7 @@ while True:
 - Colors are **24-bit RGB integers**, for example 16711680 (`0xFF0000`) for red. Brightness takes **0–255**, not percent; effective brightness steps depend on the backlight driver. Rotation is 0–3. Coordinates and dimensions use pixels.
 - Blocks generate native calls; they do not silently initialize hardware, update inputs or suppress firmware errors. Keep input values within the API's documented ranges.
 
-For reusable button events, connect `isPressed()` to the shared [async condition event](events.md). Place **M5Stack update** explicitly in an asyncio loop with an async wait; the event system does not add it.
+For reusable button events, connect `isPressed()` through an explicit rising-edge detector to a shared [condition event](events.md). Place **M5Stack update** and **check all events** explicitly in a yielding asyncio loop; the event system does not add them.
 
 References: [M5 display API](https://uiflow-micropython.readthedocs.io/en/latest/hardware/display.html), [button API](https://uiflow-micropython.readthedocs.io/en/latest/hardware/button.html), [IMU API](https://uiflow-micropython.readthedocs.io/en/latest/hardware/imu.html), and [pinned native bindings](https://github.com/m5stack/uiflow-micropython/tree/2.5.3/m5stack/cmodules/m5unified).
 

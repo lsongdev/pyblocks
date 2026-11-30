@@ -7,65 +7,122 @@
       "languageVersion": 0,
       "blocks": [
         {
-          "type": "controls_whileUntil",
-          "fields": {
-            "MODE": "WHILE"
-          },
-          "x": 32,
-          "y": 32,
+          "type": "events_when",
+          "fields": {},
           "inputs": {
-            "BOOL": {
-              "shadow": {
-                "type": "logic_boolean",
+            "CONDITION": {
+              "block": {
+                "type": "microbit_button_was_pressed",
                 "fields": {
-                  "BOOL": "TRUE"
-                }
+                  "BUTTON": "a"
+                },
+                "inputs": {}
               }
             },
             "DO": {
               "block": {
-                "type": "events_when",
-                "fields": {
-                  "STABLE": 0
-                },
+                "type": "text_print",
+                "fields": {},
                 "inputs": {
-                  "CONDITION": {
+                  "TEXT": {
                     "block": {
-                      "type": "microbit_button_is_pressed",
+                      "type": "text",
                       "fields": {
-                        "BUTTON": "a"
+                        "TEXT": "A pressed"
                       },
                       "inputs": {}
                     }
-                  },
-                  "DO": {
+                  }
+                }
+              }
+            }
+          },
+          "x": 32,
+          "y": 32
+        },
+        {
+          "type": "events_when",
+          "fields": {},
+          "inputs": {
+            "CONDITION": {
+              "block": {
+                "type": "microbit_button_was_pressed",
+                "fields": {
+                  "BUTTON": "b"
+                },
+                "inputs": {}
+              }
+            },
+            "DO": {
+              "block": {
+                "type": "text_print",
+                "fields": {},
+                "inputs": {
+                  "TEXT": {
                     "block": {
-                      "type": "text_print",
-                      "fields": {},
-                      "inputs": {
-                        "TEXT": {
-                          "block": {
-                            "type": "text",
-                            "fields": {
-                              "TEXT": "A pressed"
-                            },
-                            "inputs": {}
-                          }
-                        }
-                      }
+                      "type": "text",
+                      "fields": {
+                        "TEXT": "B pressed"
+                      },
+                      "inputs": {}
                     }
                   }
+                }
+              }
+            }
+          },
+          "x": 362,
+          "y": 32
+        },
+        {
+          "type": "microbit_run_every",
+          "fields": {},
+          "inputs": {
+            "MS": {
+              "block": {
+                "type": "math_number",
+                "fields": {
+                  "NUM": 20
                 },
-                "next": {
+                "inputs": {}
+              }
+            },
+            "DO": {
+              "block": {
+                "type": "events_update",
+                "fields": {},
+                "inputs": {}
+              }
+            }
+          },
+          "next": {
+            "block": {
+              "type": "controls_whileUntil",
+              "fields": {
+                "MODE": "WHILE"
+              },
+              "inputs": {
+                "BOOL": {
+                  "block": {
+                    "type": "logic_boolean",
+                    "fields": {
+                      "BOOL": "TRUE"
+                    },
+                    "inputs": {}
+                  }
+                },
+                "DO": {
                   "block": {
                     "type": "timing_wait_ms",
+                    "fields": {},
                     "inputs": {
                       "MS": {
-                        "shadow": {
+                        "block": {
                           "type": "math_number",
                           "fields": {
-                            "NUM": 10
-                          }
+                            "NUM": 100
+                          },
+                          "inputs": {}
                         }
                       }
                     }
@@ -73,7 +130,9 @@
                 }
               }
             }
-          }
+          },
+          "x": 692,
+          "y": 32
         }
       ]
     }

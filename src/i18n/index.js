@@ -9,6 +9,18 @@ const languages = {
 const storageKey = 'pyblocks.language';
 
 const messages = {
+  eventsWhenHint: ["Defines a synchronous event. Each explicit update checks its Boolean condition once and runs the body whenever true. No implicit scheduling.","定义同步事件。每次显式检测时检查一次布尔条件，为真就执行。不会隐式调度。"],
+  eventsUpdate: ["check all events","检测所有事件"],
+  eventsUpdateHint: ["Check every defined event once in order. Put this in your own loop or timer callback.","依次检查所有已定义的事件一次。放入自己的循环或定时回调。"],
+  eventsChange: ["%1 %2?","%1 是否%2"],
+  eventsChanged: ["changed","变化"],
+  eventsRising: ["became true","由假变真"],
+  eventsFalling: ["became false","由真变假"],
+  eventsChangeHint: ["Compares with this block’s previous sample. First sample records the baseline and returns false.","与此积木上次读取值比较。第一次读取只记录初始值并返回假。"],
+  eventsDebouncedRise: ["%1 became true after stable %2 ms","%1 稳定 %2 毫秒后由假变真"],
+  eventsDebouncedRiseHint: ["Explicit debounced rising edge; requires utime.ticks_ms/ticks_diff. Not for consuming event readers.","显式消抖上升沿，需要固件支持 utime.ticks_ms/ticks_diff。不用于读取后清除的事件。"],
+  microbitRunEvery: ["every %1 ms (micro:bit run_every)","每隔 %1 毫秒执行（micro:bit）"],
+  microbitRunEveryHint: ["Registers a native micro:bit V2 run_every callback; requires compatible firmware. Keep callbacks short; an uncaught exception cancels scheduling.","使用 micro:bit V2 原生 run_every 注册回调，需要兼容固件。回调应简短；未捕获异常会取消调度。"],
   pyNativeIndexHint: ["Native Python indexing: zero-based for sequences; dictionary keys are used as-is. Negative indexes count from the end.","原生 Python 索引：序列从 0 开始，字典直接使用键；负索引从末尾计算。"],
   py_index: ["%1 [ %2 ]","%1 [ %2 ]"],
   py_index_set: ["set %1 [ %2 ] to %3","设置 %1 [ %2 ] 为 %3"],
@@ -221,13 +233,8 @@ const messages = {
   firmwareFamily: ["Device family", "设备系列"],
   firmwareStepReview: ["2. Review and install", "2. 确认与安装"],
   firmwareStepSelect: ["1. Choose and connect", "1. 选择与连接"],
-  eventsAsyncHint: ["Requires asyncio firmware, not standard micro:bit. Standalone listener; polls every 10 ms while idle. Async waits let other tasks run; blocking code still blocks the loop. First check records initial state; false-to-true triggers once, with explicit stability time. No implicit hardware updates. Can share one asyncio run entry. Synchronous checks may be used inside user tasks.", "需要 asyncio 固件，不适用于标准 Micro:bit。独立监听，空闲时每 10 毫秒轮询。异步等待让其他任务继续，阻塞代码仍会阻塞循环。首次记录初始状态，假变真触发一次，可配置稳定时间。不会隐式更新硬件。可与一个 asyncio 运行入口共用调度，用户任务内也可使用同步检查。"],
-  eventsWhenAsync: ["when condition %1 is met, execute asynchronously", "当条件 %1 满足时异步执行"],
-  eventsEntryConflict: ["With async condition events, use at most one asyncio run entry.", "使用异步条件事件时，最多使用一个 asyncio 运行入口。"],
   eventsCategory: ["Events", "事件"],
   eventsWhen: ["when condition %1 is met, execute", "当条件 %1 满足时执行"],
-  eventsStable: ["stable time (ms, 0 = none) %1", "条件稳定时间（毫秒，0 为不消抖）%1"],
-  eventsWhenHint: ["Checks once each time execution reaches this block, with remembered edge/debounce state. Put it inside your own loop alongside sensor reads, updates and delays. No hidden loop, scheduler, wait or hardware update. First check records the initial state; false-to-true triggers once. Stable time applies to both transitions. Handlers are synchronous.", "每次执行到此积木只检查一次，并记住边沿和消抖状态。请放入自己的循环，可与传感器读取、更新和延时并列。不会创建隐藏循环、调度、等待或硬件更新。首次记录初始状态，假变真触发一次；稳定时间对两种变化均有效。处理内容同步执行。"],
   eventsScope: ["Place condition events independently at the top level.", "请将条件事件独立放在最外层。"],
   eventCondition: ["a condition", "条件"],
 

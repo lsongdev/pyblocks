@@ -7,86 +7,27 @@
       "languageVersion": 0,
       "blocks": [
         {
-          "type": "m5_begin",
+          "type": "events_when",
           "fields": {},
-          "inputs": {},
-          "x": 32,
-          "y": 32
-        },
-        {
-          "type": "asyncio_run",
-          "fields": {},
-          "inputs": {
-            "DO": {
-              "block": {
-                "type": "controls_whileUntil",
-                "fields": {
-                  "MODE": "WHILE"
-                },
-                "inputs": {
-                  "BOOL": {
-                    "block": {
-                      "type": "logic_boolean",
-                      "fields": {
-                        "BOOL": "TRUE"
-                      },
-                      "inputs": {}
-                    }
-                  },
-                  "DO": {
-                    "block": {
-                      "type": "m5_update",
-                      "fields": {},
-                      "inputs": {},
-                      "next": {
-                        "block": {
-                          "type": "python_await",
-                          "inputs": {
-                            "VALUE": {
-                              "block": {
-                                "type": "asyncio_sleep",
-                                "fields": {
-                                  "UNIT": "MS"
-                                },
-                                "inputs": {
-                                  "DURATION": {
-                                    "block": {
-                                      "type": "math_number",
-                                      "fields": {
-                                        "NUM": 10
-                                      },
-                                      "inputs": {}
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "x": 32,
-          "y": 252
-        },
-        {
-          "type": "events_when_async",
-          "fields": {
-            "STABLE": 0
-          },
           "inputs": {
             "CONDITION": {
               "block": {
-                "type": "m5_button",
+                "type": "events_change",
                 "fields": {
-                  "BUTTON": "BtnA",
-                  "METHOD": "isPressed"
+                  "MODE": "rise"
                 },
-                "inputs": {}
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "m5_button",
+                      "fields": {
+                        "BUTTON": "BtnA",
+                        "METHOD": "isPressed"
+                      },
+                      "inputs": {}
+                    }
+                  }
+                }
               }
             },
             "DO": {
@@ -108,7 +49,82 @@
             }
           },
           "x": 32,
-          "y": 472
+          "y": 32
+        },
+        {
+          "type": "m5_begin",
+          "fields": {},
+          "inputs": {},
+          "next": {
+            "block": {
+              "type": "asyncio_run",
+              "fields": {},
+              "inputs": {
+                "DO": {
+                  "block": {
+                    "type": "controls_whileUntil",
+                    "fields": {
+                      "MODE": "WHILE"
+                    },
+                    "inputs": {
+                      "BOOL": {
+                        "block": {
+                          "type": "logic_boolean",
+                          "fields": {
+                            "BOOL": "TRUE"
+                          },
+                          "inputs": {}
+                        }
+                      },
+                      "DO": {
+                        "block": {
+                          "type": "m5_update",
+                          "fields": {},
+                          "inputs": {},
+                          "next": {
+                            "block": {
+                              "type": "events_update",
+                              "fields": {},
+                              "inputs": {},
+                              "next": {
+                                "block": {
+                                  "type": "python_await",
+                                  "fields": {},
+                                  "inputs": {
+                                    "VALUE": {
+                                      "block": {
+                                        "type": "asyncio_sleep",
+                                        "fields": {
+                                          "UNIT": "MS"
+                                        },
+                                        "inputs": {
+                                          "DURATION": {
+                                            "block": {
+                                              "type": "math_number",
+                                              "fields": {
+                                                "NUM": 10
+                                              },
+                                              "inputs": {}
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "x": 362,
+          "y": 32
         }
       ]
     }

@@ -3,7 +3,6 @@ import { Order, pythonGenerator } from 'blockly/python';
 import { blockMessage, t } from '../../i18n/index.js';
 import { PythonBlockError } from '../../python/errors.js';
 import { eventHandler } from '../../python/events.js';
-import { asyncioEntry } from '../../python/event-scheduler.js';
 import { inAsyncFunction } from '../../python/async-context.js';
 
 const colour = 260;
@@ -42,7 +41,7 @@ Object.assign(pythonGenerator.forBlock, {
     if (inAsyncFunction(generator)) throw new PythonBlockError(t('asyncNestedRun'));
     module(generator);
     const { name, code } = eventHandler(block, generator, '_async_main', { asynchronous: true });
-    return code + asyncioEntry(generator, `${name}()`);
+    return code + `${module(generator)}.run(${name}())\n`;
   },
   asyncio_create_task(block, generator) {
     requireAsync(generator);

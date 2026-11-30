@@ -18,6 +18,6 @@ while True:
     time.sleep_ms(5)
 ```
 
-In asyncio use the same readers and yield with `await asyncio.sleep_ms(5)`. Do not feed consuming readers into the existing condition edge/debounce blocks: repeated true results are distinct events, not one held state. For stable buttons use the existing condition events. There is no new event block.
+In asyncio use the same readers and yield with `await asyncio.sleep_ms(5)`. Consuming readers can also go directly into the shared event condition socket. Do not wrap them in edge/debounce detectors: repeated true results are distinct events, not one held state.
 
 Automated tests simulate pin transitions, bounce, invalid jumps, repeated steps, independent instances, queue bounds and generation. Actual direction, firmware callback latency and physical detents require board testing.

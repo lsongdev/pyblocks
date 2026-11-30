@@ -84,7 +84,9 @@ export function createToolbox() {
       ]),
       category(t('eventsCategory'), '#b57a36', faHandPointer, [
         { type: 'events_when', inputs: { CONDITION: { shadow: { type: 'logic_boolean', fields: { BOOL: 'FALSE' } } } } },
-        { type: 'events_when_async', inputs: { CONDITION: { shadow: { type: 'logic_boolean', fields: { BOOL: 'FALSE' } } } } },
+        'events_update',
+        { type: 'events_change', inputs: { VALUE: { shadow: { type: 'logic_boolean', fields: { BOOL: 'FALSE' } } } } },
+        { type: 'events_debounced_rise', inputs: { CONDITION: { shadow: { type: 'logic_boolean', fields: { BOOL: 'FALSE' } } } } },
       ]),
       category(t('math'), '%{BKY_MATH_HUE}', faCalculator, [
         'math_number',
@@ -348,6 +350,9 @@ export function createToolbox() {
         name: 'Micro:bit',
         colour: '#b05039',
         contents: [
+          category(t('timing'), '#b05039', faClock, [
+            { type: 'microbit_run_every', inputs: { MS: numberInput(20) } },
+          ]),
           category(t('display'), '#b05039', faDisplay, [
             'microbit_show', 'microbit_scroll', 'microbit_display_power', 'microbit_display_is_on',
             { type: 'microbit_set_pixel', inputs: { X: numberInput(0), Y: numberInput(0), BRIGHTNESS: numberInput(9) } },

@@ -7,18 +7,26 @@
       "languageVersion": 0,
       "blocks": [
         {
-          "type": "events_when_async",
-          "fields": {
-            "STABLE": 25
-          },
+          "type": "events_when",
+          "fields": {},
           "inputs": {
             "CONDITION": {
               "block": {
-                "type": "matrixbit_button_is_pressed",
+                "type": "events_debounced_rise",
                 "fields": {
-                  "BUTTON": "a"
+                  "STABLE": 25
                 },
-                "inputs": {}
+                "inputs": {
+                  "CONDITION": {
+                    "block": {
+                      "type": "matrixbit_button_is_pressed",
+                      "fields": {
+                        "BUTTON": "a"
+                      },
+                      "inputs": {}
+                    }
+                  }
+                }
               }
             },
             "DO": {
@@ -40,6 +48,67 @@
             }
           },
           "x": 32,
+          "y": 32
+        },
+        {
+          "type": "asyncio_run",
+          "fields": {},
+          "inputs": {
+            "DO": {
+              "block": {
+                "type": "controls_whileUntil",
+                "fields": {
+                  "MODE": "WHILE"
+                },
+                "inputs": {
+                  "BOOL": {
+                    "block": {
+                      "type": "logic_boolean",
+                      "fields": {
+                        "BOOL": "TRUE"
+                      },
+                      "inputs": {}
+                    }
+                  },
+                  "DO": {
+                    "block": {
+                      "type": "events_update",
+                      "fields": {},
+                      "inputs": {},
+                      "next": {
+                        "block": {
+                          "type": "python_await",
+                          "fields": {},
+                          "inputs": {
+                            "VALUE": {
+                              "block": {
+                                "type": "asyncio_sleep",
+                                "fields": {
+                                  "UNIT": "MS"
+                                },
+                                "inputs": {
+                                  "DURATION": {
+                                    "block": {
+                                      "type": "math_number",
+                                      "fields": {
+                                        "NUM": 10
+                                      },
+                                      "inputs": {}
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "x": 362,
           "y": 32
         }
       ]

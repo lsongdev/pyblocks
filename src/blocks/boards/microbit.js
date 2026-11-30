@@ -1,6 +1,7 @@
 import { common, Extensions } from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { blockMessage } from '../../i18n/index.js';
+import { eventHandler } from '../../python/events.js';
 
 const colour = 20;
 const statement = { previousStatement: null, nextStatement: null, colour };
@@ -484,3 +485,16 @@ for (const method of ['is_event', 'was_event']) {
 
 pythonGenerator.forBlock.microbit_microphone_threshold = (block, generator) =>
   `${board(generator)}.microphone.set_threshold(${sound(block, generator)}, int(${generator.valueToCode(block, 'VALUE', Order.NONE) || '128'}))\n`;
+
+common.defineBlocksWithJsonArray([
+  { type: 'microbit_run_every', message0: blockMessage('microbitRunEvery'),
+    args0: [value('MS')], message1: blockMessage('buttonEventBody'),
+    args1: [{ type: 'input_statement', name: 'DO' }], ...statement,
+    tooltip: blockMessage('microbitRunEveryHint') },
+]);
+pythonGenerator.forBlock.microbit_run_every = (block, generator) => {
+  const ms = generator.valueToCode(block, 'MS', Order.NONE) || '20';
+  const { name, code } = eventHandler(block, generator, '_microbit_periodic');
+  generator.definitions_[name] = code;
+  return microbitModule(generator) + '.run_every(' + name + ', ms=int(' + ms + '))\n';
+};

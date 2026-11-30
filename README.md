@@ -36,7 +36,7 @@ SPIKE Prime blocks target the official SPIKE App 3 Python API. **Upload and run*
 
 M5Stack Core/Basic (4 or 16 MB) and original M5Stick-C (4 MB) use model-specific UIFlow2 firmware. See the [M5Stack guide](docs/m5stack.md) for installation, display, buttons, and Stick-C sensors.
 
-Shared [condition events](docs/events.md) offer synchronous and asyncio blocks; hardware updates remain explicit. SPIKE retains its own runloop.
+Shared [condition events](docs/events.md) use independent definitions and an explicit check statement; hardware updates and scheduling remain explicit. SPIKE retains its own runloop.
 
 ## Development
 

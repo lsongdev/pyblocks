@@ -71,7 +71,7 @@ test('Matrixbit touch and button pins work through generic TouchPad and GPIO blo
 });
 
 test('same touch key events keep independent thresholds through the pin mapping', () => {
-  const event = threshold => ({type:'events_when', fields:{STABLE:25}, inputs:{
+  const event = threshold => ({type:'events_debounced_rise', fields:{STABLE:25}, inputs:{
     CONDITION:{block:{type:'touchpad_is_touched',inputs:{
       PIN:{block:{type:'matrixbit_pin_number',fields:{PIN:'23'}}}, THRESHOLD:number(threshold),
     }}},
