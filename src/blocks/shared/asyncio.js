@@ -3,7 +3,7 @@ import { Order, pythonGenerator } from 'blockly/python';
 import { blockMessage, t } from '../../i18n/index.js';
 import { PythonBlockError } from '../../python/errors.js';
 import { eventHandler } from '../../python/events.js';
-import { updateEventsName } from '../../python/event-scheduler.js';
+import { claimEventSchedule, scheduledUpdate } from '../../python/event-scheduler.js';
 import { inAsyncFunction } from '../../python/async-context.js';
 
 const colour = 260;
@@ -58,7 +58,8 @@ Object.assign(pythonGenerator.forBlock, {
     return periodic(block, generator, `await ${name}()`);
   },
   asyncio_start_events(block, generator) {
-    return periodic(block, generator, updateEventsName(generator) + '()');
+    const claim = claimEventSchedule(generator, block);
+    return claim + '\n' + periodic(block, generator, scheduledUpdate(generator, block));
   },
   asyncio_run(block, generator) {
     if (inAsyncFunction(generator)) throw new PythonBlockError(t('asyncNestedRun'));

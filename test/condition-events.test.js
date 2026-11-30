@@ -220,3 +220,126 @@ test('generic asyncio periodic action is independent of events', () => {
   assert.doesNotMatch(top,/update_events/);
   for (const code of [top,nested]) python('compile('+JSON.stringify(code)+', "<periodic>", "exec")');
 });
+
+const yes = () => b('logic_boolean',{BOOL:'TRUE'});
+const wait = VALUE => b('python_await',{}, {VALUE});
+const asyncWhen = (CONDITION,DO) => b('events_when',{ASYNC:true},{CONDITION,DO});
+const dispatcher = code => code.match(/def (update_events\w*)\(\):/)[1];
+
+test('recursive event checks skip the whole nested pass and recover after handler errors',()=>{
+  const code=generate([when(yes(),chain(print(text('first')),b('events_update'))),when(yes(),print(text('second')))]);
+  const name=dispatcher(code);
+  assert.equal(python(code+'\n'+name+'()\n'+name+'()\n').trim(),'first\nsecond\nfirst\nsecond');
+  python(code+`
+events = []
+def print(value):
+    events.append(value)
+    if len(events) == 1: raise ValueError('handler failure')
+try:
+    ${name}()
+except ValueError:
+    pass
+else:
+    raise AssertionError('error swallowed')
+${name}()
+assert events == ['first','first','second'], events
+`);
+});
+
+test('dedicated event scheduling shortcuts reject duplicates across runtimes and at runtime',()=>{
+  const types=['asyncio_start_events','microbit_start_events','spike_start_events'];
+  for(const a of types) for(const c of types)
+    assert.throws(()=>generate([b(a,{}, {MS:num(20)}),b(c,{}, {MS:num(20)})]),/only one start-event-checks/);
+  const start=b('microbit_start_events',{}, {MS:num(20)});
+  const code=generate([b('controls_repeat_ext',{}, {TIMES:num(2),DO:start}),when(yes(),print(text('event')))]);
+  python(`import sys, types
+registrations=[]
+sys.modules['microbit']=types.SimpleNamespace(run_every=lambda callback, ms: registrations.append(callback))
+`+'\ntry:\n'+code.split('\n').map(line=>'    '+line).join('\n')+`
+except RuntimeError as error:
+    assert 'already started' in str(error)
+else:
+    raise AssertionError('duplicate start accepted')
+assert len(registrations)==1
+`);
+  // A disabled start block must not consume the single schedule slot.
+  assert.doesNotThrow(()=>generate([{...b('microbit_start_events'),enabled:false},b('asyncio_start_events')]));
+});
+
+test('async event selection is explicit, synchronous checkers reject async handlers',()=>{
+  const event=()=>asyncWhen(yes(),wait(b('spike_sleep',{}, {DURATION:num(10)})));
+  assert.throws(()=>generate([b('events_update'),event()]),/Asynchronous events require/);
+  assert.throws(()=>generate([b('microbit_start_events'),event()]),/Asynchronous events require/);
+  assert.throws(()=>generate([when(yes(),wait(b('spike_sleep')))]),/asynchronous/);
+  const sync=generate([b('asyncio_run',{}, {DO:wait(b('events_update_async'))}),when(yes(),print(text('sync')))]);
+  assert.match(sync,/async def update_events_async\w*\(\):/);
+  assert.equal(python(sync).trim(),'sync');
+  const disabled={...event(),enabled:false};
+  assert.doesNotThrow(()=>generate([disabled,b('events_update')]));
+});
+
+test('SPIKE event shortcuts await motor actions with one explicit runloop',()=>{
+  const event=()=>asyncWhen(yes(),chain(wait(b('spike_motor_degrees',{PORT:'A',STOP:'BRAKE'},{DEGREES:num(90),SPEED:num(200)})),print(text('finished'))));
+  const start=()=>b('spike_start_events',{}, {MS:num(20)});
+  const later=()=>when(yes(),print(text('later')));
+  for(const nested of [false,true]){
+    const code=generate([nested?b('spike_run',{}, {DO:start()}):start(),event(),later()]);
+    assert.equal(code.match(/_spike_runloop\.run\(/g).length,1);
+    assert.match(code,/async def update_events\w*\(\):/);
+    assert.match(code,/await _spike_motor\.run_for_degrees\(/);
+    assert.match(code,/await update_events\w*\(\)/);
+    python(`import sys, types, asyncio
+events=[]
+print=events.append
+class Done(Exception): pass
+async def motor(*args, **kwargs):
+    events.append('motor started')
+    await asyncio.sleep(0)
+    events.append('motor completed')
+async def sleep_ms(ms):
+    assert ms == 20
+    raise Done()
+def run(*tasks):
+    async def main():
+        await asyncio.gather(*tasks)
+    try: asyncio.run(main())
+    except Done: pass
+sys.modules['motor']=types.SimpleNamespace(BRAKE=1,run_for_degrees=motor)
+sys.modules['hub']=types.SimpleNamespace(port=types.SimpleNamespace(A=0))
+sys.modules['runloop']=types.SimpleNamespace(run=run,sleep_ms=sleep_ms)
+`+code+`
+assert events == ['motor started','motor completed','finished','later'],events
+`);
+  }
+});
+
+test('async checks ignore overlapping or recursive calls and release guard after cancellation',()=>{
+  const event=asyncWhen(yes(),chain(wait(b('events_update_async')),wait(b('asyncio_sleep',{UNIT:'MS'},{DURATION:num(10)})),print(text('first'))));
+  const code=generate([event,when(yes(),print(text('later')))]);
+  const name=dispatcher(code);
+  python(`import asyncio
+events=[]
+print=events.append
+entered=None
+release=None
+async def sleep_ms(ms):
+    entered.set()
+    await release.wait()
+asyncio.sleep_ms=sleep_ms
+`+code+`
+async def main():
+    global entered, release
+    entered,release=asyncio.Event(),asyncio.Event()
+    task=asyncio.create_task(${name}())
+    await entered.wait()
+    await ${name}()
+    assert events == [], events
+    task.cancel()
+    try: await task
+    except asyncio.CancelledError: pass
+    release.set()
+    await ${name}()
+    assert events == ['first','later'], events
+asyncio.run(main())
+`);
+});

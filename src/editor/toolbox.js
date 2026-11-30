@@ -84,7 +84,7 @@ export function createToolbox() {
       ]),
       category(t('eventsCategory'), '#b57a36', faHandPointer, [
         { type: 'events_when', inputs: { CONDITION: { shadow: { type: 'logic_boolean', fields: { BOOL: 'FALSE' } } } } },
-        'events_update',
+        'events_update', 'events_update_async',
         { type: 'events_change', inputs: { VALUE: { shadow: { type: 'logic_boolean', fields: { BOOL: 'FALSE' } } } } },
         { type: 'events_debounced_rise', inputs: { CONDITION: { shadow: { type: 'logic_boolean', fields: { BOOL: 'FALSE' } } } } },
       ]),

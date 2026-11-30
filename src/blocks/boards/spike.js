@@ -3,7 +3,7 @@ import { Order, pythonGenerator } from 'blockly/python';
 import { blockMessage, t } from '../../i18n/index.js';
 import { PythonBlockError } from '../../python/errors.js';
 import { eventHandler } from '../../python/events.js';
-import { updateEventsName } from '../../python/event-scheduler.js';
+import { claimEventSchedule, scheduledUpdate } from '../../python/event-scheduler.js';
 import { inAsyncFunction, functionContext } from '../../python/async-context.js';
 
 // LEGO official SPIKE App 3 API (not Legacy's spike module or Pybricks).
@@ -186,8 +186,9 @@ pythonGenerator.forBlock.spike_start_events = (b, g) => {
   const ms = value(b, g, 'MS', '20');
   const name = g.nameDB_.getDistinctName('_spike_check_events', Names.NameType.PROCEDURE);
   const interval = g.nameDB_.getDistinctName('_spike_period_ms', Names.NameType.VARIABLE);
-  const update = updateEventsName(g);
-  g.definitions_[name] = `async def ${name}():\n    ${interval} = max(1, int(${ms}))\n    while True:\n        ${update}()\n        await ${runloop}.sleep_ms(${interval})\n`;
+  const claim = claimEventSchedule(g, b);
+  const update = scheduledUpdate(g, b);
+  g.definitions_[name] = `async def ${name}():\n    ${interval} = max(1, int(${ms}))\n    ${claim}\n    while True:\n        ${update}\n        await ${runloop}.sleep_ms(${interval})\n`;
   if (context) { context.listeners.push(name); return ''; }
   return `${runloop}.run(${name}())\n`;
 };

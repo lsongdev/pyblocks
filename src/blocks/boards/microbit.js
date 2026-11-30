@@ -2,7 +2,7 @@ import { common, Extensions } from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { blockMessage } from '../../i18n/index.js';
 import { eventHandler } from '../../python/events.js';
-import { updateEventsName } from '../../python/event-scheduler.js';
+import { claimEventSchedule, updateEventsName } from '../../python/event-scheduler.js';
 
 const colour = 20;
 const statement = { previousStatement: null, nextStatement: null, colour };
@@ -504,5 +504,7 @@ pythonGenerator.forBlock.microbit_run_every = (block, generator) => {
 
 pythonGenerator.forBlock.microbit_start_events = (block, generator) => {
   const ms = generator.valueToCode(block, 'MS', Order.NONE) || '20';
-  return microbitModule(generator) + '.run_every(' + updateEventsName(generator) + ', ms=int(' + ms + '))\n';
+  const update = updateEventsName(generator, block);
+  const claim = claimEventSchedule(generator, block);
+  return claim + '\n' + microbitModule(generator) + '.run_every(' + update + ', ms=int(' + ms + '))\n';
 };
