@@ -16,7 +16,7 @@ The official plugin supplies serialization and flyout behavior. Browser acceptan
 
 ### Python dependencies
 
-The agreed near-term workflow is three import sources: a PyBlocks curated static Registry, a user-provided cross-origin-accessible URL, and a local .py upload. All produce project-owned source snapshots, deployed with the entry program using the existing library path. No in-browser library editing or file creation in this scope. Generating additional Python files from blocks is a separate future design question, not a requirement for dependency imports.
+The agreed near-term workflow is three import sources: a PyBlocks curated static Registry, a user-provided cross-origin-accessible URL, and a local .py upload. All produce project-owned source snapshots, preserving relative package directory paths and checking collisions before adding the complete file set. Deploy them with the entry program by extending the existing library upload path. The Registry is a curated file-set importer, not a dependency resolver. No in-browser library editing or file creation in this scope. Generating additional Python files from blocks is a separate future design question, not a requirement for dependency imports.
 
 See [Project Python dependencies](libraries.md) for the implementation handoff.
 
