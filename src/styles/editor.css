@@ -347,3 +347,6 @@ dialog .spike-slot-grid label { position: relative; display: grid; place-items: 
 :root[data-theme="dark"] .device-toast.error { background: #842c3b; }
 
 #code-panel .code-actions { flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+
+#project-name { width: 100%; min-width: 0; border: 1px solid transparent; border-radius: 5px; padding: 2px 4px; background: transparent; color: inherit; font: inherit; }
+#project-name:hover, #project-name:focus { border-color: currentColor; }

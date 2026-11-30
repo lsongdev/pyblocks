@@ -68,4 +68,4 @@ When redesigning a shared library, prefer the clearest context-aware public API 
 
 - Prepare pinned firmware images from original upstream URLs before development/build, validate SHA-256 and serve them as same-origin static assets. Never commit firmware binaries or precache them in the PWA. Validate the deployment output and every image before flashing, including optional local copies.
 
-- Keep IndexedDB mechanics in `src/storage/indexeddb.js`, domain operations in `src/project/repository.js`, and optional editor persistence in `src/project/session.js`. Pages must not import one another. An editor without a project ID must not require IndexedDB; named projects use optimistic content revisions to prevent stale saves or resurrection after deletion.
+- Keep IndexedDB mechanics in `src/storage/indexeddb.js` and shared `save/load` operations in `src/project/repository.js`. Pages must not import one another. Every editor uses an ID; no-ID visits create a readable verb-noun project and redirect. No legacy draft or migration. Names can change independently of IDs; optimistic revisions prevent stale saves or resurrection after deletion.

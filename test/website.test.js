@@ -24,7 +24,7 @@ test('all three pages are build inputs and PWA launches the editor without a hom
   assert.match(config, /projects: fileURLToPath\(new URL\('\.\/projects\.html'/);
   assert.match(config, /start_url: '\.\/editor\.html'/);
   assert.match(config, /navigateFallback: null/);
-  assert.match(read('src/project/storage.js'), /storageKey = 'pyblocks\.project'/);
+  assert.doesNotMatch(read('src/project/storage.js'), /localStorage|readAutosave|writeAutosave/);
 });
 
 test('homepage restores shared preferences and switches both languages without loading the editor',t=>{
@@ -49,8 +49,22 @@ test('projects page and editor communicate through URLs and repository, not UI i
   assert.match(read('editor.html'), /href="\.\/projects\.html"/);
   assert.match(read('projects.html'), /src="\.\/src\/projects\/app\.js"/);
   const manager=read('src/projects/app.js'), editor=read('src/editor/app.js');
-  assert.match(manager, /url\.searchParams\.set\('id', id\)/);
+  assert.match(read('src/project/identity.js'), /url\.searchParams\.set\('id', id\)/);
+  assert.match(manager, /projects\.save\(/);
+  assert.match(manager, /projects\.load\(/);
+  assert.match(editor, /projects\.save\(/);
+  assert.match(editor, /projects\.load\(/);
   assert.match(editor, /new URLSearchParams\(location\.search\)\.get\('id'\)/);
   assert.doesNotMatch(manager, /from ['"].*\/editor\/|from ['"]blockly/);
   assert.doesNotMatch(editor, /from ['"].*\/projects\/app/);
+});
+
+test('editor creates and redirects when ID is absent, with no draft mode',()=>{
+  const boot=read('src/main.js'), editor=read('editor.html'), app=read('src/editor/app.js');
+  assert.match(boot,/if \(!id\)[\s\S]*await newProject\(projects\)[\s\S]*location\.replace\(projectURL\(record\.id\)\.href\)/);
+  assert.match(editor,/id="project-name" type="text"/);
+  assert.match(editor,/id="import-project"[^>]*>Import<\/button>/);
+  assert.match(editor,/id="export-project"[^>]*>Export<\/button>/);
+  assert.doesNotMatch(editor,/save-project-copy/);
+  assert.doesNotMatch(app,/openProjectSession|readAutosave|writeAutosave/);
 });

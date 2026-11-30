@@ -1,6 +1,5 @@
 const format = 'pyblocks';
 const version = 1;
-const storageKey = 'pyblocks.project';
 
 export class ProjectError extends Error {
   constructor(code) {
@@ -40,13 +39,4 @@ export function parseProject(text) {
     throw new ProjectError('projectInvalid');
   }
   return createProject(workspace, manualCode, libraries);
-}
-
-export function readAutosave() {
-  const text = localStorage.getItem(storageKey);
-  return text === null ? null : parseProject(text);
-}
-
-export function writeAutosave(project) {
-  localStorage.setItem(storageKey, JSON.stringify(project));
 }

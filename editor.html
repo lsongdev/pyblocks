@@ -28,13 +28,12 @@
       <section id="blocks-panel" class="panel" aria-labelledby="workspace-label">
         <div class="panel-heading">
           <div class="project-meta">
-            <h1 id="workspace-label" data-i18n="blockHeading">Block</h1>
+            <h1 id="workspace-label"><input id="project-name" type="text" maxlength="120" data-i18n-aria="projectNamePrompt" aria-label="Project name" autocomplete="off" spellcheck="false"></h1>
             <p id="project-status" role="status"></p>
           </div>
           <div class="code-actions project-actions">
-            <button id="open-project" type="button" data-i18n="projectOpen">Open Project</button>
-            <button id="save-project-copy" type="button" data-i18n="projectSaveCopy">Save as Project</button>
-            <button id="save-project" type="button" data-i18n="projectSave">Save Project</button>
+            <button id="import-project" type="button" data-i18n="projectImport">Import</button>
+            <button id="export-project" type="button" data-i18n="projectExport">Export</button>
           </div>
 
         </div>

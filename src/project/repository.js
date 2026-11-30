@@ -13,20 +13,12 @@ function title(value) {
   return name;
 }
 const validate = project => parseProject(JSON.stringify(project));
-function required(record) {
-  if (!record) throw new ProjectError('projectNotFound');
-  return record;
-}
 
-export function createProjectRepository({ open = connect, now = Date.now, uuid = () => crypto.randomUUID() } = {}) {
+export function createProjectRepository({ open = connect, now = Date.now } = {}) {
   async function transaction(mode, work) {
     const db = await open();
     try { return await db.transaction(storeName, mode, work); }
     finally { db.close(); }
-  }
-  function newRecord(name, project) {
-    const time = now();
-    return { id: uuid(), name: title(name), createdAt: time, updatedAt: time, revision: 0, project: validate(project) };
   }
   return {
     async list() {
@@ -34,42 +26,32 @@ export function createProjectRepository({ open = connect, now = Date.now, uuid =
       return records.map(({ project, ...metadata }) => metadata)
         .sort((a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id));
     },
-    get: id => transaction('readonly', store => store.get(id)),
-    async create(name, project = createProject({})) {
-      const record = newRecord(name, project);
-      await transaction('readwrite', store => store.add(record));
-      return record;
-    },
-    async save(id, project, revision) {
-      const content = validate(project);
+    load: id => transaction('readonly', store => store.get(id)),
+    // revision:null creates a record; a numeric revision updates exactly that version.
+    // Omitted fields are preserved on update. Metadata-only creation starts empty.
+    async save({ id, name, project, revision }) {
+      if (typeof id !== 'string' || !id || id.length > 160) throw new ProjectError('projectInvalid');
+      const nextName = name === undefined ? undefined : title(name);
+      const content = project === undefined ? undefined : validate(project);
       return transaction('readwrite', async store => {
-        const record = required(await store.get(id));
-        if (record.revision !== revision) throw new ProjectError('projectConflict');
-        const updated = { ...record, project: content, updatedAt: now(), revision: revision + 1 };
-        await store.put(updated);
-        return updated;
-      });
-    },
-    rename(id, name) {
-      const nextName = title(name);
-      return transaction('readwrite', async store => {
-        const record = required(await store.get(id));
-        const updated = { ...record, name: nextName, updatedAt: now() };
-        await store.put(updated);
-        return updated;
-      });
-    },
-    duplicate(id, name) {
-      return transaction('readwrite', async store => {
-        const record = required(await store.get(id));
-        const copy = newRecord(name, record.project);
-        await store.add(copy);
-        return copy;
+        const current = await store.get(id);
+        if (revision === null) {
+          if (current) throw new ProjectError('projectIdExists');
+          const time = now();
+          const record = { id, name: title(nextName ?? id), createdAt: time, updatedAt: time, revision: 0, project: content ?? createProject({}) };
+          await store.add(record);
+          return record;
+        }
+        if (!current) throw new ProjectError('projectNotFound');
+        if (current.revision !== revision) throw new ProjectError('projectConflict');
+        const record = { ...current, name: nextName ?? current.name, project: content ?? current.project, updatedAt: now(), revision: current.revision + 1 };
+        await store.put(record);
+        return record;
       });
     },
     remove(id) {
       return transaction('readwrite', async store => {
-        required(await store.get(id));
+        if (!await store.get(id)) throw new ProjectError('projectNotFound');
         await store.delete(id);
       });
     },

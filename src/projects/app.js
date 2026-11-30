@@ -1,22 +1,24 @@
 import { projects } from '../project/repository.js';
+import { newProject, projectURL } from '../project/identity.js';
 import { parseProject, ProjectError } from '../project/storage.js';
 
 const messages = {
   title:['My Projects','我的项目'],
-  draft:['Open draft editor','打开草稿编辑器'],
   subtitle:['Create, organize and open projects saved in this browser.','创建、管理并打开保存在当前浏览器中的项目。'],
   new:['+ New project','＋ 新建项目'], import:['Import project','导入项目'],
   search:['Search projects','搜索项目'], emptyTitle:['No projects yet','还没有项目'],
   emptyDescription:['Create a project, or import a PyBlocks JSON file.','新建项目，或导入 PyBlocks JSON 文件。'],
   noMatches:['No matching projects','没有匹配的项目'],
   localTitle:['Stored on this device','本地存储'],
-  localDescription:['Projects stay in this browser. Export backups before clearing site data. Your standalone editor draft stays separate; use Save as Project in the editor to add a copy here.','项目保存在当前浏览器中，请在清除网站数据前导出备份。独立编辑器的草稿不会被修改，可通过「另存为项目」保存副本。'],
+  localDescription:['Projects stay in this browser and are saved automatically. Export backups before clearing site data.','项目自动保存在当前浏览器中，请在清除网站数据前导出备份。'],
   name:['Project name','项目名称'], untitled:['Untitled project','未命名项目'],
   open:['Open','打开'], rename:['Rename','重命名'], duplicate:['Duplicate','复制'], export:['Export','导出'], remove:['Delete','删除'],
   copied:['copy','副本'], deleteConfirm:['Delete this project? Export a backup first if needed.','删除此项目？如有需要，请先导出备份。'],
   loading:['Loading projects…','正在加载项目…'],
   unavailable:['Could not access local project storage.','无法访问本地项目存储。'],
   projectNotFound:['Project no longer exists.','项目已不存在。'],
+  projectConflict:['Project changed in another tab. Try again.','项目已在其他标签页修改，请重试。'],
+  projectIdExists:['Project ID already exists. Try again.','项目 ID 已存在，请重试。'],
   projectNameInvalid:['Enter a name of 1–120 characters.','请输入 1–120 个字符的项目名称。'],
   projectInvalid:['Invalid PyBlocks project file.','无效的 PyBlocks 项目文件。'],
   projectUnsupported:['Unsupported project file version.','不支持的项目文件版本。'],
@@ -41,11 +43,7 @@ function renderLanguage() {
   $('language').textContent = language === 'en' ? '中' : 'EN';
   $('language').setAttribute('aria-label', language === 'en' ? '切换至中文' : 'Switch to English');
 }
-function editorURL(id) {
-  const url = new URL('./editor.html', location.href);
-  url.searchParams.set('id', id);
-  return url.href;
-}
+const editorURL = id => projectURL(id).href;
 function button(key, action) {
   const element = document.createElement('button');
   element.type = 'button';
@@ -90,14 +88,18 @@ function render() {
     actions.append(open,
       button('rename', async () => {
         const name = prompt(t('name'), record.name);
-        if (name !== null) await projects.rename(record.id, name);
+        if (name !== null) await projects.save({ id: record.id, name, revision: record.revision });
       }),
       button('duplicate', async () => {
         const name = prompt(t('name'), (record.name + ' ' + t('copied')).slice(0,120));
-        if (name !== null) await projects.duplicate(record.id, name);
+        if (name !== null) {
+          const current = await projects.load(record.id);
+          if (!current) throw new ProjectError('projectNotFound');
+          await newProject(projects, { name, project: current.project });
+        }
       }),
       button('export', async () => {
-        const current = await projects.get(record.id);
+        const current = await projects.load(record.id);
         if (!current) throw new ProjectError('projectNotFound');
         const url = URL.createObjectURL(new Blob([JSON.stringify(current.project, null, 2)], {type:'application/json'}));
         const link = document.createElement('a');
@@ -128,11 +130,8 @@ async function run(action = async () => {}) {
   } finally { busy = false; render(); }
 }
 $('new').addEventListener('click', () => run(async () => {
-  const name = prompt(t('name'), t('untitled'));
-  if (name !== null) {
-    const record = await projects.create(name);
-    location.assign(editorURL(record.id));
-  }
+  const record = await newProject(projects);
+  location.assign(editorURL(record.id));
 }));
 $('import').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', () => {
@@ -141,7 +140,7 @@ $('file').addEventListener('change', () => {
   void run(async () => {
     const project = parseProject(await file.text());
     const name = prompt(t('name'), file.name.replace(/(?:\.blockly)?\.json$/i, '').slice(0,120) || t('untitled'));
-    if (name !== null) await projects.create(name, project);
+    if (name !== null) await newProject(projects, { name, project });
   });
 });
 $('search').addEventListener('input', render);

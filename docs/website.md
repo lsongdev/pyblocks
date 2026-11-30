@@ -13,7 +13,7 @@ PyBlocks uses flat, static HTML entry points built by Vite. No router, backend o
 | `/examples.html` | Example discovery | Optional future page |
 | `/firmware/` | Build-generated, checksum-verified firmware files | Existing |
 
-The homepage links directly to both the editor and My Projects. The editor brand links back home. Opening the editor without an ID restores the independent draft under the original `pyblocks.project` localStorage key; opening with an ID uses IndexedDB. Both pages depend only on the project repository, not each other's UI.
+The homepage links directly to both the editor and My Projects. The editor brand links back home. Opening the editor without an ID creates a readable verb-noun project in IndexedDB and redirects to its ID URL; opening with an ID loads that project. The name can change without changing the ID. There is no draft or legacy migration. Both pages depend only on the project repository, not each other's UI.
 
 ## Homepage
 

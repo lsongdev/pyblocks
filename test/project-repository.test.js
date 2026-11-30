@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createProjectRepository } from '../src/project/repository.js';
-import { openProjectSession } from '../src/project/session.js';
+import { newProject, projectIdentity, projectURL } from '../src/project/identity.js';
 import { createProject } from '../src/project/storage.js';
 import { openDatabase } from '../src/storage/indexeddb.js';
 
 // Serialized, atomic in-memory store for testing domain logic independently of the browser.
 function memory() {
-  let records = new Map(), tail = Promise.resolve(), id=0, time=0;
+  let records = new Map(), tail = Promise.resolve(), time=0;
   const open = async () => ({
     close() {},
     transaction(name, mode, work) {
@@ -29,53 +29,55 @@ function memory() {
       return task;
     },
   });
-  return createProjectRepository({open,now:()=>++time,uuid:()=>String(++id)});
+  return createProjectRepository({open,now:()=>++time});
 }
 const content = value => createProject({},value,[]);
-test('repository CRUD preserves portable format, metadata and independent copies',async()=>{
+test('shared save/load accepts metadata-only creation and updates without losing program content',async()=>{
   const repo=memory();
-  const one=await repo.create(' First ',content('print(1)'));
-  assert.equal(one.name,'First');
-  assert.equal(one.revision,0);
-  assert.equal((await repo.get(one.id)).project.manualCode,'print(1)');
-  const two=await repo.duplicate(one.id,'Copy');
-  assert.notEqual(two.id,one.id);
-  await repo.rename(one.id,'Renamed');
-  const saved=await repo.save(one.id,content('print(2)'),one.revision);
-  assert.equal(saved.name,'Renamed');
-  assert.equal(saved.revision,1);
-  assert.equal((await repo.get(two.id)).project.manualCode,'print(1)');
+  const one=await repo.save({id:'build-robot',name:'build-robot',revision:null});
+  assert.equal(one.name,one.id);
+  assert.deepEqual(one.project,createProject({}));
+  const edited=await repo.save({id:one.id,project:content('print(1)'),revision:one.revision});
+  const renamed=await repo.save({id:one.id,name:' Robot ',revision:edited.revision});
+  assert.equal(renamed.id,one.id);
+  assert.equal(renamed.name,'Robot');
+  assert.equal(renamed.project.manualCode,'print(1)');
+  const copy=await newProject(repo,{identity:{id:'draw-star',name:'draw-star'},name:'Copy',project:renamed.project});
+  assert.notEqual(copy.id,one.id);
+  await repo.save({id:one.id,project:content('print(2)'),revision:renamed.revision});
+  assert.equal((await repo.load(copy.id)).project.manualCode,'print(1)');
   const metadata=await repo.list();
   assert.equal(metadata[0].id,one.id);
   assert.ok(!('project' in metadata[0]));
-  await repo.remove(two.id);
-  assert.equal(await repo.get(two.id),undefined);
-  await assert.rejects(repo.create('  '),{code:'projectNameInvalid'});
-  await assert.rejects(repo.create('invalid',{}),{code:'projectInvalid'});
+  await assert.rejects(repo.save({id:'invalid',name:'  ',revision:null}),{code:'projectNameInvalid'});
+  await assert.rejects(repo.save({id:'invalid',project:{},revision:null}),{code:'projectInvalid'});
 });
-test('revision conflicts and deletion are never silently overwritten',async()=>{
-  const repo=memory(), record=await repo.create('A',content('old'));
-  const first=await openProjectSession(record.id,{repository:repo});
-  const second=await openProjectSession(record.id,{repository:repo});
-  assert.equal(first.load().manualCode,'old');
-  await Promise.all([first.save(content('one')),first.save(content('two'))]);
-  assert.equal((await repo.get(record.id)).project.manualCode,'two');
-  await assert.rejects(second.save(content('stale')),{code:'projectConflict'});
-  await repo.remove(record.id);
-  await assert.rejects(first.save(content('deleted')),{code:'projectNotFound'});
-  assert.equal(await repo.get(record.id),undefined);
-  await assert.rejects(openProjectSession(record.id,{repository:repo}),{code:'projectNotFound'});
+test('readable default identity is the initial name and collisions never overwrite existing projects',async()=>{
+  const repo=memory(), identity=projectIdentity(()=>0);
+  assert.deepEqual(identity,{id:'build-robot',name:'build-robot'});
+  const first=await newProject(repo,{identity});
+  const second=await newProject(repo,{identity});
+  assert.equal(first.id,identity.id);
+  assert.equal(first.name,first.id);
+  assert.equal(second.name,second.id);
+  assert.notEqual(second.id,first.id);
+  assert.match(second.id,/^[a-z]+-[a-z]+-[0-9a-f]{8}$/);
+  assert.deepEqual(await repo.load(first.id),first);
+  assert.equal(projectURL(first.id,'https://example.org/pyblocks/editor.html').href,'https://example.org/pyblocks/editor.html?id=build-robot');
 });
-test('standalone editor uses its independent draft, without accessing the repository',async()=>{
-  let draft=content('draft');
-  const session=await openProjectSession(null,{
-    repository:{get:()=>assert.fail('must not access IndexedDB')},
-    readDraft:()=>draft,writeDraft:project=>{draft=project;},
-  });
-  assert.equal(session.id,null);
-  assert.equal(session.load().manualCode,'draft');
-  assert.equal(session.save(content('changed')),undefined);
-  assert.equal(draft.manualCode,'changed');
+test('stale metadata/content updates, duplicate IDs and deleted records are rejected',async()=>{
+  const repo=memory(), first=await repo.save({id:'blink-star',name:'blink-star',revision:null});
+  await assert.rejects(repo.save({id:first.id,revision:null}),{code:'projectIdExists'});
+  const results=await Promise.allSettled([
+    repo.save({id:first.id,project:content('one'),revision:first.revision}),
+    repo.save({id:first.id,name:'new name',revision:first.revision}),
+  ]);
+  assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
+  assert.equal(results.find(r=>r.status==='rejected').reason.code,'projectConflict');
+  const current=await repo.load(first.id);
+  await repo.remove(first.id);
+  await assert.rejects(repo.save({id:first.id,project:content('deleted'),revision:current.revision}),{code:'projectNotFound'});
+  assert.equal(await repo.load(first.id),undefined);
 });
 test('generic adapter resolves only after the transaction commits, and aborts on errors',async()=>{
   let tx, closed=false, upgraded=false;

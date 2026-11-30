@@ -28,7 +28,7 @@ Write programs first and choose hardware later. All supported hardware capabilit
 3. Start with the default **Say hello** blocks or open an [example project](examples/).
 4. In the **Device** panel, click **Upload and run**, select the serial port, and read the console output. The **Code** panel below can be expanded or collapsed independently.
 
-New to programming? Follow the illustrated **[Beginner’s Guide](docs/user-guide.md)** to say hello, blink an LED, and ask a question. Use **Save Project** to keep a portable backup of your work.
+New to programming? Follow the illustrated **[Beginner’s Guide](docs/user-guide.md)** to say hello, blink an LED, and ask a question. Use **Export** to keep a portable backup of your work.
 
 The installer supports classic ESP32 Matrix:bit (8 MB), XiaoMiao (4 MB + PSRAM), micro:bit V1/V2, and the original RP2040 Pico. Pico installation requires BOOTSEL mode and WebUSB. Firmware images are downloaded from upstream and checked against pinned hashes before building, then served with the site to avoid browser CORS restrictions. Binaries are not committed to Git. A local copy can also be imported. Networking blocks target the selected ESP32 firmware; available APIs depend on your board and firmware. Close other applications using the serial port before connecting.
 
@@ -51,7 +51,7 @@ npm run dev
 
 `npm test` runs the automated checks; `npm run build` creates the production site in `dist/`. Firmware preparation runs automatically before development and builds. Pushes to `main` deploy to GitHub Pages.
 
-The static product homepage is `index.html`; the editor is `editor.html`; local project management is `projects.html`. Open the editor directly to continue the separate draft, or open a named IndexedDB project from My Projects. See the [website architecture](docs/website.md) and [documentation index](docs/README.md).
+The static product homepage is `index.html`; the editor is `editor.html`; local project management is `projects.html`. Open the editor directly to create a named IndexedDB project, or open an existing project from My Projects. Edit its name in the header; Import and Export handle portable files. See the [website architecture](docs/website.md) and [documentation index](docs/README.md).
 
 Block definitions and Python generators live in `src/blocks/`, editor UI in `src/editor/`, device communication in `src/device/`, and installers in `src/firmware/`.
 

@@ -84,7 +84,7 @@ Replace the message with `I made a program!`, then upload again.
 
 ### Keep your work
 
-Click **Save Project** and keep the downloaded `.json` file. Give the file a name you can remember, such as `my-first-hello.blockly.json`. To use it later, click **Open Project**.
+Click **Export** and keep the downloaded `.json` file. Give the file a name you can remember, such as `my-first-hello.blockly.json`. To use it later, click **Import**.
 
 ## 2. Make a light blink
 
@@ -269,9 +269,9 @@ Installation replaces existing programs and files. Program uploads write `main.p
 
 ### Downloading and saving lessons
 
-Each lesson link opens a project file in the repository. Download its raw `.blockly.json` file, then select it with **Open Project**. Do not save the GitHub HTML page as the project.
+Each lesson link opens a project file in the repository. Download its raw `.blockly.json` file, then select it with **Import**. Do not save the GitHub HTML page as the project.
 
-**Save Project** backs up blocks and attached libraries; **download** exports only the current Python code. Autosave belongs to the current browser profile and site address, so exported files are the portable backup. Open Project replaces the current workspace.
+**Export** backs up blocks and attached libraries; **download** exports only the current Python code. Projects are automatically saved in IndexedDB under the editor URL's ID. Edit the project name in the header or open My Projects to manage them. Exported files are the portable backup. Import replaces the current workspace.
 
 Keep Code as generated for these activities. Manual edits are preserved separately and can be replaced using **Use generated code**. Credentials entered in future network projects are included in exports; remove them before sharing classroom work.
 

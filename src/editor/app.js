@@ -9,15 +9,15 @@ import { createDevicePanel } from './device-panel.js';
 import { setupPanelResize } from './resize.js';
 import { setupDialogs } from './dialogs.js';
 import { createLibraryPanel } from './libraries.js';
-import { example } from './example.js';
 import { createProject, parseProject, ProjectError } from '../project/storage.js';
-import { openProjectSession } from '../project/session.js';
 import { projects } from '../project/repository.js';
 
 const projectId = new URLSearchParams(location.search).get('id');
-let projectSession, sessionError;
-try { projectSession = await openProjectSession(projectId); }
-catch (error) { sessionError = error; }
+let record, loadError;
+try {
+  record = await projects.load(projectId);
+  if (!record) throw new ProjectError('projectNotFound');
+} catch (error) { loadError = error; }
 
 let language = getSavedLanguage();
 applyLanguage(language);
@@ -90,10 +90,12 @@ function syncToolboxPanels() {
 workspace.addChangeListener(event => {
   if (event.type === Blockly.Events.TOOLBOX_ITEM_SELECT) syncToolboxPanels();
 });
-const openProject = document.querySelector('#open-project');
-const saveProject = document.querySelector('#save-project');
+const importProject = document.querySelector('#import-project');
+const exportProject = document.querySelector('#export-project');
 const projectFile = document.querySelector('#project-file');
 const projectStatus = document.querySelector('#project-status');
+const projectName = document.querySelector('#project-name');
+projectName.value = record?.name ?? projectId;
 const codePanel = createCodePanel({
   generate: () => pythonGenerator.workspaceToCode(workspace),
   onChange() { devicePanel.render(); queueAutosave(); },
@@ -107,10 +109,11 @@ let projectMessage;
 let autosaveTimer;
 let ready = false, changeVersion = 0, submittedVersion = 0, savedVersion = 0;
 let pendingSave = Promise.resolve(true);
+let writeTail = Promise.resolve();
 
 function setProjectStatus(key) {
   projectMessage = key;
-  projectStatus.textContent = [projectSession?.name, key ? t(key) : ''].filter(Boolean).join(' · ');
+  projectStatus.textContent = key ? t(key) : '';
 }
 
 function captureProject() {
@@ -162,32 +165,24 @@ function saveLocally() {
   if (!ready || changeVersion === submittedVersion) return pendingSave;
   const version = changeVersion;
   submittedVersion = version;
-  if (!projectSession) {
-    setProjectStatus(sessionError instanceof ProjectError ? sessionError.code : 'projectManagedUnavailable');
+  if (!record || loadError) {
+    setProjectStatus(loadError instanceof ProjectError ? loadError.code : 'projectManagedUnavailable');
     return Promise.resolve(false);
   }
-  function success() {
-    savedVersion = Math.max(savedVersion, version);
-    if (savedVersion === changeVersion && projectMessage !== 'projectCopySaved') {
-      if (projectSession.id !== null) setProjectStatus('projectSavedLocally');
-      else if (projectMessage === 'projectAutosaveFailed') setProjectStatus();
-    }
+  const name = projectName.value.trim();
+  const project = captureProject();
+  const task = writeTail.then(async () => {
+    record = await projects.save({ id: projectId, name, project, revision: record.revision });
+    savedVersion = version;
+    if (savedVersion === changeVersion) setProjectStatus('projectSavedLocally');
     return true;
-  }
-  function failure(error) {
-    // Never write into another project or recreate a deleted record.
+  });
+  pendingSave = task.catch(error => {
     setProjectStatus(error instanceof ProjectError ? error.code : 'projectAutosaveFailed');
     if (submittedVersion === version) submittedVersion = savedVersion;
     return false;
-  }
-  try {
-    const result = projectSession.save(captureProject());
-    // Draft saving remains synchronous, including during pagehide.
-    if (!result?.then) return Promise.resolve(success());
-    pendingSave = result.then(success, failure);
-  } catch (error) {
-    pendingSave = Promise.resolve(failure(error));
-  }
+  });
+  writeTail = pendingSave;
   return pendingSave;
 }
 
@@ -200,23 +195,14 @@ function queueAutosave() {
 
 function restoreProject() {
   try {
-    if (sessionError) throw sessionError;
-    const saved = projectSession.load();
-    if (saved) {
-      applyProject(saved);
-      return;
-    }
+    if (loadError) throw loadError;
+    applyProject(record.project);
   } catch (error) {
-    if (projectId !== null) {
-      sessionError = error;
-      projectSession = undefined;
-      applyProject(createProject({}), false);
-      setProjectStatus(error instanceof ProjectError ? error.code : 'projectManagedUnavailable');
-      return;
-    }
-    setProjectStatus(error.name === 'SecurityError' ? 'projectAutosaveFailed' : 'projectRestoreFailed');
+    loadError = error;
+    record = undefined;
+    applyProject(createProject({}), false);
+    setProjectStatus(error instanceof ProjectError ? error.code : 'projectManagedUnavailable');
   }
-  applyProject(createProject(example), false);
 }
 
 function renderLanguage() {
@@ -262,6 +248,9 @@ function updateCode() {
 
 restoreProject();
 ready = true;
+projectName.addEventListener('input', queueAutosave);
+projectName.addEventListener('change', () => { void saveLocally(); });
+projectName.addEventListener('keydown', event => { if (event.key === 'Enter') projectName.blur(); });
 workspace.addChangeListener(event => {
   if (event.isUiEvent) return;
   updateCode();
@@ -275,7 +264,6 @@ window.addEventListener('pagehide', () => {
   void devicePanel.close().catch(() => {});
 });
 window.addEventListener('beforeunload', event => {
-  if (projectSession?.id === null) void saveLocally();
   if (savedVersion !== changeVersion) {
     event.preventDefault();
     event.returnValue = '';
@@ -296,40 +284,27 @@ function downloadFile(content, type, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-saveProject.addEventListener('click', () => {
-  downloadFile(JSON.stringify(captureProject(), null, 2), 'application/json', 'project.blockly.json');
+exportProject.addEventListener('click', () => {
+  downloadFile(JSON.stringify(captureProject(), null, 2), 'application/json', (projectName.value.trim().replace(/[\\/:*?"<>|]/g, '_') || projectId) + '.blockly.json');
 });
 
-openProject.addEventListener('click', () => projectFile.click());
+importProject.addEventListener('click', () => projectFile.click());
 projectFile.addEventListener('change', async () => {
   const file = projectFile.files[0];
   projectFile.value = '';
   if (!file) return;
-  openProject.disabled = true;
+  importProject.disabled = true;
   try {
     const project = parseProject(await file.text());
     applyProject(project);
-    setProjectStatus('projectOpened');
+    setProjectStatus('projectImported');
     queueAutosave();
     void saveLocally();
   } catch (error) {
     setProjectStatus(error instanceof ProjectError ? error.code : 'projectInvalid');
   } finally {
-    openProject.disabled = false;
+    importProject.disabled = false;
   }
-});
-
-const saveCopy = document.querySelector('#save-project-copy');
-saveCopy.addEventListener('click', async () => {
-  const name = window.prompt(t('projectNamePrompt'), projectSession?.name || t('projectUntitled'));
-  if (name === null) return;
-  saveCopy.disabled = true;
-  try {
-    await projects.create(name, captureProject());
-    setProjectStatus('projectCopySaved');
-  } catch (error) {
-    setProjectStatus(error instanceof ProjectError ? error.code : 'projectManagedUnavailable');
-  } finally { saveCopy.disabled = false; }
 });
 
 // The page link is the only UI coupling. Finish pending writes on explicit navigation.

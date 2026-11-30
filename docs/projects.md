@@ -1,65 +1,55 @@
 # Project management
 
-## Product behavior
+## Identity and page lifecycle
 
-Three static pages, no framework or backend. `projects.html` lists named projects, creates blank ones, imports/exports portable JSON, renames, duplicates and deletes them. Each record links to `editor.html?id=<id>`. The editor can still be opened directly with no ID; that is the independent, original localStorage draft. The homepage offers both paths. A user does not need to create a project or select a board before programming.
+Every editor operates on exactly one persisted project ID. Opening `editor.html` without `?id=` creates a project with a readable English verb + noun ID (for example, `build-robot`), using the same string as its initial name. On successful creation the page redirects with `location.replace` to `editor.html?id=build-robot`. The manager's New Project action uses the same creation helper and opens the same URL. Collisions are checked in the create transaction; retry with a short random suffix rather than overwrite an existing record.
 
-The editor's **Save as Project** action creates a named snapshot in IndexedDB and leaves the current editing session unchanged. **Save Project** still exports portable JSON; **Open Project** imports into the current workspace (and saves into the current session). The standalone draft is never automatically migrated, overwritten or deleted by the manager. A draft can be copied explicitly. The manager does not load Blockly or device code and does not instantiate the editor.
+Opening an ID loads that record. Refreshing the editor keeps the ID. Renaming changes only the display name, never the ID. The editor header contains a name input, and changes to name, blocks, source and libraries are saved automatically. New projects start empty. Import replaces the current program content without changing its ID or name; Export downloads portable format-version-1 JSON using the project name as the filename. The manager supports list, search, new, rename, duplicate, delete, import and export. Manager imports create a new record.
+
+There is no separate draft mode, session adapter, or legacy localStorage migration. Older localStorage data is neither read nor modified. Existing IndexedDB records retain their IDs; the ID is opaque after creation. A missing or deleted ID is an error, not an implicit create. On creation failure the editor cannot redirect and displays a storage error. On load failure the editor shows an empty workspace and an error; it may export but cannot overwrite the missing/invalid record.
 
 ## Layers
 
 ```
-projects.html -> src/projects/app.js ----+
-                                          v
-editor.html -> src/editor/app.js -> src/project/session.js
-                    |                     |
-                    +---------> src/project/repository.js
-                                          |
-                              src/storage/indexeddb.js
-                                          |
-                                       IndexedDB
+editor.html   -> src/editor/app.js   --+
+projects.html -> src/projects/app.js --+
+                                      |
+                            src/project/repository.js
+                                      |
+                            src/storage/indexeddb.js
+                                      |
+                                   IndexedDB
 ```
 
-The diagram omits the draft path: no-ID session uses the existing `readAutosave/writeAutosave` functions directly. `src/project/storage.js` owns portable format validation, not UI or IndexedDB. No page imports another page's UI. Both named and draft projects use format version 1: workspace, manualCode and libraries. The manager stores project metadata separately from that content.
+No page imports another page's UI. `src/project/identity.js` provides shared ID generation, creation and URL helpers. `src/project/storage.js` validates portable project content. `src/storage/indexeddb.js` remains a generic database wrapper: it opens a database, performs upgrades and exposes transaction-scoped get/getAll/add/put/delete; a transaction resolves only after commit. Callbacks must await only transaction requests.
 
-### Generic database API
+## Shared project API
 
 ```js
-const db = await openDatabase('example', 1, db => {
-  db.createObjectStore('items', { keyPath: 'id' });
+const record = await projects.save({
+  id: 'build-robot',
+  name: 'build-robot',
+  revision: null
 });
-try {
-  await db.transaction('items', 'readwrite', async store => {
-    const item = await store.get('a');
-    await store.put({ ...item, id: 'a', value: 1 });
-  });
-} finally {
-  db.close();
-}
+const loaded = await projects.load(record.id);
+
+// The editor saves content and its editable name.
+await projects.save({
+  id: loaded.id,
+  name: 'My robot',
+  project: nextProject,
+  revision: loaded.revision
+});
+
+// The manager can save metadata only, preserving content.
+const current = await projects.load(record.id);
+await projects.save({ id: current.id, name: 'Robot', revision: current.revision });
 ```
 
-The generic adapter wraps native open, upgrade, request and transaction lifecycle. Store operations are `get/getAll/add/put/delete`. A successful request is not yet a committed transaction: the wrapper waits for transaction completion. Callback errors abort the transaction; only await requests belonging to that transaction, not external work. The adapter has no PyBlocks schema or project-specific dependencies.
+`save` is the single create/update operation: null revision creates a new record, a numeric revision updates that existing version. Omitted name or content is preserved on update. New metadata-only records receive empty portable content. `load(id)` returns a complete record or undefined. `list()` returns metadata ordered by recent modification; `remove(id)` deletes a record. The database remains `pyblocks`, version 1, store `projects`, with key path `id`. Records have id, name, createdAt, updatedAt, revision and project. No storage migration is needed.
 
-### Repository API
+Version checks cover both metadata and content in a single readwrite transaction. Stale saves fail rather than overwrite other tabs or resurrect deleted records. The editor serializes debounced saves and shows storage errors; export before reloading after conflicts. Explicit navigation attempts to flush pending writes, and visibility/pagehide trigger best-effort saving. Browser termination can interrupt writes. The manager refreshes on focus; there is no live multi-tab synchronization or cloud service.
 
-```js
-const record = await projects.create('My project', project);
-const metadata = await projects.list();
-const current = await projects.get(record.id);
-await projects.save(current.id, nextProject, current.revision);
-await projects.rename(record.id, 'New name');
-await projects.duplicate(record.id, 'Copy');
-await projects.remove(record.id);
-```
+## Validation
 
-The database is `pyblocks`, version 1, object store `projects` keyed by UUID. A record is `{id,name,createdAt,updatedAt,revision,project}`. List returns metadata sorted by most recently updated. Get returns undefined if absent. Content saves compare the expected revision and increment it in the same readwrite transaction; renaming preserves the content revision. A deleted record cannot be recreated by a stale save. All user-provided names and imported contents are validated. Export excludes repository metadata and works with existing editor imports.
-
-### Editor session
-
-`openProjectSession(id)` returns a small load/save interface, plus name and ID. No-ID sessions never open IndexedDB. A named session obtains the record before editor initialization and serializes async writes against its current content revision. A missing/unavailable project does not silently fall back to the draft: the editor shows a blank workspace and a visible storage error, allowing export or saving a new copy if available. Changes in another tab cause a conflict instead of being overwritten. Refresh/reopen the project to use its latest version; save a copy first if needed.
-
-Autosave is debounced; explicit navigation to the homepage or manager flushes pending changes, and visibility/pagehide provide best-effort saves. The browser's beforeunload warning protects unsaved changes where supported. Browser termination can interrupt an async write; exporting backups remains important. The manager refreshes its list on focus and restored page navigation. It does not guarantee live synchronization while both tabs remain open. Renames in another tab appear in the editor after reopening.
-
-## Scope and testing
-
-Local only; no cloud synchronization, account requirement, mandatory project selection, device identity, or automatic legacy-data migration. Browser storage is origin-scoped, can be cleared, and is not a backup. Tests exercise storage adapter transaction completion and failure, repository operations, missing/deleted records, revision conflicts, draft independence, session write order, and page wiring. Real-browser IndexedDB and multi-tab/PWA behavior still require verification.
+Test readable identities, collisions, metadata-only saves, unchanged IDs, portable content preservation, stale/deleted saves, transaction completion, URL routing and import/export controls. Browser IndexedDB and navigation behavior still need real-browser verification.
