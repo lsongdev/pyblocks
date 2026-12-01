@@ -51,7 +51,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,gif,cur,mp3,txt}'],
-        // Firmware is bundled as static files, fetched on demand, never precached.
+        // Serve the firmware directory on demand, including its notices.
+        globIgnores: ['**/node_modules/**/*', 'firmware/**'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         // Each HTML page is precached separately; do not serve the home page for editor navigation.
         navigateFallback: null,

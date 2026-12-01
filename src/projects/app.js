@@ -4,6 +4,8 @@ import { parseProject, ProjectError } from '../project/storage.js';
 
 const messages = {
   title:['My Projects','我的项目'],
+  features:['Features','功能'], boards:['Boards','开发板'],
+  guide:['Guide','使用指南'], examples:['Examples','示例'], openEditor:['Open editor','打开编辑器'],
   subtitle:['Create, organize and open projects saved in this browser.','创建、管理并打开保存在当前浏览器中的项目。'],
   new:['+ New project','＋ 新建项目'], import:['Import project','导入项目'],
   search:['Search projects','搜索项目'], emptyTitle:['No projects yet','还没有项目'],
@@ -26,8 +28,6 @@ const messages = {
 let language = 'en';
 try {
   if (localStorage.getItem('pyblocks.language') === 'zh-CN') language = 'zh-CN';
-  const theme = localStorage.getItem('pyblocks.theme');
-  if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
 } catch {}
 const t = key => messages[key]?.[language === 'zh-CN' ? 1 : 0] ?? key;
 const $ = id => document.getElementById(id);
