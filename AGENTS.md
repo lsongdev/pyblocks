@@ -55,6 +55,7 @@ When redesigning a shared library, prefer the clearest context-aware public API 
 - Keep `src/main.js` as the editor entry point. Register blocks in `src/blocks/index.js`; keep DOM behavior and toolbox presentation in `src/editor/`.
 - Keep block definitions and their corresponding Python generators together by capability in `src/blocks/hardware/`, board APIs in `src/blocks/boards/`, and reusable block definitions in `src/blocks/shared/`.
 - Put shared Python generation infrastructure (identifier allocation, validation errors, callback generation) in `src/python/`. Hardware blocks must not import other block modules just to access shared helpers.
+- Keep library source readers (package index client, archive reading) in `src/libraries/`; library path rules stay in `src/project/libraries.js`.
 - Keep device communication in `src/device/`, firmware installation in `src/firmware/`, project serialization/storage in `src/project/`, translations in `src/i18n/`, and styles in `src/styles/`.
 - Preserve legal Unicode variable/function names across scripts and their original spelling. Repair invalid characters and invalid starts only as needed; use a readable fallback last. Protect keywords, generated/internal names, imports, and normalized-name collisions, keeping declarations and references consistent without changing saved names or IDs.
 

@@ -36,17 +36,37 @@ const variable = name => ({name,id:name});
 const oledDriver = () => ({type:'display_ssd1306_driver'});
 const tftDriver = () => ({type:'display_st7735_driver'});
 
-test('Display toolbox has two direct driver initializers and shared drawing blocks', () => {
+test('Display toolbox includes framebuffer and TM1637 blocks', () => {
   const display = createToolbox().contents.find(category => category.name === 'Display');
   assert.deepEqual(display.contents.filter(block => block.type).map(block => block.type), [
     'display_ssd1306_driver', 'display_st7735_driver',
     'display_ssd1306_init', 'display_st7735_init',
     'framebuf_create', 'framebuf_format',
     'display_text', 'display_pixel', 'display_fill', 'display_show',
+    'display_tm1637_init', 'display_tm1637_numbers', 'display_tm1637_number',
+    'display_tm1637_text', 'display_tm1637_brightness',
   ]);
   for (const old of ['display_setup','display_oled_config','display_st7735_config','matrixbit_display_config','xiaomiao_display_config']) {
     assert.equal(Blockly.Blocks[old], undefined);
   }
+});
+
+test('TM1637 blocks call the upstream driver with selected pins and native arguments', () => {
+  const display = variable('clock');
+  const block = draw('display_tm1637_init', display, { CLK:number(33), DIO:number(32) });
+  const code = generate(block,
+    draw('display_tm1637_numbers', display, { LEFT:number(12), RIGHT:number(34) }),
+    draw('display_tm1637_number', display, { VALUE:number(-123) }),
+    draw('display_tm1637_text', display, { TEXT:text('HELP') }),
+    draw('display_tm1637_brightness', display, { BRIGHTNESS:number(0) }));
+  assert.match(code, /from tm1637 import TM1637 as _DisplayTM1637/);
+  assert.ok(code.includes('clock = _DisplayTM1637(clk=_display_pin(33), dio=_display_pin(32))'));
+  assert.ok(code.includes('clock.numbers(12, 34, colon=True)'));
+  assert.ok(code.includes('clock.number(-123)'));
+  assert.match(code, /clock\.show\(['"]HELP['"], colon=False\)/);
+  assert.ok(code.includes('clock.brightness(0)'));
+  assert.ok(generate({ ...block, inputs: { ...block.inputs, BRIGHTNESS: number(0) } }).includes('brightness=0'));
+  compile(code);
 });
 
 test('OLED initialization only emits its constructor, without driver or implicit drawing', () => {

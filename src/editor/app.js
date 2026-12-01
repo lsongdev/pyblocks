@@ -79,6 +79,7 @@ function syncToolboxPanels() {
   const selected = toolbox.getSelectedItem()?.getId();
   filesPanel.hidden = selected !== 'files';
   librariesPanel.hidden = selected !== 'libraries';
+  if (selected === 'libraries') libraryPanel.show();
   const container = filesPanel.parentElement;
   container.style.setProperty('--toolbox-width', `${toolbox.getWidth()}px`);
   const flyoutBackground = workspace.getInjectionDiv().querySelector('.blocklyFlyoutBackground');
@@ -130,6 +131,7 @@ function captureProject() {
     Blockly.serialization.workspaces.save(workspace),
     codePanel.manualCode,
     libraryPanel.files,
+    libraryPanel.dependencies,
   );
 }
 
@@ -137,7 +139,7 @@ function applyProject(project, validate = true) {
   const previous = captureProject();
   const load = (candidate) => {
     Blockly.serialization.workspaces.load(candidate.workspace, workspace);
-    libraryPanel.setFiles(candidate.libraries);
+    libraryPanel.load(candidate.libraries, candidate.dependencies);
     codePanel.load(candidate.manualCode);
     devicePanel.render();
   };

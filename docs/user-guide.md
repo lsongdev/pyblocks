@@ -271,6 +271,10 @@ Installation replaces existing programs and files. Program uploads write `main.p
 
 Each lesson link opens a project file in the repository. Download its raw `.blockly.json` file, then select it with **Import**. Do not save the GitHub HTML page as the project.
 
+**Libraries** attach Python modules to the project: add a package from the official micropython.org index, or upload a `.py` file or `.zip` archive and confirm the destination paths (folders such as `umqtt/simple.py` are kept). Libraries are written under the board library directory (for example `/lib`) before `main.py` on every upload; boards without directories accept only top-level modules. Some modules may already be built into your firmware. The top of the panel shows each added dependency with its version or Local label and file count. Expand it to see its paths. Use Remove beside the dependency or its package-list entry. Files shared with another dependency stay in the project.
+
+For a **TM1637 four-digit display**, add `tm1637` in **Libraries**, then use **Display → TM1637** to initialize a display and show two pairs of digits with the center colon. Use two output-capable GPIOs. On Matrix:bit, P0 and P1 correspond to GPIO33 and GPIO32, respectively. The standard driver uses `machine.Pin` and requires compatible MicroPython firmware.
+
 **Export** backs up blocks and attached libraries; **download** exports only the current Python code. Projects are automatically saved in IndexedDB under the editor URL's ID. Edit the project name in the header or open My Projects to manage them. Exported files are the portable backup. Import replaces the current workspace.
 
 Keep Code as generated for these activities. Manual edits are preserved separately and can be replaced using **Use generated code**. Credentials entered in future network projects are included in exports; remove them before sharing classroom work.

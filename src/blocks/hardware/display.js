@@ -15,6 +15,12 @@ const number = name => ({ type: 'input_value', name, check: 'Number' });
 const value = (block, generator, name, fallback) =>
   generator.valueToCode(block, name, Order.NONE) || fallback;
 
+const tm1637Variable = () => ({ ...displayVariableField(), variable: 'tm1637_display' });
+const colonField = enabled => ({
+  type: 'field_checkbox', name: 'COLON', checked: enabled,
+});
+pythonGenerator.addReservedWords('_DisplayTM1637');
+
 const rotationField = {
   type: 'field_dropdown', name: 'ROTATION', options: [
     [blockMessage('displayLandscape'), '1'],
@@ -25,6 +31,31 @@ const rotationField = {
 };
 
 common.defineBlocksWithJsonArray([
+  {
+    type: 'display_tm1637_init', message0: blockMessage('tm1637Init'),
+    args0: [tm1637Variable(), number('CLK'), number('DIO'), number('BRIGHTNESS')],
+    tooltip: blockMessage('tm1637InitHint'), ...statement,
+  },
+  {
+    type: 'display_tm1637_number', message0: blockMessage('tm1637Number'),
+    args0: [tm1637Variable(), number('VALUE')],
+    tooltip: blockMessage('tm1637NumberHint'), ...statement,
+  },
+  {
+    type: 'display_tm1637_numbers', message0: blockMessage('tm1637Numbers'),
+    args0: [tm1637Variable(), number('LEFT'), number('RIGHT'), colonField(true)],
+    tooltip: blockMessage('tm1637NumbersHint'), inputsInline: true, ...statement,
+  },
+  {
+    type: 'display_tm1637_text', message0: blockMessage('tm1637Text'),
+    args0: [tm1637Variable(), { type: 'input_value', name: 'TEXT', check: 'String' }, colonField(false)],
+    tooltip: blockMessage('tm1637TextHint'), inputsInline: true, ...statement,
+  },
+  {
+    type: 'display_tm1637_brightness', message0: blockMessage('tm1637Brightness'),
+    args0: [tm1637Variable(), number('BRIGHTNESS')],
+    tooltip: blockMessage('tm1637BrightnessHint'), ...statement,
+  },
   { type: 'framebuf_create', message0: blockMessage('framebufCreate'),
     args0: [displayVariableField(), { type: 'input_value', name: 'BUFFER' }, number('WIDTH'), number('HEIGHT')],
     message1: blockMessage('framebufOptions'), args1: [number('FORMAT'), number('STRIDE')],
@@ -90,7 +121,30 @@ common.defineBlocksWithJsonArray([
   },
 ]);
 
+const tm1637Colon = block => block.getFieldValue('COLON') === 'TRUE' ? 'True' : 'False';
+
 Object.assign(pythonGenerator.forBlock, {
+  display_tm1637_init: (block, generator) => {
+    const clk = requiredValue(block, generator, 'CLK', Order.NONE, 'CLK GPIO');
+    const dio = requiredValue(block, generator, 'DIO', Order.NONE, 'DIO GPIO');
+    const brightness = generator.valueToCode(block, 'BRIGHTNESS', Order.NONE);
+    generator.definitions_.import_display_pin = 'from machine import Pin as _display_pin';
+    generator.definitions_.import_display_tm1637 = 'from tm1637 import TM1637 as _DisplayTM1637';
+    const args = [`clk=_display_pin(${clk})`, `dio=_display_pin(${dio})`];
+    if (brightness) args.push(`brightness=${brightness}`);
+    return `${displayName(block, generator)} = _DisplayTM1637(${args.join(', ')})\n`;
+  },
+  display_tm1637_number: (block, generator) =>
+    `${displayName(block, generator)}.number(${value(block, generator, 'VALUE', '0')})\n`,
+  display_tm1637_numbers: (block, generator) => {
+    const left = value(block, generator, 'LEFT', '0');
+    const right = value(block, generator, 'RIGHT', '0');
+    return `${displayName(block, generator)}.numbers(${left}, ${right}, colon=${tm1637Colon(block)})\n`;
+  },
+  display_tm1637_text: (block, generator) =>
+    `${displayName(block, generator)}.show(${value(block, generator, 'TEXT', "''")}, colon=${tm1637Colon(block)})\n`,
+  display_tm1637_brightness: (block, generator) =>
+    `${displayName(block, generator)}.brightness(${value(block, generator, 'BRIGHTNESS', '7')})\n`,
   framebuf_create: (block, generator) => {
     const buffer = requiredValue(block, generator, 'BUFFER', Order.NONE, t('framebufBuffer'));
     const width = requiredValue(block, generator, 'WIDTH', Order.NONE, t('framebufWidth'));

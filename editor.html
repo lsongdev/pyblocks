@@ -54,12 +54,20 @@
             <ul id="device-file-list"></ul>
           </section>
           <section id="libraries-panel" class="toolbox-panel" aria-labelledby="libraries-title" hidden>
-            <h3 id="libraries-title" data-i18n="libraries">Libraries</h3>
-            <p data-i18n="librariesNote">Python modules saved with this project and uploaded when you flash.</p>
-            <button id="add-library" type="button" data-i18n="addLibrary">Add .py File</button>
-            <input id="library-file" type="file" accept=".py" hidden>
-            <p id="libraries-status" role="status"></p>
+            <div class="libraries-heading">
+              <h3 id="libraries-title" data-i18n="libraries">Libraries</h3>
+              <button id="add-library" type="button" data-i18n="addLibrary">Upload .py or .zip</button>
+            </div>
             <ul id="library-list"></ul>
+            <p data-i18n="librariesNote">Python modules saved with this project and uploaded when you flash.</p>
+            <input id="library-file" type="file" accept=".py,.zip,application/zip" hidden>
+            <p id="libraries-status" role="status"></p>
+            <h4 data-i18n="libraryIndexTitle">MicroPython packages</h4>
+            <p class="library-index-note" data-i18n="libraryIndexNote">Source packages from micropython.org and selected upstream projects. Your firmware may already include some of these modules.</p>
+            <input id="library-search" type="search" data-i18n-aria="librarySearch" aria-label="Search packages" autocomplete="off">
+            <p id="library-index-status" role="status"></p>
+            <button id="library-index-retry" type="button" data-i18n="libraryIndexRetry" hidden>Retry</button>
+            <ul id="library-index"></ul>
           </section>
         </div>
       </section>
@@ -152,6 +160,23 @@
           </div>
         </div>
       </div>
+    </dialog>
+    <dialog id="library-import-dialog" aria-labelledby="library-import-title">
+      <form method="dialog">
+        <h2 id="library-import-title" data-i18n="libraryImportTitle">Add library files</h2>
+        <p id="library-import-source"></p>
+        <div id="library-import-root-field">
+          <label for="library-import-root" data-i18n="libraryImportRoot">Library root in archive</label>
+          <select id="library-import-root"></select>
+        </div>
+        <p class="firmware-hint" data-i18n="libraryImportHint">Paths are relative to the board library directory, such as /lib. Keep package folders so imports work.</p>
+        <ul id="library-import-files"></ul>
+        <p id="library-import-error" class="library-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button value="cancel" data-i18n="libraryImportCancel">Cancel</button>
+          <button id="library-import-confirm" class="primary" value="confirm" data-i18n="libraryImportConfirm">Add to project</button>
+        </div>
+      </form>
     </dialog>
     <dialog id="firmware-dialog" aria-labelledby="firmware-title">
       <h2 id="firmware-title" data-i18n="firmwareTitle">Install MicroPython firmware</h2>

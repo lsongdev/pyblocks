@@ -1,6 +1,23 @@
 # Project Python dependencies
 
-Status: design agreed 2026-11-30, revised to preserve package directory layouts; implementation pending. This document supersedes the earlier proposed in-browser library source editing workflow in [Reuse](reuse.md).
+Status: design agreed 2026-11-30. Revised 2026-12-01: the package list uses the official MicroPython index instead of a PyBlocks-curated catalogue, and local upload accepts ZIP archives. Implemented: nested library paths, local .py/.zip upload with path confirmation, the micropython.org package list and nested deployment. Pending: URL import. This document supersedes the earlier proposed in-browser library source editing workflow in [Reuse](reuse.md).
+
+### Implementation summary (2026-12-01)
+
+- Paths and conflicts: `src/project/libraries.js` (validation, batch planning, UTF-8 decoding). Project format v1 is unchanged; `name` is the relative path. Projects whose libraries include `main.py`/`boot.py` at the library root or invalid paths are now rejected on load, without migration.
+- Package list: `src/libraries/micropython-index.js` reads `https://micropython.org/pi/v2/index.json` (CORS `*`, 129 packages on 2026-12-01) and `package/py/<name>/<version>.json`, downloads content-addressed files from `file/<hash[:2]>/<hash>` and verifies each SHA-256 prefix. The index already flattens `require()` into each package's file list; a package that declares remote `deps` is rejected rather than resolved. All 129 packages (249 files) passed path validation. Only the `py` source variant is used, never `.mpy`. Descriptions are upstream English text, and about two thirds are empty.
+- The editor reads the curated package list from `src/libraries/curated-packages.json`. The list includes TM1637 from [mcauser/micropython-tm1637](https://github.com/mcauser/micropython-tm1637). PyBlocks pins the upstream commit and checks the downloaded Python file against its SHA-256. The source contains its MIT notice and is stored in the project after installation.
+- ZIP: `src/libraries/zip.js` reads stored/deflated entries with native `DecompressionStream`, enforces declared sizes and CRC-32, and rejects encryption and ZIP64. `src/libraries/archive.js` suggests a root (dropping a non-identifier wrapper such as `repo-main/`) and pre-selects files outside `tests/`, `examples/`, `docs/`. The user confirms the root and each destination path.
+- Limits: 256 KB per file, 1 MB per addition, 8 MB per local archive.
+- Deployment: `deployProgram` in `src/device/micropython.js` creates parent directories under the library directory and rejects nested paths on flat filesystems before writing anything.
+
+## Dependency groups
+
+Project format v1 stores optional `dependencies` alongside `libraries`. Each dependency records `source` (`micropython`, `curated`, or `local`), its display `name`, the downloaded `version` for indexed and curated packages, and the library paths in `files`. Local imports use the original ZIP or Python filename. Older snapshots without group records show their files in a single expandable group. Adding the original package associates matching files with the named dependency.
+
+The Libraries panel expands each dependency to show its files. Removing a dependency keeps files referenced by other groups. If a confirmed import overwrites a package file, that package no longer represents its downloaded version. Its remaining files are kept, and any unshared files appear in the expandable group. Deployment still reads the Python source directly from `libraries`.
+
+The original proposal below describes the earlier catalogue and file-by-file UI.
 
 ## Goal
 

@@ -1,0 +1,17 @@
+[
+  {
+    "source": "curated",
+    "name": "tm1637",
+    "version": "1.3.0",
+    "homepage": "https://github.com/mcauser/micropython-tm1637",
+    "license": "MIT",
+    "description": "Driver for TM1637 four-digit LED displays with CLK and DIO.",
+    "files": [
+      {
+        "path": "tm1637.py",
+        "url": "https://raw.githubusercontent.com/mcauser/micropython-tm1637/cc9ecc642787b0c8afcb318a52865b855b4f0e5f/tm1637.py",
+        "sha256": "c02419e86e7ba301ac62947ab0b6e8ad1460c267a49ba4215300538a5f233e8c"
+      }
+    ]
+  }
+]

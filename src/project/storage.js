@@ -1,3 +1,5 @@
+import { validateDependencies, validateLibraries } from './libraries.js';
+
 const format = 'pyblocks';
 const version = 1;
 
@@ -8,12 +10,8 @@ export class ProjectError extends Error {
   }
 }
 
-export function isLibraryFilename(name) {
-  return typeof name === 'string' && /^[A-Za-z_][A-Za-z0-9_]*\.py$/.test(name);
-}
-
-export function createProject(workspace, manualCode = null, libraries = []) {
-  return { format, version, workspace, manualCode, libraries };
+export function createProject(workspace, manualCode = null, libraries = [], dependencies = []) {
+  return { format, version, workspace, manualCode, libraries, dependencies };
 }
 
 export function parseProject(text) {
@@ -25,7 +23,7 @@ export function parseProject(text) {
   }
   if (project?.format !== format) throw new ProjectError('projectInvalid');
   if (project.version !== version) throw new ProjectError('projectUnsupported');
-  const { workspace, manualCode, libraries = [] } = project;
+  const { workspace, manualCode, libraries = [], dependencies = [] } = project;
   if (!workspace || typeof workspace !== 'object' || Array.isArray(workspace) ||
       (manualCode !== null && typeof manualCode !== 'string')) {
     throw new ProjectError('projectInvalid');
@@ -33,10 +31,11 @@ export function parseProject(text) {
   if ('blocks' in workspace && (!workspace.blocks || !Array.isArray(workspace.blocks.blocks))) {
     throw new ProjectError('projectInvalid');
   }
-  if (!Array.isArray(libraries) ||
-      libraries.some(file => !isLibraryFilename(file?.name) || typeof file.source !== 'string') ||
-      new Set(libraries.map(file => file.name.toLowerCase())).size !== libraries.length) {
+  try {
+    validateLibraries(libraries);
+    validateDependencies(dependencies, libraries);
+  } catch {
     throw new ProjectError('projectInvalid');
   }
-  return createProject(workspace, manualCode, libraries);
+  return createProject(workspace, manualCode, libraries, dependencies);
 }

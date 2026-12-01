@@ -1,6 +1,6 @@
 import { CollapsibleToolboxCategory, registry, Toolbox, ToolboxCategory } from 'blockly/core';
 import {
-  faCode, faCalculator, faCodeBranch, faCube, faEquals, faFont, faListUl, faMicrochip, faRotateRight, faDisplay, faWifi, faPlug, faHandPointer, faClock, faFolderOpen, faWaveSquare, faLightbulb, faVolumeHigh, faMicrophone, faRightLeft,
+  faBook, faCode, faCalculator, faCodeBranch, faCube, faEquals, faFont, faListUl, faMicrochip, faRotateRight, faDisplay, faWifi, faPlug, faHandPointer, faClock, faFolderOpen, faWaveSquare, faLightbulb, faVolumeHigh, faMicrophone, faRightLeft,
 } from '@fortawesome/free-solid-svg-icons';
 import { t } from '../i18n/index.js';
 
@@ -189,6 +189,12 @@ export function createToolbox() {
         { type: 'display_pixel', inputs: { X: numberInput(0), Y: numberInput(0), COLOR: numberInput(65535) } },
         { type: 'display_fill', inputs: { COLOR: numberInput(0) } },
         'display_show',
+        { kind: 'label', text: t('displayTm1637') },
+        { type: 'display_tm1637_init', inputs: { BRIGHTNESS: numberInput(7) } },
+        { type: 'display_tm1637_numbers', inputs: { LEFT: numberInput(12), RIGHT: numberInput(34) } },
+        { type: 'display_tm1637_number', inputs: { VALUE: numberInput(1234) } },
+        { type: 'display_tm1637_text', inputs: { TEXT: textInput('HELP') } },
+        { type: 'display_tm1637_brightness', inputs: { BRIGHTNESS: numberInput(3) } },
       ]),
       category(t('pins'), '#29806c', faPlug, [
         { type: 'adc_read_pin', inputs: { PIN: numberInput(0) } },
@@ -322,7 +328,14 @@ export function createToolbox() {
         colour: '#65528e',
         contents: [],
       },
-      // Keep the library panel unavailable until its workflow is ready.
+      {
+        kind: 'iconCategory',
+        toolboxitemid: 'libraries',
+        name: t('libraries'),
+        icon: faBook,
+        colour: '#65528e',
+        contents: [],
+      },
 
       category('Pico', '#338060', faMicrochip, [
         { kind: 'label', text: 'LED' },
