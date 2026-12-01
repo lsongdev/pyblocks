@@ -60,12 +60,19 @@ test('hardware SPI creates native bus with explicit mode and optional pins', () 
 });
 
 test('Pin object creation, initial value, reads and writes reuse the object', () => {
-  const out={type:'gpio_pin_create',fields:{MODE:'OUT',PULL:'KEEP'},inputs:{PIN:num(5),VALUE:num(1)}};
-  const code=generate(assign('cs',out),{type:'gpio_pin_write',inputs:{OBJECT:ref('cs'),VALUE:num(0)}},assign('level',{type:'gpio_pin_read',inputs:{OBJECT:ref('cs')}}));
+  const out={type:'gpio_pin_create',fields:{VAR:{name:'cs',id:'cs'},MODE:'OUT',PULL:'KEEP'},inputs:{PIN:num(5),VALUE:num(1)}};
+  const code=generate(out,{type:'gpio_pin_write',fields:{VAR:{name:'cs',id:'cs'}},inputs:{VALUE:num(0)}},assign('level',{type:'gpio_pin_read',inputs:{OBJECT:ref('cs')}}));
   assert.match(code,/cs = _gpio_pin\(5, _gpio_pin\.OUT, value=1\)/);
+  const workspace = new Blockly.Workspace();
+  try {
+    const write = workspace.newBlock('gpio_pin_write');
+    assert.ok(write.previousConnection && write.nextConnection);
+    assert.ok(write.getField('VAR') instanceof Blockly.FieldVariable);
+    assert.equal(write.getInputsInline(), true);
+  } finally { workspace.dispose(); }
   assert.match(code,/^cs\.value\(0\)$/m);
   assert.match(code,/^level = cs\.value\(\)$/m);
-  assert.match(generate(assign('p',{type:'gpio_pin_create',fields:{MODE:'IN',PULL:'UP'},inputs:{PIN:num(22)}})),/_gpio_pin\(22, _gpio_pin\.IN, pull=_gpio_pin\.PULL_UP\)/);
+  assert.match(generate({type:'gpio_pin_create',fields:{VAR:{name:'pin22',id:'pin22'},MODE:'IN',PULL:'UP'},inputs:{PIN:num(22)}}),/_gpio_pin\(22, _gpio_pin\.IN, pull=_gpio_pin\.PULL_UP\)/);
 });
 
 test('I2C raw writes preserve the passed buffer and vector without conversion', () => {

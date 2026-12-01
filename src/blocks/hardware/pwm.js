@@ -1,23 +1,25 @@
 import { common } from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
-import { blockMessage, t } from '../../i18n/index.js';
-import { PythonBlockError } from '../../python/errors.js';
+import { blockMessage } from '../../i18n/index.js';
+import '../../editor/io-variables.js';
 
 const input = (name, check = 'Number') => ({ type: 'input_value', name, check });
 const pin = input('PIN', ['Number', 'String']);
-const pwm = input('PWM', 'PWM');
+const pwmPin = input('PIN', ['Number', 'String', 'Pin']);
+const pwm = { type: 'field_variable', name: 'VAR', variable: 'pwm0' };
+const result = variable => ({ type: 'field_variable', name: 'RESULT', variable });
 const statement = { previousStatement: null, nextStatement: null, inputsInline: true, };
 const servo = { type: 'field_variable', name: 'VAR', variable: 'servo' };
 const buzzer = { type: 'field_variable', name: 'VAR', variable: 'buzzer' };
 const dutyMode = { type: 'field_dropdown', name: 'DUTY_MODE', options: [
   [blockMessage('pwmDutyRatio'), 'duty_u16'], [blockMessage('pwmPulseWidth'), 'duty_ns'],
 ] };
-const variable = (block, generator) => generator.getVariableName(block.getFieldValue('VAR'));
+const variable = (block, generator, field = 'VAR') => generator.getVariableName(block.getFieldValue(field));
 
 common.defineBlocksWithJsonArray([
   { type: 'servo_create', message0: blockMessage('servoCreate'), args0: [servo, pin], message1: blockMessage('servoRange'), args1: [input('MIN'), input('MAX')], message2: blockMessage('servoCalibration'), args2: [input('MAX_ANGLE'), input('NEUTRAL')], tooltip: blockMessage('servoHint'), ...statement, colour: 155 },
   { type: 'servo_angle', message0: blockMessage('servoAngle'), args0: [servo, input('ANGLE')], tooltip: blockMessage('servoAngleHint'), ...statement, colour: 155 },
-  { type: 'servo_target', message0: blockMessage('servoTarget'), args0: [servo], output: 'Number', tooltip: blockMessage('servoTargetHint'), colour: 155 },
+  { type: 'servo_target', message0: blockMessage('servoTarget'), args0: [servo, result('target_angle')], ...statement, tooltip: blockMessage('servoTargetHint'), colour: 155 },
   { type: 'servo_pulse', message0: blockMessage('servoPulse'), args0: [servo, input('PULSE')], tooltip: blockMessage('servoPulseHint'), ...statement, colour: 155 },
   { type: 'servo_release', message0: blockMessage('servoRelease'), args0: [servo], tooltip: blockMessage('servoReleaseHint'), ...statement, colour: 155 },
   { type: 'servo_speed', message0: blockMessage('servoSpeed'), args0: [servo, input('SPEED')], tooltip: blockMessage('servoSpeedHint'), ...statement, colour: 155 },
@@ -26,26 +28,21 @@ common.defineBlocksWithJsonArray([
   { type: 'buzzer_play', message0: blockMessage('buzzerPlay'), args0: [buzzer, input('FREQ')], tooltip: blockMessage('buzzerPlayHint'), ...statement, colour: 155 },
   { type: 'buzzer_stop', message0: blockMessage('buzzerStop'), args0: [buzzer], tooltip: blockMessage('buzzerStopHint'), ...statement, colour: 155 },
   { type: 'buzzer_release', message0: blockMessage('buzzerRelease'), args0: [buzzer], ...statement, colour: 155 },
-  { type: 'pwm_create', message0: blockMessage('pwmCreate'), args0: [pin, input('FREQ'), dutyMode, input('DUTY')], message1: blockMessage('pwmInvert'), args1: [{ type: 'field_checkbox', name: 'INVERT', checked: false }], tooltip: blockMessage('pwmConfigHint'), output: 'PWM', colour: 155 },
+  { type: 'pwm_create', message0: blockMessage('pwmCreate'), args0: [pwm, pwmPin, input('FREQ'), dutyMode, input('DUTY')], message1: blockMessage('pwmInvert'), args1: [{ type: 'field_checkbox', name: 'INVERT', checked: false }], tooltip: blockMessage('pwmConfigHint'), extensions: ['suggest_io_variable'], ...statement, colour: 155 },
   { type: 'pwm_init', message0: blockMessage('pwmInit'), args0: [pwm, input('FREQ'), dutyMode, input('DUTY')], tooltip: blockMessage('pwmInitHint'), ...statement, colour: 155 },
   { type: 'pwm_frequency', message0: blockMessage('pwmFrequency'), args0: [pwm, input('FREQ')], ...statement, colour: 155 },
-  { type: 'pwm_get_frequency', message0: blockMessage('pwmGetFrequency'), args0: [pwm], output: 'Number', colour: 155 },
+  { type: 'pwm_get_frequency', message0: blockMessage('pwmGetFrequency'), args0: [pwm, result('frequency')], ...statement, colour: 155 },
   { type: 'pwm_duty', message0: blockMessage('pwmDuty'), tooltip: blockMessage('pwmDutyHint'), args0: [pwm, input('DUTY')], ...statement, colour: 155 },
-  { type: 'pwm_get_duty', message0: blockMessage('pwmGetDuty'), tooltip: blockMessage('pwmDutyHint'), args0: [pwm], output: 'Number', colour: 155 },
+  { type: 'pwm_get_duty', message0: blockMessage('pwmGetDuty'), tooltip: blockMessage('pwmDutyHint'), args0: [pwm, result('duty')], ...statement, colour: 155 },
   { type: 'pwm_duty_ns', message0: blockMessage('pwmDutyNs'), tooltip: blockMessage('pwmPulseHint'), args0: [pwm, input('DUTY')], ...statement, colour: 155 },
-  { type: 'pwm_get_duty_ns', message0: blockMessage('pwmGetDutyNs'), tooltip: blockMessage('pwmPulseHint'), args0: [pwm], output: 'Number', colour: 155 },
+  { type: 'pwm_get_duty_ns', message0: blockMessage('pwmGetDutyNs'), tooltip: blockMessage('pwmPulseHint'), args0: [pwm, result('pulse_width')], ...statement, colour: 155 },
   { type: 'pwm_stop', message0: blockMessage('pwmStop'), args0: [pwm], ...statement, colour: 155 },
 ]);
 
-pythonGenerator.addReservedWords('_output_pin,_output_pwm,_Buzzer,_Servo');
+pythonGenerator.addReservedWords('_output_pin,_output_pwm,_pwm_pin,_Buzzer,_Servo,isinstance');
 
 const value = (block, generator, name, fallback = '0') =>
   generator.valueToCode(block, name, Order.NONE) || fallback;
-function receiver(block, generator, name) {
-  const code = generator.valueToCode(block, name, Order.MEMBER);
-  if (!code) throw new PythonBlockError(t('requiredExpression', 'PWM'));
-  return code;
-}
 
 function prepareBuzzer(generator) {
   generator.definitions_.import_output_pin = 'from machine import Pin as _output_pin';
@@ -157,7 +154,7 @@ Object.assign(pythonGenerator.forBlock, {
     return `${variable(block, generator)}.angle(${value(block, generator, 'ANGLE', '90')})\n`;
   },
   servo_target(block, generator) {
-    return [`${variable(block, generator)}.target_angle()`, Order.FUNCTION_CALL];
+    return `${variable(block, generator, 'RESULT')} = ${variable(block, generator)}.target_angle()\n`;
   },
   servo_pulse(block, generator) {
     return `${variable(block, generator)}.pulse(${value(block, generator, 'PULSE', '1500')})\n`;
@@ -187,37 +184,39 @@ Object.assign(pythonGenerator.forBlock, {
   pwm_create(block, generator) {
     generator.definitions_.import_output_pin = 'from machine import Pin as _output_pin';
     generator.definitions_.import_output_pwm = 'from machine import PWM as _output_pwm';
-    const gpio = value(block, generator, 'PIN');
-    const args = [`_output_pin(${gpio})`, ...pwmOptions(block, generator)];
+    generator.definitions_.pwm_pin = `def _pwm_pin(pin):
+    return pin if isinstance(pin, _output_pin) else _output_pin(pin)`;
+    const pin = value(block, generator, 'PIN');
+    const args = [`_pwm_pin(${pin})`, ...pwmOptions(block, generator)];
     if (block.getFieldValue('INVERT') === 'TRUE') args.push('invert=True');
-    return [`_output_pwm(${args.join(', ')})`, Order.FUNCTION_CALL];
+    return `${variable(block, generator)} = _output_pwm(${args.join(', ')})\n`;
   },
   pwm_init(block, generator) {
-    const channel = receiver(block, generator, 'PWM');
+    const channel = variable(block, generator);
     return `${channel}.init(${pwmOptions(block, generator).join(', ')})\n`;
   },
   pwm_frequency(block, generator) {
-    const channel = receiver(block, generator, 'PWM');
+    const channel = variable(block, generator);
     return `${channel}.freq(${value(block, generator, 'FREQ', '440')})\n`;
   },
   pwm_get_frequency(block, generator) {
-    return [`${receiver(block, generator, 'PWM')}.freq()`, Order.FUNCTION_CALL];
+    return `${variable(block, generator, 'RESULT')} = ${variable(block, generator)}.freq()\n`;
   },
   pwm_duty(block, generator) {
-    const channel = receiver(block, generator, 'PWM');
+    const channel = variable(block, generator);
     return `${channel}.duty_u16(${value(block, generator, 'DUTY')})\n`;
   },
   pwm_get_duty(block, generator) {
-    return [`${receiver(block, generator, 'PWM')}.duty_u16()`, Order.FUNCTION_CALL];
+    return `${variable(block, generator, 'RESULT')} = ${variable(block, generator)}.duty_u16()\n`;
   },
   pwm_duty_ns(block, generator) {
-    return `${receiver(block, generator, 'PWM')}.duty_ns(${value(block, generator, 'DUTY')})\n`;
+    return `${variable(block, generator)}.duty_ns(${value(block, generator, 'DUTY')})\n`;
   },
   pwm_get_duty_ns(block, generator) {
-    return [`${receiver(block, generator, 'PWM')}.duty_ns()`, Order.FUNCTION_CALL];
+    return `${variable(block, generator, 'RESULT')} = ${variable(block, generator)}.duty_ns()\n`;
   },
   pwm_stop(block, generator) {
-    const channel = receiver(block, generator, 'PWM');
+    const channel = variable(block, generator);
     return `${channel}.deinit()\n`;
   },
 });

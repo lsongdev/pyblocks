@@ -46,6 +46,7 @@ test('servo objects preserve configuration and independent instances and release
     servo('servo_angle','wrist',{ANGLE:number(135)}),
     servo('servo_angle','arm',{ANGLE:number(180)}),
     servo('servo_pulse','arm',{PULSE:number(1500)}),
+    {type:'servo_target',fields:{VAR:{name:'arm',id:'arm'},RESULT:{name:'target',id:'target'}}},
     servo('servo_release','arm'),
     servo('servo_release','arm'),
   ];
@@ -57,7 +58,7 @@ test('servo objects preserve configuration and independent instances and release
 assert trace[:4]==[('init',18,50,0),('init',19,50,0),(18,500000),(19,1500000)],trace
 assert not any(x[0]=='wait' for x in trace),trace
 assert trace[-4:]==[(18,2500000),(18,1500000),('duty',18,0),('release',18)],trace
-assert arm.target_angle()==90 and wrist.target_angle()==135
+assert target==arm.target_angle()==90 and wrist.target_angle()==135
 try: arm.angle(0)
 except RuntimeError: pass
 else: raise AssertionError('released servo reused')

@@ -204,7 +204,7 @@ export function createToolbox() {
         { type: 'gpio_on_edge', inputs: { PIN: numberInput(0) } },
         { type: 'gpio_time_pulse_us', fields: { LEVEL: '1' }, inputs: { PIN: numberInput(26), TIMEOUT: numberInput(30000) } },
         { kind: 'label', text: t('gpioObjects') },
-        { type: 'gpio_pin_create', fields: { MODE: 'OUT' }, inputs: { PIN: numberInput(5) } },
+        { type: 'gpio_pin_create', fields: { MODE: 'OUT' }, inputs: { PIN: numberInput(0) } },
         'gpio_pin_read', { type: 'gpio_pin_write', inputs: { VALUE: numberInput(1) } },
         { kind: 'label', text: t('rotaryEncoder') },
         { type: 'encoder_create', inputs: { CLK: numberInput(32), DT: numberInput(33) } },

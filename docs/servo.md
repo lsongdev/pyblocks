@@ -14,7 +14,7 @@ arm.angle(0)
 arm.deinit()
 ```
 
-Creation allocates PWM but sends no target until the first angle or pulse command. `angle(degrees)` clamps to the configured range; `pulse(us)` is restricted to the calibrated endpoints and updates the target estimate. `target_angle()` reports the angle corresponding to the last commanded pulse (None initially), never measured shaft position. It is meaningful only for a positional servo. The driver has no motion timing, interpolation, or scheduler. Actual motion depends on mechanics, load and the servo's speed.
+Creation allocates PWM but sends no target until the first angle or pulse command. `angle(degrees)` clamps to the configured range; `pulse(us)` is restricted to the calibrated endpoints and updates the target estimate. `target_angle()` reports the angle corresponding to the last commanded pulse (None initially), never measured shaft position. The target-angle block stores this result in the selected variable. It is meaningful only for a positional servo. The driver has no motion timing, interpolation, or scheduler. Actual motion depends on mechanics, load and the servo's speed.
 
 Gradual motion is an application policy composed of ordinary loop, angle and wait blocks, for example:
 

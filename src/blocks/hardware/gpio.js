@@ -4,9 +4,11 @@ import { blockMessage } from '../../i18n/index.js';
 import { requiredValue, memberReceiver } from '../../python/expressions.js';
 import { t } from '../../i18n/index.js';
 import { eventHandler } from '../../python/events.js';
+import '../../editor/io-variables.js';
 
 const colour = 155;
 const pin = { type: 'input_value', name: 'PIN', check: ['Number', 'String'] };
+const pinVariable = { type: 'field_variable', name: 'VAR', variable: 'pin0' };
 const level = {
   type: 'field_dropdown',
   name: 'LEVEL',
@@ -29,12 +31,12 @@ const irqTriggers = {
 
 common.defineBlocksWithJsonArray([
   { type: 'gpio_time_pulse_us', message0: blockMessage('gpioTimePulse'), args0: [pin, level, { type: 'input_value', name: 'TIMEOUT', check: 'Number' }], output: 'Number', colour, tooltip: blockMessage('gpioTimePulseHint'), inputsInline: true },
-  { type: 'gpio_pin_create', message0: blockMessage('gpioPinCreate'), args0: [pin, {
+  { type: 'gpio_pin_create', message0: blockMessage('gpioPinCreate'), args0: [pinVariable, pin, {
     type: 'field_dropdown', name: 'MODE', options: [['IN', 'IN'], ['OUT', 'OUT'], ['OPEN_DRAIN', 'OPEN_DRAIN']],
   }], message1: blockMessage('gpioPinOptions'), args1: [pullField(true), { type: 'input_value', name: 'VALUE', check: ['Number', 'Boolean'] }],
-    output: 'Pin', colour, tooltip: blockMessage('gpioPinCreateHint') },
+    ...statement, extensions: ['suggest_io_variable'], tooltip: blockMessage('gpioPinCreateHint') },
   { type: 'gpio_pin_read', message0: blockMessage('gpioPinRead'), args0: [{ type: 'input_value', name: 'OBJECT', check: 'Pin' }], output: 'Number', colour },
-  { type: 'gpio_pin_write', message0: blockMessage('gpioPinWrite'), args0: [{ type: 'input_value', name: 'OBJECT', check: 'Pin' }, { type: 'input_value', name: 'VALUE', check: ['Number', 'Boolean'] }], ...statement },
+  { type: 'gpio_pin_write', message0: blockMessage('gpioPinWrite'), args0: [pinVariable, { type: 'input_value', name: 'VALUE', check: ['Number', 'Boolean'] }], inputsInline: true, ...statement },
   {
     type: 'gpio_set_pull', message0: blockMessage('gpioSetPull'), args0: [pin, pullField()],
     tooltip: blockMessage('gpioSetPullHint'), inputsInline: true, ...statement,
@@ -109,10 +111,15 @@ Object.assign(pythonGenerator.forBlock, {
     const id = pinId(block, generator);
     const mode = block.getFieldValue('MODE');
     const initial = generator.valueToCode(block, 'VALUE', Order.NONE);
-    return [`_gpio_pin(${id}, _gpio_pin.${mode}${pullOption(block)}${initial ? `, value=${initial}` : ''})`, Order.FUNCTION_CALL];
+    const variable = generator.getVariableName(block.getFieldValue('VAR'));
+    return `${variable} = _gpio_pin(${id}, _gpio_pin.${mode}${pullOption(block)}${initial ? `, value=${initial}` : ''})\n`;
   },
   gpio_pin_read: (block, generator) => [`${memberReceiver(block, generator, 'OBJECT')}.value()`, Order.FUNCTION_CALL],
-  gpio_pin_write: (block, generator) => `${memberReceiver(block, generator, 'OBJECT')}.value(${requiredValue(block, generator, 'VALUE', Order.NONE, t('expressionLabel'))})\n`,
+  gpio_pin_write: (block, generator) => {
+    const pin = generator.getVariableName(block.getFieldValue('VAR'));
+    const value = requiredValue(block, generator, 'VALUE', Order.NONE, t('expressionLabel'));
+    return `${pin}.value(${value})\n`;
+  },
   gpio_set_pull: (block, generator) => `_gpio_pin(${pinId(block, generator)}, _gpio_pin.IN${pullOption(block)})\n`,
   gpio_on_edge: (block, generator) => {
     const pin = pinId(block, generator);
