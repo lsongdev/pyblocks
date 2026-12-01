@@ -121,7 +121,7 @@ test('new blocks are localized and generated/internal names stay protected', () 
 });
 
 test('NTP and async example compiles with startup synchronization before scheduling', () => {
-  const project = JSON.parse(readFileSync(new URL('../examples/ntp-asyncio.blockly.json', import.meta.url), 'utf8'));
+  const project = JSON.parse(readFileSync(new URL('../examples/ntp-asyncio.pyblocks.json', import.meta.url), 'utf8'));
   const workspace = new Blockly.Workspace();
   try {
     Blockly.serialization.workspaces.load(project.workspace, workspace);

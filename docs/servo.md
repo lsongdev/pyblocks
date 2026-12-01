@@ -44,8 +44,8 @@ Use the manufacturer's pulse range and supply requirements. The example's 500–
 
 ## Examples
 
-- [Immediate sweep](../examples/servo-sweep.blockly.json): alternate 0 and 180 with delays.
-- [Slow sweep](../examples/servo-slow-sweep.blockly.json): compose a gradual sweep from standard counting loops, angle commands and waits; no servo-specific motion helper.
-- [Continuous rotation](../examples/continuous-servo.blockly.json): rotate, reverse, stop and release.
+- [Immediate sweep](../examples/servo-sweep.pyblocks.json): alternate 0 and 180 with delays.
+- [Slow sweep](../examples/servo-slow-sweep.pyblocks.json): compose a gradual sweep from standard counting loops, angle commands and waits; no servo-specific motion helper.
+- [Continuous rotation](../examples/continuous-servo.pyblocks.json): rotate, reverse, stop and release.
 
 The old pin-based blocks and separate continuous-servo creation/operation blocks are replaced, not migrated. Recreate those blocks in existing saved projects. Tests simulate generated Python with fake PWM/time; physical-board validation is separate.

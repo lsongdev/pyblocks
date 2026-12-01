@@ -136,7 +136,7 @@ sys.modules['color'] = types.SimpleNamespace(RED=9)
 });
 
 test('SPIKE hello example generates native runloop code', () => {
-  const project = JSON.parse(readFileSync(new URL('../examples/spike-hello.blockly.json', import.meta.url), 'utf8'));
+  const project = JSON.parse(readFileSync(new URL('../examples/spike-hello.pyblocks.json', import.meta.url), 'utf8'));
   const code = generate(project.workspace.blocks.blocks);
   assert.match(code, /await _spike_light_matrix.write\('Hello!', 100, 500\)/);
   assert.match(code, /_spike_runloop.run\(\s*_spike_task\(\),\s*\)/);
@@ -281,7 +281,7 @@ test('named functions return native awaitables and explicit calls support parame
 });
 
 test('red tape avoidance uses reusable synchronous motion functions and explicit waits', () => {
-  const project = JSON.parse(readFileSync(new URL('../examples/spike-red-tape-avoidance.blockly.json', import.meta.url), 'utf8'));
+  const project = JSON.parse(readFileSync(new URL('../examples/spike-red-tape-avoidance.pyblocks.json', import.meta.url), 'utf8'));
   const code = generate(project.workspace.blocks.blocks);
   assert.match(code, /def 后退\(\):/);
   assert.match(code, /return _spike_motor_pair\.move_for_degrees/);

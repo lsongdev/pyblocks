@@ -4,7 +4,7 @@ The **SPIKE Prime** toolbox group targets the six-port hub with a 5×5 light mat
 
 ## Say hello
 
-1. Open [PyBlocks](https://blocks.lsong.org/editor.html) and import [the SPIKE hello project](../examples/spike-hello.blockly.json).
+1. Open [PyBlocks](https://blocks.lsong.org/editor.html) and import [the SPIKE hello project](../examples/spike-hello.pyblocks.json).
 2. In **SPIKE Prime → Program (runloop)**, **runloop run** automatically wraps its actions in an async function.
 3. Put a generic **wait for … to finish** block inside it, connect the **scroll text** expression and enter a short message.
 4. Click **Upload and run**.
@@ -61,7 +61,7 @@ when force sensor C pressed? became true
     clear light matrix
 ```
 
-[Button example](../examples/spike-buttons.blockly.json) and [force sensor example](../examples/spike-force-event.blockly.json) use the common event blocks. Plain conditions trigger on every true sample; use the common **became true** detector to trigger only on a false-to-true transition, ignoring the initial sample. Mark an event **Asynchronous** to use await inside its body.
+[Button example](../examples/spike-buttons.pyblocks.json) and [force sensor example](../examples/spike-force-event.pyblocks.json) use the common event blocks. Plain conditions trigger on every true sample; use the common **became true** detector to trigger only on a false-to-true transition, ignoring the initial sample. Mark an event **Asynchronous** to use await inside its body.
 
 When any event is asynchronous, each event gets its own periodic cooperative task in the same runloop. A motor await does not delay other tasks. Each task checks again only after its previous handler finishes and the interval elapses; no overlapping handler or implicit queue. Brief transitions during a handler may be missed, and blocking code delays all tasks. A sync-only program uses one common dispatcher. See [event scheduling](events.md).
 
@@ -94,7 +94,7 @@ Automated checks cover both toolbox languages, Python compilation, async scope c
 
 ## Explicit await and motion composition
 
-[Red tape avoidance example](../examples/spike-red-tape-avoidance.blockly.json) defines ordinary forward, reverse, left and right functions. Reverse and turns return the native motor awaitable. The async avoidance function explicitly awaits reverse and left turn before calling forward. Use **evaluate expression** to discard a call result without waiting; calling a Python async function does not schedule its coroutine. Do not assume that discarding every native awaitable starts its operation; verify the specific firmware API. Regression tests cover code generation and simulated ordering; physical SPIKE verification is still required.
+[Red tape avoidance example](../examples/spike-red-tape-avoidance.pyblocks.json) defines ordinary forward, reverse, left and right functions. Reverse and turns return the native motor awaitable. The async avoidance function explicitly awaits reverse and left turn before calling forward. Use **evaluate expression** to discard a call result without waiting; calling a Python async function does not schedule its coroutine. Do not assume that discarding every native awaitable starts its operation; verify the specific firmware API. Regression tests cover code generation and simulated ordering; physical SPIKE verification is still required.
 
 ## Expanded native API coverage
 

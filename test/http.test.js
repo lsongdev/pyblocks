@@ -125,7 +125,7 @@ test('HTTP toolbox definitions render and generate in both languages, reserving 
 });
 
 test('HTTP example compiles and closes its response through the native context manager', () => {
-  const project = JSON.parse(readFileSync(new URL('../examples/http-get.blockly.json', import.meta.url), 'utf8'));
+  const project = JSON.parse(readFileSync(new URL('../examples/http-get.pyblocks.json', import.meta.url), 'utf8'));
   const workspace = new Blockly.Workspace();
   try {
     Blockly.serialization.workspaces.load(project.workspace, workspace);

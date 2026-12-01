@@ -12,7 +12,7 @@ import { setupPanelResize } from './resize.js';
 import { setupDialogs } from './dialogs.js';
 import { createLibraryPanel } from './libraries.js';
 import { setupBackpack } from './backpack.js';
-import { createProject, parseProject, ProjectError } from '../project/storage.js';
+import { createProject, parseProject, projectFilename, ProjectError } from '../project/storage.js';
 import { projects } from '../project/repository.js';
 
 const projectId = new URLSearchParams(location.search).get('id');
@@ -317,7 +317,7 @@ function downloadFile(content, type, filename) {
 }
 
 exportProject.addEventListener('click', () => {
-  downloadFile(JSON.stringify(captureProject(), null, 2), 'application/json', (projectName.value.trim().replace(/[\\/:*?"<>|]/g, '_') || projectId) + '.blockly.json');
+  downloadFile(JSON.stringify(captureProject(), null, 2), 'application/json', projectFilename(projectName.value, projectId));
 });
 
 importProject.addEventListener('click', () => projectFile.click());

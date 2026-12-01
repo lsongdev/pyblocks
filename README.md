@@ -62,3 +62,10 @@ Block definitions and Python generators live in `src/blocks/`, editor UI in `src
 ## API coverage
 
 See [API coverage](docs/api/README.md) for Python and each supported hardware runtime. Dedicated blocks expose common native capabilities; generic Python calls cover additional APIs. Coverage is distinct from physical-device validation.
+
+## Agent skills
+
+- [Author PyBlocks projects](skills/pyblocks-project/SKILL.md): create importable `.pyblocks.json` visual programs using existing blocks.
+- [Develop PyBlocks blocks](skills/pyblocks-block/SKILL.md): add or modify blocks, native Python generators, toolbox entries and tests.
+
+Validate a project with `npm run validate:project -- path/to/project.pyblocks.json` after installing dependencies.

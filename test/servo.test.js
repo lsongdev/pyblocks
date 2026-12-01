@@ -97,7 +97,7 @@ test('servo examples generate in both languages and initialize outside loops',()
       try { assert.ok(workspace.newBlock(type)); } finally { workspace.dispose(); }
     }
     for(const [file,expected] of [['servo-sweep',/servo\.angle\(180\)/],['servo-slow-sweep',/servo\.angle\(angle\)/],['continuous-servo',/motor\.stop\(\)/]]) {
-      const project=parseProject(readFileSync(new URL('../examples/'+file+'.blockly.json',import.meta.url),'utf8'));
+      const project=parseProject(readFileSync(new URL('../examples/'+file+'.pyblocks.json',import.meta.url),'utf8'));
       const code=generate(project.workspace);
       assert.match(code,expected);
       const result=spawnSync('python3',['-c','compile('+JSON.stringify(code)+', "<servo>", "exec")'],{encoding:'utf8'});

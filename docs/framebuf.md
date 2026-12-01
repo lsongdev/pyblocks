@@ -55,7 +55,7 @@ Reuse existing generic Python blocks where sufficient. Add the smallest missing 
 
 ### SSD1306 / Matrix:bit
 
-[Import the first block-built driver](../examples/ssd1306-from-blocks.blockly.json). The sample uses two ordinary procedures, `ssd1306_init` and `ssd1306_show`, a caller-owned bytearray, a native FrameBuffer, I2C raw writes, and shared drawing blocks. It uses no bundled driver blocks, external library, or handwritten program. The screen size/address/bus are explicit; 128×64 is the default, and 128×32 is covered by the bus trace test. Generic class syntax is not required for this first composition-based example. It does not implement the original class interface or its `.show()` method: refresh is the explicit user-defined procedure. Real hardware verification is still pending.
+[Import the first block-built driver](../examples/ssd1306-from-blocks.pyblocks.json). The sample uses two ordinary procedures, `ssd1306_init` and `ssd1306_show`, a caller-owned bytearray, a native FrameBuffer, I2C raw writes, and shared drawing blocks. It uses no bundled driver blocks, external library, or handwritten program. The screen size/address/bus are explicit; 128×64 is the default, and 128×32 is covered by the bus trace test. Generic class syntax is not required for this first composition-based example. It does not implement the original class interface or its `.show()` method: refresh is the explicit user-defined procedure. Real hardware verification is still pending.
 
 - Allocate MONO_VLSB buffer and construct FrameBuffer with 128×64 and 128×32 variants.
 - Create I2C with configurable bus, SCL/SDA, frequency and address (current Matrix:bit preset: bus 0, SCL 22, SDA 23, 0x3C).

@@ -83,7 +83,7 @@ test('exception and input blocks instantiate in both languages', () => {
 });
 
 test('serial input example compiles and uses native exception branches', () => {
-  const project = JSON.parse(readFileSync(new URL('../examples/serial-input-exceptions.blockly.json', import.meta.url), 'utf8'));
+  const project = JSON.parse(readFileSync(new URL('../examples/serial-input-exceptions.pyblocks.json', import.meta.url), 'utf8'));
   const w = new Blockly.Workspace();
   try {
     Blockly.serialization.workspaces.load(project.workspace, w);

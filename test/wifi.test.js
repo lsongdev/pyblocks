@@ -183,7 +183,7 @@ test('Wi-Fi toolbox and examples generate in both languages with explicit AP and
       if (entry.type === 'wifi_scan_field') continue;
       assert.doesNotThrow(() => generate(state([entry])));
     }
-    for (const filename of ['wifi-scan.blockly.json', 'wifi-ap.blockly.json']) {
+    for (const filename of ['wifi-scan.pyblocks.json', 'wifi-ap.pyblocks.json']) {
       const project = JSON.parse(readFileSync(new URL(`../examples/${filename}`, import.meta.url), 'utf8'));
       const code = generate(project.workspace);
       python(`compile(${JSON.stringify(code)}, '<example>', 'exec')`);

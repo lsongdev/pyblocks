@@ -160,7 +160,7 @@ test('toolbox and current examples generate in both languages', () => {
     assert.ok(!toolbox.includes('spike_on_condition'));
     assert.ok(!Blockly.Blocks.spike_on_condition);
     for (const file of ['microbit-condition-events','matrixbit-condition-events','m5-condition-events','m5-sync-sensors','spike-buttons','spike-force-event']) {
-      const project = JSON.parse(readFileSync(new URL('../examples/'+file+'.blockly.json', import.meta.url)));
+      const project = JSON.parse(readFileSync(new URL('../examples/'+file+'.pyblocks.json', import.meta.url)));
       const code = generate(project.workspace.blocks.blocks, project.workspace.variables);
       python('compile('+JSON.stringify(code)+', "<example>", "exec")');
     }

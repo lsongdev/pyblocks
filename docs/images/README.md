@@ -6,7 +6,7 @@ Only WebP copies are committed. The original JPEG captures were converted with `
 
 | Image | Source |
 | --- | --- |
-| `01-hello.webp` | `examples/beginner-hello.blockly.json` |
-| `02-repeat-blink.webp` | `examples/beginner-pico-blink.blockly.json` |
-| `03-ask-name.webp` | `examples/beginner-name.blockly.json` |
+| `01-hello.webp` | `examples/beginner-hello.pyblocks.json` |
+| `02-repeat-blink.webp` | `examples/beginner-pico-blink.pyblocks.json` |
+| `03-ask-name.webp` | `examples/beginner-name.pyblocks.json` |
 | `04-firmware.webp` | Firmware installer before device connection |

@@ -2,6 +2,17 @@ import { validateDependencies, validateLibraries } from './libraries.js';
 
 const format = 'pyblocks';
 const version = 1;
+export const PROJECT_EXTENSION = '.pyblocks.json';
+
+export function projectFilename(name, fallback = 'project') {
+  const safe = String(name ?? '').trim().replace(/[\\/:*?"<>|]/g, '_');
+  return (safe || fallback) + PROJECT_EXTENSION;
+}
+
+export function projectNameFromFilename(filename) {
+  // Earlier exports used .blockly.json; the actual project format is unchanged.
+  return String(filename).replace(/(?:\.pyblocks|\.blockly)?\.json$/i, '');
+}
 
 export class ProjectError extends Error {
   constructor(code) {

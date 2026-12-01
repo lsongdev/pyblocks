@@ -45,7 +45,7 @@ A **program** is a set of instructions. Connected blocks run from top to bottom.
 
 **Your mission:** make the board send you a message.
 
-[Download the finished hello project](../examples/beginner-hello.blockly.json) if you would like to follow along with the blocks already assembled.
+[Download the finished hello project](../examples/beginner-hello.pyblocks.json) if you would like to follow along with the blocks already assembled.
 
 ### Build it
 
@@ -84,7 +84,7 @@ Replace the message with `I made a program!`, then upload again.
 
 ### Keep your work
 
-Click **Export** and keep the downloaded `.json` file. Give the file a name you can remember, such as `my-first-hello.blockly.json`. To use it later, click **Import**.
+Click **Export** and keep the downloaded `.json` file. Give the file a name you can remember, such as `my-first-hello.pyblocks.json`. To use it later, click **Import**.
 
 ## 2. Make a light blink
 
@@ -92,7 +92,7 @@ Click **Export** and keep the downloaded `.json` file. Give the file a name you 
 
 This adventure uses the **original Raspberry Pi Pico** and its built-in LED. You do not need to attach a separate light or wires. Pico W and Pico 2 need different support and are not the target of this example.
 
-[Download the finished Pico blink project](../examples/beginner-pico-blink.blockly.json).
+[Download the finished Pico blink project](../examples/beginner-pico-blink.pyblocks.json).
 
 ![A repeat-five-times block containing LED on, wait 500 milliseconds, LED off, and another wait.](images/02-repeat-blink.webp)
 
@@ -135,7 +135,7 @@ Use only the branch for the board you have. The Pico LED blocks are not for a mi
 
 **Your mission:** let the board remember your answer.
 
-[Download the finished name project](../examples/beginner-name.blockly.json).
+[Download the finished name project](../examples/beginner-name.pyblocks.json).
 
 ![A variable named name is set from a line-input block, then a print block joins Hello with the name.](images/03-ask-name.webp)
 
@@ -193,7 +193,7 @@ Press **↑ / ↓** in the input box to revisit recently sent text. Use **Connec
 
 An **error** means the program could not follow an instruction. Errors are clues. Programmers use them to learn what needs changing.
 
-This activity starts from the [input and exceptions project](../examples/serial-input-exceptions.blockly.json). Ask your teacher to help download and open it. It is longer than the name program, so you do not need to build it from memory.
+This activity starts from the [input and exceptions project](../examples/serial-input-exceptions.pyblocks.json). Ask your teacher to help download and open it. It is longer than the name program, so you do not need to build it from memory.
 
 ### Try two answers
 
@@ -269,11 +269,11 @@ Installation replaces existing programs and files. Program uploads write `main.p
 
 ### Downloading and saving lessons
 
-Each lesson link opens a project file in the repository. Download its raw `.blockly.json` file, then select it with **Import**. Do not save the GitHub HTML page as the project.
+Each lesson link opens a project file in the repository. Download its raw `.pyblocks.json` file, then select it with **Import**. Do not save the GitHub HTML page as the project.
 
 **Libraries** attach Python modules to the project: add a package from the official micropython.org index, or upload a `.py` file or `.zip` archive and confirm the destination paths (folders such as `umqtt/simple.py` are kept). Libraries are deployed under the board library directory (for example `/lib`) before `main.py`. The first upload on a serial connection writes all project libraries. Later uploads on that connection reuse the files already written with matching contents. Reconnecting or modifying board files in the Files panel clears the upload record. On the next upload, files removed from the project are deleted from the board if the editor uploaded them during the current connection. Boards without directories accept only top-level modules. Some modules may already be built into your firmware. The top of the panel shows each added dependency with its version or Local label and file count. Expand it to see its paths. Use Remove beside the dependency or its package-list entry. Files shared with another dependency stay in the project.
 
-For a **TM1637 four-digit display**, add `tm1637` in **Libraries**, then use **Display → TM1637** to initialize a display and show two pairs of digits with the center colon. Use two output-capable GPIOs. On Matrix:bit, P0 and P1 correspond to GPIO33 and GPIO32, respectively. The standard driver uses `machine.Pin` and requires compatible MicroPython firmware. [Import the Matrix:bit TM1637 example](../examples/tm1637-clock-display.blockly.json) to count minutes and seconds from `00:00` with a blinking colon. Connect CLK to P0 and DIO to P1. Press A to pause or resume, and B to reset to `00:00` while keeping the current running or paused state. The example includes the driver.
+For a **TM1637 four-digit display**, add `tm1637` in **Libraries**, then use **Display → TM1637** to initialize a display and show two pairs of digits with the center colon. Use two output-capable GPIOs. On Matrix:bit, P0 and P1 correspond to GPIO33 and GPIO32, respectively. The standard driver uses `machine.Pin` and requires compatible MicroPython firmware. [Import the Matrix:bit TM1637 example](../examples/tm1637-clock-display.pyblocks.json) to count minutes and seconds from `00:00` with a blinking colon. Connect CLK to P0 and DIO to P1. Press A to pause or resume, and B to reset to `00:00` while keeping the current running or paused state. The example includes the driver.
 
 **Export** backs up blocks and attached libraries; **download** exports only the current Python code. Projects are automatically saved in IndexedDB under the editor URL's ID. Edit the project name in the header or open My Projects to manage them. Exported files are the portable backup. Import replaces the current workspace.
 
@@ -287,4 +287,4 @@ The editor can also be installed as a PWA for offline use after its initial asse
 
 ### Build an OLED driver from scratch
 
-[Import the SSD1306 driver built entirely from blocks](../examples/ssd1306-from-blocks.blockly.json). It targets the Matrix:bit OLED (I2C 0, SCL 22, SDA 23, address 0x3C) by default and shows how to allocate a buffer, create a FrameBuffer, initialize a controller and send its pixels using ordinary functions and I2C operations. It does not require the bundled driver or a separate Python file. See [FrameBuffer design and acceptance plan](framebuf.md). Hardware verification is pending.
+[Import the SSD1306 driver built entirely from blocks](../examples/ssd1306-from-blocks.pyblocks.json). It targets the Matrix:bit OLED (I2C 0, SCL 22, SDA 23, address 0x3C) by default and shows how to allocate a buffer, create a FrameBuffer, initialize a controller and send its pixels using ordinary functions and I2C operations. It does not require the bundled driver or a separate Python file. See [FrameBuffer design and acceptance plan](framebuf.md). Hardware verification is pending.

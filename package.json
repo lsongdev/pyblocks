@@ -10,7 +10,8 @@
     "build": "vite build",
     "postbuild": "node tools/prepare-firmware.js --check-dist",
     "preview": "vite preview",
-    "test": "node --import ./test/blockly-loader.js --test test/*.test.js"
+    "test": "node --import ./test/blockly-loader.js --test test/*.test.js",
+    "validate:project": "node --import ./test/blockly-loader.js tools/validate-project.js"
   },
   "type": "module",
   "private": true,

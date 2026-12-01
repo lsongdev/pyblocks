@@ -23,7 +23,7 @@ A reported wiring of Echo → P0 and Trig → P2 fails because Trig maps to inpu
 
 ## Example
 
-Import [ultrasonic-distance.blockly.json](../examples/ultrasonic-distance.blockly.json) in the editor. Adjust pins if necessary. It initializes once, prints a reading (including None on timeout) and waits 100 ms before repeating.
+Import [ultrasonic-distance.pyblocks.json](../examples/ultrasonic-distance.pyblocks.json) in the editor. Adjust pins if necessary. It initializes once, prints a reading (including None on timeout) and waits 100 ms before repeating.
 
 Generated driver pulls Trig low for 2 µs, high for 10 µs, then low. It calls time_pulse_us(echo, 1, 30000). A negative result becomes None, not zero distance. Successful values use duration / 58.0 in centimetres, approximately correct at typical room temperature. The usual nominal range is 2–400 cm; outside that range or with angled/absorbing targets readings may be invalid. A successful pulse is not proof of a valid physical target. Check for None and apply range checks before obstacle-control decisions. The sensor does not implement rate limiting or filtering; trigger intervals should exceed 60 ms, and 100 ms is a convenient default.
 

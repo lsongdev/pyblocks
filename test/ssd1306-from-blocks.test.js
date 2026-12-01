@@ -8,7 +8,7 @@ import { applyLanguage } from '../src/i18n/index.js';
 import '../src/blocks/index.js';
 
 applyLanguage('en');
-const sample = () => JSON.parse(readFileSync(new URL('../examples/ssd1306-from-blocks.blockly.json',import.meta.url),'utf8'));
+const sample = () => JSON.parse(readFileSync(new URL('../examples/ssd1306-from-blocks.pyblocks.json',import.meta.url),'utf8'));
 const n = NUM => ({block:{type:'math_number',fields:{NUM}}});
 const text = TEXT => ({block:{type:'text',fields:{TEXT}}});
 function generate(state) {

@@ -76,3 +76,8 @@ When redesigning a shared library, prefer the clearest context-aware public API 
 - Keep IndexedDB mechanics in `src/storage/indexeddb.js` and shared `save/load` operations in `src/project/repository.js`. Pages must not import one another. Every editor uses an ID; no-ID visits create a readable verb-noun project and redirect. No legacy draft or migration. Names can change independently of IDs; optimistic revisions prevent stale saves or resurrection after deletion.
 
 - Shared events may explicitly opt into async bodies; conditions remain synchronous. Dispatchers are non-reentrant and release their guard in finally. Dedicated event-check start shortcuts are one-shot and mutually exclusive; never silently launch an additional checker or infer the scheduler from a connected board. Preserve explicit Python await for motor/API operations.
+
+# Agent skills
+
+- To compose a program using existing blocks, read [skills/pyblocks-project/SKILL.md](skills/pyblocks-project/SKILL.md) and create an importable `.pyblocks.json` project, not merely Python source.
+- To modify block definitions or generators, read [skills/pyblocks-block/SKILL.md](skills/pyblocks-block/SKILL.md). Follow the architecture and validation rules above.

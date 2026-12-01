@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createProjectRepository } from '../src/project/repository.js';
 import { newProject, projectIdentity, projectURL } from '../src/project/identity.js';
-import { createProject } from '../src/project/storage.js';
+import { createProject, parseProject, projectFilename, projectNameFromFilename, PROJECT_EXTENSION } from '../src/project/storage.js';
 import { openDatabase } from '../src/storage/indexeddb.js';
 
 // Serialized, atomic in-memory store for testing domain logic independently of the browser.
@@ -121,4 +121,17 @@ test('generated project identities are topic-neutral across the word lists',()=>
   }
   assert.equal(verbs.size,12);
   assert.deepEqual([...nouns],['ideas','concepts','patterns','possibilities','approaches','designs','solutions','projects','experiments','variations','examples','prototypes']);
+});
+
+test('portable project filenames use the PyBlocks extension without changing JSON format',()=>{
+  assert.equal(PROJECT_EXTENSION,'.pyblocks.json');
+  assert.equal(projectFilename(' My robot '),'My robot.pyblocks.json');
+  assert.equal(projectFilename('a/b:c*?'),'a_b_c__.pyblocks.json');
+  assert.equal(projectFilename('','create-ideas'),'create-ideas.pyblocks.json');
+  assert.equal(projectNameFromFilename('My robot.pyblocks.json'),'My robot');
+  assert.equal(projectNameFromFilename('My robot.PYBLOCKS.JSON'),'My robot');
+  assert.equal(projectNameFromFilename('My robot.blockly.json'),'My robot');
+  assert.equal(projectNameFromFilename('My robot.json'),'My robot');
+  const project=createProject({blocks:{languageVersion:0,blocks:[]}});
+  assert.deepEqual(parseProject(JSON.stringify(project)),project);
 });

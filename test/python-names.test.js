@@ -92,7 +92,7 @@ test('imports reserve their bindings without changing explicit names or literal 
 });
 
 test('saved debounce example preserves Chinese names and callback globals', () => {
-  const example=JSON.parse(readFileSync(new URL('../examples/gpio-button-debounce.blockly.json',import.meta.url),'utf8'));
+  const example=JSON.parse(readFileSync(new URL('../examples/gpio-button-debounce.pyblocks.json',import.meta.url),'utf8'));
   const code=generate(example.workspace);
   assert.match(code,/按下次数 = 0/);
   assert.match(code,/global 最近变化时间/);

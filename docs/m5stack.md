@@ -33,7 +33,7 @@ The 16 MB Basic image is fetched on demand and is not included in the PWA offlin
 
 ## First program
 
-Open either [Basic hello](../examples/m5-basic-hello.blockly.json) or [Stick-C hello](../examples/m5-stickc-hello.blockly.json), then upload to the board.
+Open either [Basic hello](../examples/m5-basic-hello.pyblocks.json) or [Stick-C hello](../examples/m5-stickc-hello.pyblocks.json), then upload to the board.
 
 ```python
 import M5

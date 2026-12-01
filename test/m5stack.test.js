@@ -59,7 +59,7 @@ test('M5Stack toolbox API calls compile in both languages and examples compile',
       assert.match(code, /import M5 as _m5/);
     }
     for (const file of ['m5-basic-hello', 'm5-stickc-hello']) {
-      const project = JSON.parse(readFileSync(new URL(`../examples/${file}.blockly.json`, import.meta.url)));
+      const project = JSON.parse(readFileSync(new URL(`../examples/${file}.pyblocks.json`, import.meta.url)));
       python(`compile(${JSON.stringify(generate(project.workspace))}, '<example>', 'exec')`);
     }
   }

@@ -1,6 +1,6 @@
 import { projects } from '../project/repository.js';
 import { newProject, projectURL } from '../project/identity.js';
-import { parseProject, ProjectError } from '../project/storage.js';
+import { parseProject, projectFilename, projectNameFromFilename, ProjectError } from '../project/storage.js';
 
 const messages = {
   title:['My Projects','我的项目'],
@@ -125,7 +125,7 @@ function render() {
         const url = URL.createObjectURL(new Blob([JSON.stringify(current.project, null, 2)], {type:'application/json'}));
         const link = document.createElement('a');
         link.href = url;
-        link.download = current.name.replace(/[\\/:*?"<>|]/g, '_') + '.blockly.json';
+        link.download = projectFilename(current.name, current.id);
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }),
@@ -167,7 +167,7 @@ $('file').addEventListener('change', () => {
   if (!file) return;
   void run(async () => {
     const project = parseProject(await file.text());
-    const name = prompt(t('name'), file.name.replace(/(?:\.blockly)?\.json$/i, '').slice(0,120) || t('untitled'));
+    const name = prompt(t('name'), projectNameFromFilename(file.name).slice(0,120) || t('untitled'));
     if (name !== null) await newProject(projects, { name, project });
   });
 });

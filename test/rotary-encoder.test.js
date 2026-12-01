@@ -212,7 +212,7 @@ test('asyncio event checker drains generated encoder events after IRQ bursts bet
 });
 
 test('importable rotary encoder example checks events and prints the position in both languages',()=>{
-  const project=parseProject(readFileSync(new URL('../examples/rotary-encoder.blockly.json',import.meta.url),'utf8'));
+  const project=parseProject(readFileSync(new URL('../examples/rotary-encoder.pyblocks.json',import.meta.url),'utf8'));
   for(const language of ['en','zh-CN']){
     applyLanguage(language);
     const workspace=new Blockly.Workspace();

@@ -59,7 +59,7 @@ assert trace==[('us',10),('init',26,0,None),('pulse',26,0,2000)],trace
   }
 });
 test('importable ultrasonic example initializes once, triggers and preserves timeout values', () => {
-  const project=parseProject(readFileSync(new URL('../examples/ultrasonic-distance.blockly.json',import.meta.url),'utf8'));
+  const project=parseProject(readFileSync(new URL('../examples/ultrasonic-distance.pyblocks.json',import.meta.url),'utf8'));
   for (const language of ['en','zh-CN']) {
     applyLanguage(language);
     const toolbox=JSON.stringify(createToolbox());

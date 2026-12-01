@@ -133,7 +133,7 @@ else: raise AssertionError('invalid frequency accepted')
 });
 
 test('buzzer example composes timing and stop with standard blocks',()=>{
-  const project=parseProject(readFileSync(new URL('../examples/buzzer-tone.blockly.json',import.meta.url),'utf8'));
+  const project=parseProject(readFileSync(new URL('../examples/buzzer-tone.pyblocks.json',import.meta.url),'utf8'));
   for (const language of ['en','zh-CN']) {
     applyLanguage(language);
     const code=generate(project.workspace);

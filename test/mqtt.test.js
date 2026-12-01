@@ -160,7 +160,7 @@ test('MQTT and UTF-8 blocks instantiate in both languages and are available in t
 });
 
 test('saved MQTT example generates polling, ADC publish and periodic keepalive without uploaded libraries', () => {
-  const example = JSON.parse(readFileSync(new URL('../examples/mqtt-publish-subscribe.blockly.json', import.meta.url), 'utf8'));
+  const example = JSON.parse(readFileSync(new URL('../examples/mqtt-publish-subscribe.pyblocks.json', import.meta.url), 'utf8'));
   assert.deepEqual(example.libraries, []);
   const code = generate(example.workspace);
   assert.match(code, /while not _wifi.isconnected\(\)/);
