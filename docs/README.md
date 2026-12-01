@@ -17,3 +17,4 @@
 - [Project Python dependencies](libraries.md): curated Registry, remote/local imports, project snapshots and deployment.
 
 - [Servo](servo.md): positional and continuous-rotation components, calibration, motion and resource lifetime.
+- [Declarative Blockly extensions](extensions.md): proposed JSON schema, independent bridge, loading lifecycle and project integration.
