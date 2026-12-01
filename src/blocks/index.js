@@ -18,7 +18,10 @@ import './hardware/adc.js';
 import './hardware/display.js';
 import './hardware/touch.js';
 import './hardware/pwm.js';
-import './hardware/buses.js';
+import './hardware/i2c.js';
+import './hardware/uart.js';
+import './hardware/spi.js';
+import './hardware/neopixel.js';
 import './hardware/timing.js';
 
 import './hardware/ntptime.js';

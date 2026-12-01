@@ -18,7 +18,7 @@ const stop = () => dropdown('STOP', ['BRAKE', 'COAST', 'HOLD', 'CONTINUE', 'SMAR
 const definitions = [];
 function define(type, message, args, output, hint) {
   definitions.push({ type: `spike_${type}`, message0: blockMessage(message), args0: args,
-    ...(output === undefined ? statement : { output }), colour,
+    ...(output === undefined ? statement : { output }), colour, inputsInline: true,
     ...(hint ? { tooltip: blockMessage(hint) } : {}) });
 }
 define('run', 'spikeRun', [], undefined, 'spikeRunHint');

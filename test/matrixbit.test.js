@@ -10,7 +10,8 @@ import '../src/blocks/shared/condition-events.js';
 import '../src/blocks/hardware/gpio.js';
 import '../src/blocks/hardware/touch.js';
 import '../src/blocks/hardware/pwm.js';
-import '../src/blocks/hardware/buses.js';
+import '../src/blocks/hardware/uart.js';
+import '../src/blocks/hardware/neopixel.js';
 
 applyLanguage('en');
 function generate(...blocks) {
@@ -98,33 +99,46 @@ test('new Matrixbit controls generate in both languages', () => {
   applyLanguage('en');
 });
 
-test('Matrixbit opens directly to its pin and NeoPixel blocks', () => {
+test('Matrixbit creates its onboard NeoPixel without configurable hardware inputs', () => {
   const matrixbit = createToolbox().contents.find(category => category.name === 'Matrix:bit');
   assert.equal(matrixbit.kind, 'iconCategory');
   assert.ok(matrixbit.contents.some(block => block.type === 'matrixbit_display_init'));
   assert.ok(matrixbit.contents.some(block => block.type === 'matrixbit_pin_number'));
   assert.ok(matrixbit.contents.some(block => block.type === 'matrixbit_button_is_pressed'));
-  assert.ok(matrixbit.contents.some(block => block.type === 'matrixbit_neopixel'));
-
+  const onboard = matrixbit.contents.find(block => block.type === 'matrixbit_neopixel');
+  const workspace = new Blockly.Workspace();
+  try {
+    const block = workspace.newBlock(onboard.type);
+    assert.ok(block.previousConnection && block.nextConnection);
+    assert.equal(block.outputConnection, null);
+    assert.ok(block.inputList.every(input => !input.connection));
+  } finally { workspace.dispose(); }
+  assert.ok(createToolbox().contents.find(category => category.name === 'NeoPixel')
+    .contents.some(block => block.type === 'neopixel_create'));
   const variable = { name: 'leds', id: 'leds' };
-  const strip = () => ({ block: { type: 'variables_get', fields: { VAR: variable } } });
+  const onboardPixels = { type: onboard.type, fields: { VAR: variable } };
   const code = generate({
-    type: 'variables_set',
-    fields: { VAR: variable },
-    inputs: { VALUE: { block: { type: 'matrixbit_neopixel' } } },
+    ...onboardPixels,
     next: { block: {
       type: 'neopixel_set',
-      inputs: { PIXELS: strip(), INDEX: number(1), RED: number(10), GREEN: number(20), BLUE: number(30) },
-      next: { block: { type: 'neopixel_write', inputs: { PIXELS: strip() } } },
+      fields: { VAR: variable },
+      inputs: { INDEX: number(1), RED: number(10), GREEN: number(20), BLUE: number(30) },
+      next: { block: {
+        type: 'neopixel_fill',
+        fields: { VAR: variable },
+        inputs: { RED: number(3), GREEN: number(4), BLUE: number(5) },
+        next: { block: { type: 'neopixel_write', fields: { VAR: variable } } },
+      } },
     } },
   });
   assert.match(code, /^from machine import Pin$/m);
   assert.match(code, /^from neopixel import NeoPixel$/m);
   assert.match(code, /leds = NeoPixel\(Pin\(17\), 3\)/);
   assert.match(code, /leds\[1\] = \(10, 20, 30\)/);
+  assert.match(code, /leds\.fill\(\(3, 4, 5\)\)/);
   assert.match(code, /leds\.write\(\)/);
   assert.equal(code.match(/NeoPixel\(Pin\(17\), 3\)/g).length, 1);
-  assert.match(generate({ type: 'matrixbit_neopixel' }), /^NeoPixel\(Pin\(17\), 3\)$/m);
+  assert.match(generate(onboardPixels), /^leds = NeoPixel\(Pin\(17\), 3\)$/m);
 });
 
 test('Matrixbit flyout has no submenu categories or removed RGB blocks', () => {

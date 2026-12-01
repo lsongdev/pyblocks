@@ -2,6 +2,7 @@ import { common } from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { blockMessage } from '../../i18n/index.js';
 import { displayName, displayVariableField, oledDisplay, warnMissingDisplayDriver } from '../../python/display.js';
+import { createNeoPixel } from '../../python/neopixel.js';
 
 const colour = 260;
 
@@ -45,7 +46,8 @@ common.defineBlocksWithJsonArray([
   },
   {
     type: 'matrixbit_neopixel', message0: blockMessage('matrixNeopixel'),
-    tooltip: blockMessage('matrixNeopixelHint'), output: 'NeoPixel', colour,
+    args0: [{ type: 'field_variable', name: 'VAR', variable: 'pixels' }],
+    previousStatement: null, nextStatement: null, colour,
   },
   {
     type: 'matrixbit_display_init', message0: blockMessage('matrixbitDisplayConfig'), args0: [displayVariableField()],
@@ -55,7 +57,7 @@ common.defineBlocksWithJsonArray([
 ]);
 
 pythonGenerator.addReservedWords(
-  '_matrixbit_pin,_matrixbit_button_a,_matrixbit_button_b,Pin,NeoPixel',
+  '_matrixbit_pin,_matrixbit_button_a,_matrixbit_button_b',
 );
 
 const pinImport = 'from machine import Pin as _matrixbit_pin';
@@ -72,11 +74,7 @@ function pressedExpression(block, generator) {
 Object.assign(pythonGenerator.forBlock, {
   matrixbit_pin_number: block => [String(boardPins[block.getFieldValue('PIN')]), Order.ATOMIC],
   matrixbit_button_is_pressed: (block, generator) => [pressedExpression(block, generator), Order.RELATIONAL],
-  matrixbit_neopixel: (_block, generator) => {
-    generator.definitions_.import_matrixbit_pixel_pin = 'from machine import Pin';
-    generator.definitions_.import_matrixbit_neopixel = 'from neopixel import NeoPixel';
-    return ['NeoPixel(Pin(17), 3)', Order.FUNCTION_CALL];
-  },
+  matrixbit_neopixel: (block, generator) => createNeoPixel(block, generator, boardPins[7], 3),
   matrixbit_display_init: (block, generator) => {
     warnMissingDisplayDriver(block, 'display_ssd1306_driver', 'SSD1306');
     return `${displayName(block, generator)} = ${oledDisplay({

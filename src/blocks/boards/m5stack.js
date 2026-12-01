@@ -5,13 +5,19 @@ import { blockMessage } from '../../i18n/index.js';
 // Native UIFlow2 2.5.3 M5 module. Basic and original StickC use separate firmware.
 // https://github.com/m5stack/uiflow-micropython/tree/2.5.3/m5stack/cmodules/m5unified
 const colour = 5;
+const statement = { previousStatement: null, nextStatement: null };
+
 const number = name => ({ type: 'input_value', name, check: 'Number' });
 const dropdown = (name, values) => ({ type: 'field_dropdown', name, options: values.map(v => [String(v), String(v)]) });
 const definitions = [];
 function define(type, message, args = [], output, hint = 'm5ApiHint') {
-  definitions.push({ type: `m5_${type}`, message0: blockMessage(message), args0: args,
-    ...(output ? { output } : { previousStatement: null, nextStatement: null }), colour, tooltip: blockMessage(hint) });
+  definitions.push({
+    type: `m5_${type}`, message0: blockMessage(message), args0: args,
+    ...(output ? { output } : statement), colour, tooltip: blockMessage(hint),
+    inputsInline: true,
+  });
 }
+
 define('begin', 'm5Begin', [], undefined, 'm5BeginHint');
 define('update', 'm5Update', [], undefined, 'm5UpdateHint');
 define('fill', 'm5Fill', [number('COLOR')]);

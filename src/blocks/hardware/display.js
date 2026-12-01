@@ -34,7 +34,7 @@ common.defineBlocksWithJsonArray([
   {
     type: 'display_tm1637_init', message0: blockMessage('tm1637Init'),
     args0: [tm1637Variable(), number('CLK'), number('DIO'), number('BRIGHTNESS')],
-    tooltip: blockMessage('tm1637InitHint'), ...statement,
+    tooltip: blockMessage('tm1637InitHint'), inputsInline: true, ...statement,
   },
   {
     type: 'display_tm1637_number', message0: blockMessage('tm1637Number'),
@@ -56,23 +56,32 @@ common.defineBlocksWithJsonArray([
     args0: [tm1637Variable(), number('BRIGHTNESS')],
     tooltip: blockMessage('tm1637BrightnessHint'), ...statement,
   },
-  { type: 'framebuf_create', message0: blockMessage('framebufCreate'),
+  {
+    type: 'framebuf_create', message0: blockMessage('framebufCreate'),
     args0: [displayVariableField(), { type: 'input_value', name: 'BUFFER' }, number('WIDTH'), number('HEIGHT')],
     message1: blockMessage('framebufOptions'), args1: [number('FORMAT'), number('STRIDE')],
-    tooltip: blockMessage('framebufCreateHint'), ...statement },
-  { type: 'framebuf_format', message0: blockMessage('framebufFormat'),
+    tooltip: blockMessage('framebufCreateHint'), inputsInline: true, ...statement
+  },
+  {
+    type: 'framebuf_format', message0: blockMessage('framebufFormat'),
     args0: [{ type: 'field_dropdown', name: 'FORMAT', options: formats.map(format => [format, format]) }],
-    output: 'Number', colour },
-  { type: 'display_ssd1306_driver', message0: blockMessage('displayOledDriver'),
-    tooltip: blockMessage('displayDriverHint'), hat: 'cap', colour },
-  { type: 'display_st7735_driver', message0: blockMessage('displaySt7735Driver'),
-    tooltip: blockMessage('displayDriverHint'), hat: 'cap', colour },
+    output: 'Number', colour
+  },
+  {
+    type: 'display_ssd1306_driver', message0: blockMessage('displayOledDriver'),
+    tooltip: blockMessage('displayDriverHint'), hat: 'cap', colour
+  },
+  {
+    type: 'display_st7735_driver', message0: blockMessage('displaySt7735Driver'),
+    tooltip: blockMessage('displayDriverHint'), hat: 'cap', colour
+  },
   {
     type: 'display_ssd1306_init',
     message0: blockMessage('displayOledSetup'), args0: [displayVariableField()],
     message1: blockMessage('displayOledSize'), args1: [number('WIDTH'), number('HEIGHT')],
     message2: blockMessage('displayOledBus'), args2: [number('I2C'), number('SCL'), number('SDA'), number('ADDRESS')],
     tooltip: blockMessage('displayOledSetupHint'),
+    inputsInline: true,
     ...statement,
   },
   {

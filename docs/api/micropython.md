@@ -14,7 +14,7 @@ References: [MicroPython library](https://docs.micropython.org/en/latest/library
 | machine.UART | Create, any, read/readline/write/close | Framing parameters, readinto, flow control |
 | machine.SPI | Hardware SPI create/write/deinit | Read/readinto/write_readinto, SoftSPI |
 | machine.TouchPad | Read, threshold comparison | ESP32-only availability |
-| neopixel | Create/set/fill/write | Read, timing and RGBW differences |
+| neopixel | [Create/set/fill/write](../../src/blocks/hardware/neopixel.js) | Read, timing and RGBW differences |
 | display | SSD1306/ST7735 explicit driver definitions, direct initialization, FrameBuffer creation and formats, selected-display text/pixel/clear/refresh | Hardware-specific capabilities, drawing primitives |
 | network.WLAN | Station/AP, active, connect/disconnect, status, IP, MAC, RSSI, scans, reconnects, station list | Firmware-specific options and IPv6 |
 | MQTT | Client setup/connect, subscribe/publish, callback, check/ping/disconnect | Reconnect policy remains explicit; QoS/TLS support depends on client |

@@ -4,7 +4,7 @@ These board-specific groups add real board mappings or peripherals. They reuse t
 
 | Board | Wrapped today | Candidate / boundary |
 | --- | --- | --- |
-| Matrix:bit | [Pin mapping, buttons, NeoPixel, OLED initialization](../../src/blocks/boards/matrixbit.js) | Verify actual board wiring, button polarity and revisions before adding peripherals |
+| Matrix:bit | [Pin mapping, buttons, and OLED initialization](../../src/blocks/boards/matrixbit.js). Onboard NeoPixel creation uses three RGB LEDs on P7 (GPIO17). | Verify actual board wiring, button polarity and revisions before adding peripherals |
 | XiaoMiao | [Buttons, ST7735 display initialization](../../src/blocks/boards/xiaomiao.js) | Verify board revisions and other onboard peripherals |
 | Original Raspberry Pi Pico (RP2040) | [Onboard LED, GPIO mapping and internal temperature](../../src/blocks/boards/pico.js) | PIO (rp2.StateMachine/asm_pio), timers and other RP2040-specific features; Pico W/Pico 2 are not assumed equivalent |
 
