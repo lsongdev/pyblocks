@@ -211,19 +211,21 @@ export function createLibraryPanel({ onChange }) {
     indexList.replaceChildren(...matches.map(item => {
       const dependency = dependencies.find(entry => entry.source === item.source && entry.name === item.name);
       const name = element('strong', { textContent: item.name });
-      const meta = element('small', { textContent: [dependency?.version ?? item.version, item.license].filter(Boolean).join(' · ') });
-      const heading = item.homepage
-        ? element('a', { href: item.homepage, target: '_blank', rel: 'noopener noreferrer' }, [name])
-        : name;
+      const heading = item.homepage ? element('a', {
+        href: item.homepage, target: '_blank', rel: 'noopener noreferrer',
+      }, [name]) : name;
+      const info = element('div', { className: 'library-package-info' }, [
+        heading, ' ',
+        element('small', { textContent: [dependency?.version ?? item.version, item.license].filter(Boolean).join(' · ') }),
+      ]);
+      if (item.description) info.append(element('p', { textContent: item.description }));
       const action = dependencyButton(item.name, dependency, () => void run(
         { source: item.source, name: item.name, version: item.version },
         signal => item.source === 'curated'
           ? loadCuratedPackageFiles(item, { signal })
           : loadPackageFiles(item.name, item.version, { signal }),
       ));
-      const details = element('div', {}, [heading, ' ', meta]);
-      if (item.description) details.append(element('p', { textContent: item.description }));
-      return element('li', {}, [details, action]);
+      return element('li', {}, [info, action]);
     }));
   }
 

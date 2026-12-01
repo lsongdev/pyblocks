@@ -14,19 +14,29 @@ export async function executeProgram(port, source, onOutput = () => {}) {
 }
 
 // Writes project libraries below the board library directory, then main.py.
-export async function deployProgram(execute, source, libraries = []) {
+export async function deployProgram(execute, source, libraries = [], uploadedLibraries = new Map()) {
   const filesystem = await boardFilesystem(execute);
+  try {
+    validateLibraries(libraries);
+  } catch (error) {
+    throw new BoardCommandError(`Invalid project library path: ${error.paths?.join(', ') || error.message}`);
+  }
+  const nested = libraries.filter(({ name }) => name.includes('/')).map(({ name }) => name);
+  // Never flatten packages: check before writing any library or main.py.
+  if (nested.length && !filesystem.directories) {
+    throw new BoardCommandError(`This filesystem has no directories for package files: ${nested.join(', ')}`);
+  }
+  const currentNames = new Set(libraries.map(({ name }) => name));
+  for (const [path, { name }] of uploadedLibraries) {
+    if (currentNames.has(name)) continue;
+    await execute(`try:
+    os.remove(${boardPath(filesystem.path(path))})
+except OSError as error:
+    if not error.args or error.args[0] != 2:
+        raise`);
+    uploadedLibraries.delete(path);
+  }
   if (libraries.length) {
-    try {
-      validateLibraries(libraries);
-    } catch (error) {
-      throw new BoardCommandError(`Invalid project library path: ${error.paths?.join(', ') || error.message}`);
-    }
-    const nested = libraries.filter(({ name }) => name.includes('/')).map(({ name }) => name);
-    // Never flatten packages: check before writing any library or main.py.
-    if (nested.length && !filesystem.directories) {
-      throw new BoardCommandError(`This filesystem has no directories for package files: ${nested.join(', ')}`);
-    }
     let directory = '';
     if (filesystem.directories) {
       const output = await execute(`paths = [p for p in sys.path if p.endswith('/lib') and not p.startswith('/rom')]
@@ -41,6 +51,8 @@ print(''.join('%02x' % b for b in library_dir.encode()))`);
     }
     const created = new Set();
     for (const { name, source } of libraries) {
+      const path = directory + name;
+      if (uploadedLibraries.get(path)?.source === source) continue;
       const segments = name.split('/').slice(0, -1);
       for (let index = 1; index <= segments.length; index++) {
         const path = directory + segments.slice(0, index).join('/');
@@ -53,14 +65,17 @@ else:
     assert mode & 0x4000, 'Not a directory: ' + ${boardPath(path)}`);
         created.add(path);
       }
-      await writeBoardFile(execute, filesystem, `${directory}${name}`, encoder.encode(source), { replace: true });
+      // A failed write can leave a partially replaced file on some boards.
+      uploadedLibraries.delete(path);
+      await writeBoardFile(execute, filesystem, path, encoder.encode(source), { replace: true });
+      uploadedLibraries.set(path, { name, source });
     }
   }
   await writeBoardFile(execute, filesystem, 'main.py', encoder.encode(source), { replace: true });
 }
 
-export async function downloadProgram(port, source, onOutput, libraries = []) {
-  const { session } = await runOnBoard(port, onOutput, execute => deployProgram(execute, source, libraries));
+export async function downloadProgram(port, source, onOutput, libraries = [], uploadedLibraries) {
+  const { session } = await runOnBoard(port, onOutput, execute => deployProgram(execute, source, libraries, uploadedLibraries));
   return session;
 }
 

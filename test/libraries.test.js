@@ -332,6 +332,43 @@ test('deployment creates package directories before files and writes main.py las
   assert.ok(log.some(text => text.includes(`assert mode & 0x4000, 'Not a directory: ' + "/lib/umqtt"`)));
 });
 
+test('deployment only reuses unchanged libraries from the current upload session', async () => {
+  const { execute, log } = board();
+  const uploadedLibraries = new Map();
+  const libraries = [
+    { name: 'pkg/same.py', source: '# 温度\n' },
+    { name: 'pkg/changed.py', source: 'x = 0' },
+    { name: 'pkg/removed.py', source: '' },
+  ];
+  const writes = () => log.flatMap(text => {
+    const rename = text.match(/^os\.rename\("[^"]+", "([^"]+)"\)$/);
+    return rename ? [rename[1]] : [];
+  });
+  await deployProgram(execute, 'import pkg\n', libraries, uploadedLibraries);
+  assert.deepEqual(writes(), ['/lib/pkg/same.py', '/lib/pkg/changed.py', '/lib/pkg/removed.py', 'main.py']);
+
+  log.length = 0;
+  const modified = [libraries[0], { ...libraries[1], source: 'x = 1' }];
+  await deployProgram(execute, 'import pkg\n', modified, uploadedLibraries);
+  assert.deepEqual(writes(), ['/lib/pkg/changed.py', 'main.py']);
+  const removals = () => log.flatMap(text => {
+    const remove = text.match(/os\.remove\("(\/lib\/[^"]+\.py)"\)/);
+    return remove ? [remove[1]] : [];
+  });
+  assert.deepEqual(removals(), ['/lib/pkg/removed.py']);
+  assert.equal(uploadedLibraries.has('/lib/pkg/removed.py'), false);
+
+  log.length = 0;
+  await deployProgram(execute, 'pass', [], uploadedLibraries);
+  assert.deepEqual(removals(), ['/lib/pkg/same.py', '/lib/pkg/changed.py']);
+  assert.deepEqual(writes(), ['main.py']);
+
+  log.length = 0;
+  await deployProgram(execute, 'import pkg\n', modified, new Map());
+  assert.deepEqual(removals(), []);
+  assert.deepEqual(writes(), ['/lib/pkg/same.py', '/lib/pkg/changed.py', 'main.py']);
+});
+
 test('flat filesystems reject package paths before writing any file', async () => {
   const { execute, log } = board({ directories: false });
   await assert.rejects(deployProgram(execute, 'print(1)', [{ name: 'a.py', source: '' }, { name: 'pkg/b.py', source: '' }]),

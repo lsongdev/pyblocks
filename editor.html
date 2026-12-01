@@ -56,18 +56,21 @@
           <section id="libraries-panel" class="toolbox-panel" aria-labelledby="libraries-title" hidden>
             <div class="libraries-heading">
               <h3 id="libraries-title" data-i18n="libraries">Libraries</h3>
-              <button id="add-library" type="button" data-i18n="addLibrary">Upload .py or .zip</button>
+              <button id="add-library" type="button" data-i18n="addLibrary">Upload local file</button>
             </div>
-            <ul id="library-list"></ul>
-            <p data-i18n="librariesNote">Python modules saved with this project and uploaded when you flash.</p>
             <input id="library-file" type="file" accept=".py,.zip,application/zip" hidden>
-            <p id="libraries-status" role="status"></p>
-            <h4 data-i18n="libraryIndexTitle">MicroPython packages</h4>
-            <p class="library-index-note" data-i18n="libraryIndexNote">Source packages from micropython.org and selected upstream projects. Your firmware may already include some of these modules.</p>
-            <input id="library-search" type="search" data-i18n-aria="librarySearch" aria-label="Search packages" autocomplete="off">
-            <p id="library-index-status" role="status"></p>
-            <button id="library-index-retry" type="button" data-i18n="libraryIndexRetry" hidden>Retry</button>
-            <ul id="library-index"></ul>
+            <div class="library-section">
+              <h4 data-i18n="libraryProjectTitle">In this project</h4>
+              <p id="libraries-status" class="library-status" role="status"></p>
+              <ul id="library-list"></ul>
+            </div>
+            <div class="library-section">
+              <h4 data-i18n="libraryIndexTitle">Browse packages</h4>
+              <input id="library-search" type="search" data-i18n-aria="librarySearch" aria-label="Search packages" autocomplete="off">
+              <p id="library-index-status" class="library-status" role="status"></p>
+              <button id="library-index-retry" type="button" data-i18n="libraryIndexRetry" hidden>Retry</button>
+              <ul id="library-index"></ul>
+            </div>
           </section>
         </div>
       </section>

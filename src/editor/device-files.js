@@ -65,10 +65,12 @@ export function createDeviceFilesPanel({ device, onChange, attachSerial, setSeri
       const command = action?.type === 'upload'
         ? { type: 'upload', name: action.file.name, bytes: new Uint8Array(await action.file.arrayBuffer()) }
         : action;
+      // A file mutation can affect a library even through an alternate board path.
+      const uploadedLibraries = command ? undefined : device.uploadedLibraries;
       await device.detach();
       setSerialStatus('serialConnecting');
       const { session, result } = await manageDeviceFiles(port, path, command, appendSerialOutput);
-      attachSerial(session);
+      attachSerial(session, 'micropython', uploadedLibraries);
       if (result.error) throw result.error;
       deviceListing = {
         port, path,

@@ -59,8 +59,8 @@ export function createDevicePanel({ getSource, getLibraries }) {
     serialClear.disabled = false;
   }
 
-  function attachSerial(session, protocol = 'micropython') {
-    device.attachSerial(session, protocol);
+  function attachSerial(session, protocol = 'micropython', uploadedLibraries) {
+    device.attachSerial(session, protocol, uploadedLibraries);
     setSerialStatus('serialConnected');
   }
 
@@ -237,10 +237,12 @@ export function createDevicePanel({ getSource, getLibraries }) {
         setStatus('spikeRunning', String(slot));
         return;
       }
+      const uploadedLibraries = device.uploadedLibraries ?? new Map();
       await device.detach();
       setSerialStatus('serialConnecting');
       setStatus('writingCode');
-      attachSerial(await downloadProgram(port, source, appendSerialOutput, projectLibraries));
+      const session = await downloadProgram(port, source, appendSerialOutput, projectLibraries, uploadedLibraries);
+      attachSerial(session, 'micropython', uploadedLibraries);
       setStatus('flashComplete');
     } catch (error) {
       reportDeviceError(error);

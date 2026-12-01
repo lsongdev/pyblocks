@@ -13,6 +13,7 @@ export class DeviceController {
   get operation() { return this.#operation; }
   get busy() { return this.#operation !== null; }
   get serial() { return this.#connection?.kind === 'serial' ? this.#connection.value : undefined; }
+  get uploadedLibraries() { return this.serial ? this.#connection.uploadedLibraries : undefined; }
   get spike() { return this.#connection?.kind === 'spike' ? this.#connection.value : undefined; }
   get port() { return this.#connection?.port; }
   get slot() { return this.#connection?.slot; }
@@ -57,9 +58,10 @@ export class DeviceController {
     this.onDisconnect(connection.kind, error);
   }
 
-  attachSerial(session, protocol = 'serial') {
+  attachSerial(session, protocol = 'serial', uploadedLibraries = new Map()) {
     const connection = this.#attach('serial', session);
     connection.port = session.port;
+    connection.uploadedLibraries = uploadedLibraries;
     connection.protocol = protocol;
     session.done.then(() => this.#ended(connection), error => this.#ended(connection, error));
   }

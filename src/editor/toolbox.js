@@ -322,21 +322,20 @@ export function createToolbox() {
       ]),
       {
         kind: 'iconCategory',
-        toolboxitemid: 'files',
-        name: t('files'),
-        icon: faFolderOpen,
-        colour: '#65528e',
-        contents: [],
-      },
-      {
-        kind: 'iconCategory',
         toolboxitemid: 'libraries',
         name: t('libraries'),
         icon: faBook,
         colour: '#65528e',
         contents: [],
       },
-
+      {
+        kind: 'iconCategory',
+        toolboxitemid: 'files',
+        name: t('files'),
+        icon: faFolderOpen,
+        colour: '#65528e',
+        contents: [],
+      },
       category('Pico', '#338060', faMicrochip, [
         { kind: 'label', text: 'LED' },
         'pico_led_power',

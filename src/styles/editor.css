@@ -165,25 +165,26 @@ button:disabled { opacity: .45; cursor: default; }
 #libraries-panel { --panel-width: 420px; box-sizing: border-box; padding: 16px; }
 .libraries-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 #libraries-panel h3 { margin: 0; font-size: 1rem; }
-#libraries-panel p { font-size: .875rem; }
-#libraries-status:empty { display: none; }
-#library-list { list-style: none; padding: 0; margin: 8px 0 0; }
-#library-list > li { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-block: 5px; }
-#library-list details { min-width: 0; overflow-wrap: anywhere; font-size: .8125rem; }
-#library-list summary { cursor: pointer; }
-.library-dependency-files { list-style: none; margin: 4px 0 0; padding-inline-start: 16px; }
-#libraries-panel h4 { margin: 20px 0 0; font-size: .9rem; }
-#libraries-panel .library-index-note { color: #655d7b; font-size: .8125rem; }
-#library-search { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #dcd9ed; border-radius: 8px; font: inherit; font-size: .8125rem; }
-#library-index-status:empty { display: none; }
-#library-index { list-style: none; padding: 0; margin: 8px 0 0; }
-#library-index li { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-block: 6px; border-top: 1px solid #ebe9f4; font-size: .8125rem; }
-#library-index li > div { min-width: 0; overflow-wrap: anywhere; }
 .libraries-heading button { margin-inline-start: auto; }
-.libraries-heading button, #library-list > li > button, #library-index li > button { flex-shrink: 0; white-space: nowrap; }
-#library-index a { color: inherit; text-decoration: none; }
-#library-index small { color: #716b84; }
-#library-index p { margin: 2px 0 0; font-size: .8125rem; }
+.library-section { margin-block-start: 16px; }
+.library-section + .library-section { padding-block-start: 16px; border-top: 1px solid #dcd9ed; }
+.library-section h4 { margin: 0 0 8px; font-size: .875rem; }
+.library-status { margin: 6px 0; color: #655d7b; font-size: .8125rem; }
+.library-status:empty { display: none; }
+#library-search { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #dcd9ed; border-radius: 8px; font: inherit; font-size: .8125rem; }
+#library-list, #library-index { list-style: none; padding: 0; margin: 0; }
+#library-index { margin-block-start: 8px; }
+#library-list > li, #library-index > li { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding-block: 6px; font-size: .8125rem; }
+#library-list > li + li, #library-index > li + li { border-top: 1px solid #ebe9f4; }
+.library-section details { min-width: 0; overflow-wrap: anywhere; }
+.library-section summary { padding-block: 4px; cursor: pointer; }
+.library-section small { color: #655d7b; }
+.library-dependency-files { list-style: none; margin: 4px 0; padding-inline-start: 16px; }
+.library-package-info { min-width: 0; overflow-wrap: anywhere; }
+.library-package-info p { margin: 3px 0 0; font-size: .8125rem; }
+.library-package-info a { color: inherit; text-decoration: none; }
+.library-package-info a:hover, .library-package-info a:focus-visible { text-decoration: underline; }
+.libraries-heading button, #library-list > li > button, #library-index > li > button { flex-shrink: 0; white-space: nowrap; }
 #library-import-dialog { width: min(560px, calc(100vw - 32px)); }
 #library-import-files { list-style: none; padding: 0; margin: 12px 0 0; max-height: 45dvh; overflow: auto; }
 #library-import-files li { display: flex; align-items: flex-start; gap: 8px; padding-block: 4px; }
@@ -378,5 +379,5 @@ dialog .spike-slot-grid label { position: relative; display: grid; place-items: 
 
 .project-actions { gap: 4px; }
 
-:root[data-theme="dark"] #library-index li { border-color: #3c394b; }
-:root[data-theme="dark"] #library-index small, :root[data-theme="dark"] #libraries-panel .library-index-note { color: #b5afc9; }
+:root[data-theme="dark"] .library-section + .library-section, :root[data-theme="dark"] #library-list > li + li, :root[data-theme="dark"] #library-index > li + li { border-color: #3c394b; }
+:root[data-theme="dark"] .library-section small, :root[data-theme="dark"] .library-status { color: #b5afc9; }
