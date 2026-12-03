@@ -12,3 +12,9 @@ test('application confirmations use the shared dialog rather than browser confir
     assert.match(source, /await confirmAction\(/, path);
   }
 });
+
+test('project names use the shared prompt, not the blocking browser API', () => {
+  const source = readFileSync(new URL('../src/projects.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /\b(?:window\.)?prompt\s*\(/);
+  assert.equal([...source.matchAll(/await promptAction\(/g)].length, 3);
+});

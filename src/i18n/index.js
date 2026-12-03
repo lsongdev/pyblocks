@@ -894,7 +894,6 @@ const messages = {
   themeSwitchLight: ["Switch to light theme", "切换到亮色主题"],
   themeSwitchDark: ["Switch to dark theme", "切换到暗色主题"],
   doneButton: ["Done", "完成"],
-  dialogCancel: ["Cancel", "取消"],
   dialogLeave: ["Leave", "离开"],
   dialogReplace: ["Replace", "替换"],
   closeButton: ["Close", "关闭"],

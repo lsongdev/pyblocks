@@ -49,7 +49,7 @@ export function createDeviceFilesPanel({ root, signal, device, onChange, attachS
           const session = device.serial;
           if (!session || device.busy) return;
           const accepted = await confirmAction(t('filesDeleteConfirm', path), {
-            title: t('filesDelete'), confirmText: t('filesDelete'), cancelText: t('dialogCancel'), signal, danger: true,
+            title: t('filesDelete'), signal, danger: true,
           });
           if (accepted && !signal.aborted && device.serial === session && deviceListing === listing) {
             void accessDeviceFiles(listing.path, { type: 'delete', path });

@@ -211,20 +211,29 @@ try {
     if (Array.from(menu.querySelectorAll('button'), button => button.textContent).join(',') !== 'Rename,Duplicate,Export,Delete') {
       throw new Error('Project actions are missing');
     }
-    window.prompt = () => 'Smoke test project';
     menu.querySelector('summary').click();
     menu.querySelector('button').click();
   })()`);
-  await check("document.querySelector('.project h2')?.textContent === 'Smoke test project'", 'rename via project menu');
+  await check("document.querySelector('dialog.dialog[open] input') === document.activeElement", 'rename prompt focuses input');
+  await evaluate(`document.querySelector('dialog.dialog[open] input').value = 'Smoke test project';
+    document.querySelector('dialog.dialog[open] button[value=confirm]').click()`);
+  await check("document.querySelector('.project h2')?.textContent === 'Smoke test project' && !document.querySelector('#import').disabled", 'rename via project menu');
   await evaluate(`const search = document.querySelector('#search'); search.value = 'does not match';
     search.dispatchEvent(new Event('input', { bubbles: true }))`);
   await check("document.querySelector('#empty h2')?.textContent === 'No matching projects'", 'project search and empty state');
   await evaluate("search.value = ''; search.dispatchEvent(new Event('input', { bubbles: true }))");
   await check("document.querySelector('#count').textContent === '1 project'", 'reset project search');
-  await evaluate(`window.prompt = () => 'Project copy';
-    document.querySelector('.project-menu summary').click();
-    document.querySelectorAll('.project-actions button')[1].click()`);
-  await check("document.querySelector('#count').textContent === '2 projects'", 'duplicate project');
+  const openDuplicate = `document.querySelector('.project-menu summary').click();
+    document.querySelectorAll('.project-actions button')[1].click()`;
+  await evaluate(openDuplicate);
+  await check("!!document.querySelector('dialog.dialog[open] input')", 'duplicate prompt');
+  await evaluate("document.querySelector('dialog.dialog[open] button[value=cancel]').click()");
+  await check("!document.querySelector('dialog.dialog[open]') && document.querySelector('#count').textContent === '1 project' && !document.querySelector('#import').disabled", 'cancel duplication');
+  await evaluate(openDuplicate);
+  await check("!!document.querySelector('dialog.dialog[open] input')", 'reopen duplicate prompt');
+  await evaluate(`document.querySelector('dialog.dialog[open] input').value = 'Project copy';
+    document.querySelector('dialog.dialog[open] button[value=confirm]').click()`);
+  await check("document.querySelector('#count').textContent === '2 projects' && !document.querySelector('#import').disabled", 'duplicate project');
 
   await evaluate(`(() => {
     const click = HTMLAnchorElement.prototype.click;
@@ -238,17 +247,16 @@ try {
   })()`);
   await check("window.exportedProject && !document.querySelector('#import').disabled", 'export project');
   await evaluate(`void window.exportedProject.then(({ blob, name }) => {
-    window.prompt = (_, suggestedName) => {
-      if (suggestedName !== 'Project copy') throw new Error('Incorrect import name: ' + suggestedName);
-      return 'Imported project';
-    };
     const files = new DataTransfer();
     files.items.add(new File([blob], name, { type: 'application/json' }));
     const input = document.querySelector('#file');
     input.files = files.files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
   })`);
-  await check("document.querySelector('#count').textContent === '3 projects' && document.querySelector('.project h2').textContent === 'Imported project'", 'import project');
+  await check("document.querySelector('dialog.dialog[open] input')?.value === 'Project copy'", 'import prompt preserves suggested name');
+  await evaluate(`document.querySelector('dialog.dialog[open] input').value = 'Imported project';
+    document.querySelector('dialog.dialog[open] button[value=confirm]').click()`);
+  await check("document.querySelector('#count').textContent === '3 projects' && document.querySelector('.project h2').textContent === 'Imported project' && !document.querySelector('#import').disabled", 'import project');
 
   const openDelete = `document.querySelector('.project-menu summary').click();
     document.querySelectorAll('.project-actions button')[3].click()`;

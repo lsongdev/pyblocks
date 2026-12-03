@@ -86,4 +86,4 @@
   .topbar .button-primary { display: none; }
 }
 
-.confirmation-message { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dialog-message { overflow-wrap: anywhere; }

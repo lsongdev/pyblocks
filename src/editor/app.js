@@ -336,7 +336,7 @@ export async function mountEditor(root, { projectId, signal, initialLanguage, on
       const project = parseProject(await file.text());
       if (signal.aborted) return;
       if (!await confirmAction(t('projectImportConfirm'), {
-        title: t('projectImport'), confirmText: t('projectImport'), cancelText: t('dialogCancel'), signal,
+        title: t('projectImport'), signal,
       })) return;
       if (signal.aborted) return;
       applyProject(project);
@@ -362,7 +362,7 @@ export async function mountEditor(root, { projectId, signal, initialLanguage, on
       if (signal.aborted) return;
       if (savedVersion === changeVersion) location.assign(link.href);
       else if (await confirmAction(t('projectLeaveUnsaved'), {
-        title: t('dialogLeave'), confirmText: t('dialogLeave'), cancelText: t('dialogCancel'), signal,
+        title: t('dialogLeave'), signal,
       }) && !signal.aborted) {
         savedVersion = changeVersion;
         location.assign(link.href);

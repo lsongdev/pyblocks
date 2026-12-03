@@ -115,7 +115,7 @@ export function createLibraryPanel({ root, onChange }) {
   async function commit(incoming, metadata, signal, started) {
     const plan = planLibraryImport(files, incoming);
     if (plan.replaced.length && !await confirmAction(t('libraryReplace', plan.replaced.join('\n')), {
-      title: t('dialogReplace'), confirmText: t('dialogReplace'), cancelText: t('dialogCancel'), signal, danger: true,
+      title: t('dialogReplace'), signal, danger: true,
     })) {
       if (!signal.aborted && started === generation) setMessage(undefined);
       return;
