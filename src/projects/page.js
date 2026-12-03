@@ -1,5 +1,5 @@
 import { html, useCallback, useEffect, useRef, useRouter, useState } from '@lsongdev/scripts/react/index.js';
-import { useSite } from '../site/context.js';
+import { useApp } from '../app.js';
 import { projects } from '../project/repository.js';
 import { newProject, projectRoute } from '../project/identity.js';
 import { parseProject, projectFilename, projectNameFromFilename, ProjectError } from '../project/storage.js';
@@ -98,7 +98,7 @@ function ProjectCard({ record, t, language, busy, run }) {
 
 export function ProjectsPage() {
   const router = useRouter();
-  const { language } = useSite();
+  const { language } = useApp();
   const chinese = language === 'zh-CN';
   const t = key => messages[key]?.[chinese ? 1 : 0] ?? key;
   const [records, setRecords] = useState([]);

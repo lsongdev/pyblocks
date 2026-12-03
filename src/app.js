@@ -1,11 +1,13 @@
-import { html, RouterView, useLayoutEffect, useRoute, useState } from '@lsongdev/scripts/react/index.js';
-import { SiteContext } from './context.js';
-import { getSavedLanguage, saveLanguage } from '../i18n/preferences.js';
+import { createContext, html, RouterView, useContext, useLayoutEffect, useRoute, useState } from '@lsongdev/scripts/react/index.js';
+import { getSavedLanguage, saveLanguage } from './i18n/preferences.js';
 
 const github = 'https://github.com/lsongdev/pyblocks';
 const guide = github + '/blob/main/docs/user-guide.md';
 
-export function Site({ router }) {
+const AppContext = createContext(null);
+export const useApp = () => useContext(AppContext);
+
+export function App({ router }) {
   const route = useRoute(router);
   const [language, setLanguage] = useState(getSavedLanguage);
   const chinese = language === 'zh-CN';
@@ -33,7 +35,7 @@ export function Site({ router }) {
   }
 
   return html`
-    <${SiteContext.Provider} value=${{ language, changeLanguage }}>
+    <${AppContext.Provider} value=${{ language, changeLanguage }}>
       ${!editor && html`
         <header class="container topbar flex flex-between flex-center flex-wrap">
           <a class="brand flex-inline flex-center gap-10" href="#">

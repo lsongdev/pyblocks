@@ -2,7 +2,7 @@
 
 ## Current scope
 
-Vite builds static HTML entry points. The homepage and My Projects load the same htm application and switch views through `@lsongdev/scripts/react` and its hash router. The same router loads the editor on demand at `/#/editor`. The homepage is independent of Blockly, device transports and firmware loaders.
+Vite builds a single static HTML entry point. The homepage, My Projects and editor use the same htm application and switch views through `@lsongdev/scripts/react` and its hash router. The router loads the editor on demand at `/#/editor`. The homepage is independent of Blockly, device transports and firmware loaders.
 
 | Path | Responsibility | Status |
 | --- | --- | --- |
@@ -14,6 +14,17 @@ Vite builds static HTML entry points. The homepage and My Projects load the same
 | `/firmware/` | Build-generated, checksum-verified firmware files | Existing |
 
 The homepage links directly to both the editor and My Projects. The editor brand links back home. Opening the editor without an ID creates a readable verb-noun project in IndexedDB and redirects to its ID URL; opening with an ID loads that project. The name can change without changing the ID. There is no draft or legacy migration. Both pages depend only on the project repository, not each other's UI.
+
+## Source organization
+
+- `src/main.js` is the single bootstrap: router configuration, global styles and initial render.
+- `src/app.js` owns the application shell, shared language context, navigation and route outlet.
+- `src/home.js` exports `HomePage`.
+- `src/projects/page.js` exports `ProjectsPage`.
+- `src/editor/page.js` exports the lazy `EditorPage`, handles project selection and mounts or aborts the editor runtime.
+- `src/editor/app.js` owns Blockly initialization, project persistence, device communication and workspace cleanup; `src/editor/view.js` renders the editor markup.
+
+Pages share the application context and project repository, not each other's UI. There is no separate `site/` layer.
 
 ## Homepage
 

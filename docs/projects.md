@@ -11,8 +11,8 @@ There is no separate draft mode, session adapter, or legacy localStorage migrati
 ## Layers
 
 ```
-index.html#/editor   -> src/editor/app.js -----------+
-index.html#/projects -> src/projects/app.js ---------+
+/#/editor   -> src/editor/page.js -> src/editor/app.js --+
+/#/projects -> src/projects/page.js -------------------+
                                                      |
                                            src/project/repository.js
                                                      |

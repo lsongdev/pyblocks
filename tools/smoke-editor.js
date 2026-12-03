@@ -73,11 +73,21 @@ try {
   await command('Page.enable');
   await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   await command('Page.navigate', { url: site + '#/editor' });
+  // Page.reload may return while the old document is still active. Wait for a new
+  // frame loader before polling the new page, including when the network is offline.
+  async function reload() {
+    const previous = (await command('Page.getFrameTree')).frameTree.frame.loaderId;
+    await command('Page.reload');
+    await until(async () => {
+      const current = (await command('Page.getFrameTree')).frameTree.frame.loaderId;
+      return current !== previous;
+    }, 'new document after reload');
+  }
   async function ready() {
     return until(async () => {
       if (exceptions.length) throw new Error(exceptions.join('\n'));
       const result = await command('Runtime.evaluate', {
-        expression: "document.querySelector('#workspace .blocklySvg') && !document.querySelector('#editor-panels').inert && new URLSearchParams(location.hash.split('?')[1]).get('id')",
+        expression: "document.querySelector('#workspace .blocklySvg') && document.querySelector('#editor-panels')?.inert === false && document.querySelector('#python') && new URLSearchParams(location.hash.split('?')[1]).get('id')",
         returnByValue: true,
       });
       return result.result?.value;
@@ -86,7 +96,7 @@ try {
   const id = await ready();
   if (!/^[a-z]+-[a-z]+(?:-[0-9a-f]{8})?$/.test(id)) throw new Error('Unexpected project ID: ' + id);
   // Reload the actual ID URL to exercise the existing-project startup path.
-  await command('Page.reload');
+  await reload();
   if (await ready() !== id) throw new Error('Editor changed project ID');
   async function evaluate(expression) {
     const result = await command('Runtime.evaluate', { expression, returnByValue: true });
@@ -255,20 +265,20 @@ try {
   await evaluate("history.forward()");
   if (await ready() !== newId) throw new Error('Forward navigation did not reopen the project');
   await check(`document.querySelectorAll('#workspace > .injectionDiv').length === 1 &&
-    document.querySelector('#python').value === 'print("Saved with Back")'`, 'one Blockly instance with saved code after remount');
+    document.querySelector('#python')?.value === 'print("Saved with Back")'`, 'one Blockly instance with saved code after remount');
   await evaluate("document.querySelector('#my-projects').click()");
   await check(`location.href === ${JSON.stringify(site + 'index.html#/projects')} &&
     document.querySelector('#count')?.textContent === '3 projects'`, 'project route from the editor');
-  await command('Page.reload');
+  await reload();
   await check(`location.hash === '#/projects' && document.querySelector('#count')?.textContent === '3 projects'`, 'reload project route');
   await check('Boolean(navigator.serviceWorker.controller)', 'offline cache controls the site');
   await command('Network.enable');
   await command('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
   await evaluate(`location.hash = ${JSON.stringify('#/editor?id=' + newId)}`);
   if (await ready() !== newId) throw new Error('Offline navigation changed the project ID');
-  await command('Page.reload');
+  await reload();
   if (await ready() !== newId) throw new Error('Offline reload changed the project ID');
-  await check(`document.querySelector('#python').value === 'print("Saved with Back")'`, 'offline editor reload retained code');
+  await check(`document.querySelector('#python')?.value === 'print("Saved with Back")'`, 'offline editor reload retained code');
   console.log('Production homepage, projects and offline editor routed successfully under ' + base);
 } finally {
   socket?.close();

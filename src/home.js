@@ -1,8 +1,8 @@
 import { html, useRouter } from '@lsongdev/scripts/react/index.js';
-import { useSite } from './context.js';
+import { useApp } from './app.js';
 
 export function HomePage() {
-  const { language } = useSite();
+  const { language } = useApp();
   const router = useRouter();
   const t = (en, zh) => language === 'zh-CN' ? zh : en;
   return html`
