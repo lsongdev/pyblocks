@@ -1,5 +1,6 @@
 import { html, useCallback, useEffect, useRef, useRouter, useState } from '@lsongdev/scripts/react/index.js';
 import { useApp } from './app.js';
+import { confirmAction } from './dialog.js';
 import { projects } from './project/repository.js';
 import { newProject, projectRoute } from './project/identity.js';
 import { parseProject, projectFilename, projectNameFromFilename, ProjectError } from './project/storage.js';
@@ -15,6 +16,7 @@ const messages = {
   localDescription:['Projects stay in this browser and are saved automatically. Export backups before clearing site data.','项目自动保存在当前浏览器中，请在清除网站数据前导出备份。'],
   name:['Project name','项目名称'], untitled:['Untitled project','未命名项目'],
   more:['More actions','更多操作'], open:['Open','打开'], rename:['Rename','重命名'], duplicate:['Duplicate','复制'], export:['Export','导出'], remove:['Delete','删除'],
+  cancel:['Cancel','取消'],
   copied:['copy','副本'], deleteConfirm:['Delete this project? Export a backup first if needed.','删除此项目？如有需要，请先导出备份。'],
   loading:['Loading projects…','正在加载项目…'],
   unavailable:['Could not access local project storage.','无法访问本地项目存储。'],
@@ -57,8 +59,10 @@ function ProjectCard({ record, t, language, busy, run }) {
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }],
-    ['remove', async () => {
-      if (confirm(t('deleteConfirm'))) await projects.remove(record.id);
+    ['remove', async signal => {
+      if (await confirmAction(t('deleteConfirm') + '\n' + record.name, {
+        title: t('remove'), confirmText: t('remove'), cancelText: t('cancel'), signal, danger: true,
+      })) await projects.remove(record.id);
     }],
   ];
 
@@ -107,19 +111,23 @@ export function ProjectsPage() {
   const [loaded, setLoaded] = useState(false);
   const [message, setMessage] = useState('');
   const pending = useRef(false);
+  const lifetime = useRef(null);
   const fileInput = useRef(null);
   const grid = useRef(null);
 
   const run = useCallback(async action => {
-    if (pending.current) return;
+    const signal = lifetime.current?.signal;
+    if (!signal || signal.aborted || pending.current) return;
     pending.current = true;
     setBusy(true);
     setMessage('');
     try {
-      await action?.();
+      await action?.(signal);
+      if (signal.aborted) return;
       setRecords(await projects.list());
       setLoaded(true);
     } catch (error) {
+      if (signal.aborted) return;
       setMessage(error instanceof ProjectError ? error.code : 'unavailable');
       // Refresh records after a conflict or a deletion in another tab.
       try {
@@ -130,11 +138,13 @@ export function ProjectsPage() {
       }
     } finally {
       pending.current = false;
-      setBusy(false);
+      if (!signal.aborted) setBusy(false);
     }
   }, []);
 
   useEffect(() => {
+    const controller = new AbortController();
+    lifetime.current = controller;
     const refresh = () => { void run(); };
     const restore = event => { if (event.persisted) refresh(); };
     const dismiss = event => {
@@ -155,6 +165,7 @@ export function ProjectsPage() {
     document.addEventListener('click', dismiss);
     document.addEventListener('keydown', escape);
     return () => {
+      controller.abort();
       window.removeEventListener('focus', refresh);
       window.removeEventListener('pageshow', restore);
       document.removeEventListener('click', dismiss);

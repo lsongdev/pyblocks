@@ -250,10 +250,16 @@ try {
   })`);
   await check("document.querySelector('#count').textContent === '3 projects' && document.querySelector('.project h2').textContent === 'Imported project'", 'import project');
 
-  await evaluate(`window.confirm = () => true;
-    document.querySelector('.project-menu summary').click();
-    document.querySelectorAll('.project-actions button')[3].click()`);
-  await check("document.querySelector('#count').textContent === '2 projects'", 'delete project');
+  const openDelete = `document.querySelector('.project-menu summary').click();
+    document.querySelectorAll('.project-actions button')[3].click()`;
+  await evaluate(openDelete);
+  await check("document.querySelector('dialog.dialog[open] button[value=cancel]') === document.activeElement", 'delete confirmation defaults to cancel');
+  await evaluate("document.querySelector('dialog.dialog[open] button[value=cancel]').click()");
+  await check("!document.querySelector('dialog.dialog[open]') && document.querySelector('#count').textContent === '3 projects' && !document.querySelector('#import').disabled", 'cancel deletion');
+  await evaluate(openDelete);
+  await check("!!document.querySelector('dialog.dialog[open] button[value=confirm]')", 'reopen delete confirmation');
+  await evaluate("document.querySelector('dialog.dialog[open] button[value=confirm]').click()");
+  await check("!document.querySelector('dialog.dialog[open]') && document.querySelector('#count').textContent === '2 projects'", 'delete project');
   await evaluate("document.querySelector('#new').click()");
   const newId = await ready();
   if (newId === id) throw new Error('New project reused the editor ID');

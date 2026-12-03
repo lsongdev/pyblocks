@@ -1,8 +1,9 @@
 import { t } from '../i18n/index.js';
+import { confirmAction } from '../dialog.js';
 import { requireReplCandidate } from '../device/detect.js';
 import { manageDeviceFiles, MicroPythonError } from '../device/micropython.js';
 
-export function createDeviceFilesPanel({ root, device, onChange, attachSerial, setSerialStatus, appendSerialOutput }) {
+export function createDeviceFilesPanel({ root, signal, device, onChange, attachSerial, setSerialStatus, appendSerialOutput }) {
   const localDeviceFile = root.querySelector('#local-device-file');
   const refreshFiles = root.querySelector('#refresh-files');
   const addFile = root.querySelector('#add-file');
@@ -44,8 +45,13 @@ export function createDeviceFilesPanel({ root, device, onChange, attachSerial, s
         remove.disabled = device.busy;
         remove.textContent = t('filesDelete');
         remove.setAttribute('aria-label', t('filesDeleteConfirm', path));
-        remove.addEventListener('click', () => {
-          if (window.confirm(t('filesDeleteConfirm', path))) {
+        remove.addEventListener('click', async () => {
+          const session = device.serial;
+          if (!session || device.busy) return;
+          const accepted = await confirmAction(t('filesDeleteConfirm', path), {
+            title: t('filesDelete'), confirmText: t('filesDelete'), cancelText: t('dialogCancel'), signal, danger: true,
+          });
+          if (accepted && !signal.aborted && device.serial === session && deviceListing === listing) {
             void accessDeviceFiles(listing.path, { type: 'delete', path });
           }
         });

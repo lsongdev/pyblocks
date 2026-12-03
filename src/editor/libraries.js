@@ -1,4 +1,5 @@
 import { t } from '../i18n/index.js';
+import { confirmAction } from '../dialog.js';
 import {
   LibraryError, decodeLibrarySource, dependenciesAfterImport, libraryPathError,
   maxLibraryFileBytes, planLibraryImport, removeLibraryDependency, ungroupedLibraryPaths,
@@ -111,9 +112,15 @@ export function createLibraryPanel({ root, onChange }) {
   }
 
   // Applies a staged batch atomically, after explicit confirmation for differing existing files.
-  function commit(incoming, metadata) {
+  async function commit(incoming, metadata, signal, started) {
     const plan = planLibraryImport(files, incoming);
-    if (plan.replaced.length && !window.confirm(t('libraryReplace', plan.replaced.join('\n')))) return;
+    if (plan.replaced.length && !await confirmAction(t('libraryReplace', plan.replaced.join('\n')), {
+      title: t('dialogReplace'), confirmText: t('dialogReplace'), cancelText: t('dialogCancel'), signal, danger: true,
+    })) {
+      if (!signal.aborted && started === generation) setMessage(undefined);
+      return;
+    }
+    if (signal.aborted || started !== generation) return;
     const next = dependenciesAfterImport(dependencies, {
       ...metadata, files: [...new Set(incoming.map(file => file.name))],
     }, plan.replaced);
@@ -142,7 +149,7 @@ export function createLibraryPanel({ root, onChange }) {
         setMessage(undefined);
         return;
       }
-      commit(incoming, metadata);
+      await commit(incoming, metadata, signal, started);
     } catch (error) {
       if (started !== generation || signal.aborted) return;
       setMessage(() => errorMessage(error));

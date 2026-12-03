@@ -102,7 +102,7 @@ test('project save, import and export share the right-side toolbar', () => {
   assert.equal(html.split('id="save-project"').length, 2);
   const app = readFileSync(new URL('../src/editor/app.js', import.meta.url), 'utf8');
   assert.match(app, /saveProject\.addEventListener\('click', async \(\) => \{[\s\S]*?queueAutosave\(\);\s*if \(await saveLocally\(\)\) setProjectStatus\(\x27projectSavedLocally\x27\)/);
-  assert.match(app, /if \(!window\.confirm\(t\('projectImportConfirm'\)\)\) return;\s*applyProject\(project\)/);
+  assert.match(app, /if \(!await confirmAction\(t\('projectImportConfirm'\), \{[\s\S]*?\}\)\) return;\s*if \(signal\.aborted\) return;\s*applyProject\(project\)/);
 });
 
 test('project icon actions share device button dimensions and keep localized accessible names', () => {

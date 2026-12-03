@@ -8,6 +8,7 @@ import { createCodePanel } from './code-panel.js';
 import { procedureFlyout } from '../blocks/shared/async-procedures.js';
 import { createDevicePanel } from './device-panel.js';
 import { createToast } from './toast.js';
+import { confirmAction } from '../dialog.js';
 import { setupPanelResize } from './resize.js';
 import { setupDialogs } from './dialogs.js';
 import { createLibraryPanel } from './libraries.js';
@@ -334,7 +335,10 @@ export async function mountEditor(root, { projectId, signal, initialLanguage, on
     try {
       const project = parseProject(await file.text());
       if (signal.aborted) return;
-      if (!window.confirm(t('projectImportConfirm'))) return;
+      if (!await confirmAction(t('projectImportConfirm'), {
+        title: t('projectImport'), confirmText: t('projectImport'), cancelText: t('dialogCancel'), signal,
+      })) return;
+      if (signal.aborted) return;
       applyProject(project);
       setProjectStatus('projectImported');
       queueAutosave();
@@ -357,7 +361,9 @@ export async function mountEditor(root, { projectId, signal, initialLanguage, on
       }
       if (signal.aborted) return;
       if (savedVersion === changeVersion) location.assign(link.href);
-      else if (window.confirm(t('projectLeaveUnsaved'))) {
+      else if (await confirmAction(t('projectLeaveUnsaved'), {
+        title: t('dialogLeave'), confirmText: t('dialogLeave'), cancelText: t('dialogCancel'), signal,
+      }) && !signal.aborted) {
         savedVersion = changeVersion;
         location.assign(link.href);
       }

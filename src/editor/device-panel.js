@@ -66,7 +66,7 @@ export function createDevicePanel({ root, signal, getSource, getLibraries }) {
   }
 
   const deviceFiles = createDeviceFilesPanel({
-    root, device, onChange: render, attachSerial, setSerialStatus, appendSerialOutput,
+    root, signal, device, onChange: render, attachSerial, setSerialStatus, appendSerialOutput,
   });
 
   function render() {
