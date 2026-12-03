@@ -7,14 +7,14 @@ import { FirmwareDownloadError } from '../src/firmware/image.js';
 import { firmwareFamilies, matchFirmware } from '../src/firmware/catalog.js';
 import { applyLanguage, t } from '../src/i18n/index.js';
 const { JSDOM } = createRequire(import.meta.url)('jsdom');
-const html = readFileSync(new URL('../src/editor/view.js',import.meta.url),'utf8');
+const html = readFileSync(new URL('../src/editor/firmware-dialog-view.js',import.meta.url),'utf8');
 const images = JSON.parse(readFileSync(new URL('../src/firmware/images.json',import.meta.url)));
 const flush = () => new Promise(resolve => setImmediate(resolve));
 const serial = (chip='ESP32',flashSize='8MB') => ({transport:'serial',chip,flashSize});
 
 function setup(t,{device=serial(),failDetect,failInstall,gate,installGate,signal,language='en'}={}) {
   applyLanguage(language);
-  const dom = new JSDOM(html);
+  const dom = new JSDOM('<button id="open-firmware">Firmware</button>' + html);
   t.after(()=>dom.window.close());
   const document = dom.window.document;
   const $ = id => document.getElementById(id);

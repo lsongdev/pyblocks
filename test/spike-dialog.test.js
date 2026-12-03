@@ -4,10 +4,10 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { createSpikeDialog } from '../src/editor/spike-dialog.js';
 const { JSDOM } = createRequire(import.meta.url)('jsdom');
-const html = readFileSync(new URL('../src/editor/view.js', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../src/editor/spike-dialog-view.js', import.meta.url), 'utf8');
 
 test('shared SPIKE modal focuses the selected slot, restores focus, and cancels on disconnect', async t => {
-  const dom = new JSDOM(html);
+  const dom = new JSDOM('<button id="open-firmware">Firmware</button>' + html);
   t.after(() => dom.window.close());
   const document = dom.window.document;
   const dialog = document.getElementById('spike-device-dialog');

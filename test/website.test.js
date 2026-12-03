@@ -79,5 +79,5 @@ test('the editor links back to the deployment directory and has a short firmware
     dom.window.close();
   }
   assert.match(editor, /id="open-firmware"[^>]*data-i18n="firmwareMenu"[^>]*>Firmware<\/button>/);
-  assert.match(editor, /id="firmware-title"[^>]*data-i18n="firmwareTitle"/);
+  assert.match(read('src/editor/firmware-dialog-view.js'), /id="firmware-title"[^>]*data-i18n="firmwareTitle"/);
 });
