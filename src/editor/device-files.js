@@ -2,14 +2,14 @@ import { t } from '../i18n/index.js';
 import { requireReplCandidate } from '../device/detect.js';
 import { manageDeviceFiles, MicroPythonError } from '../device/micropython.js';
 
-export function createDeviceFilesPanel({ device, onChange, attachSerial, setSerialStatus, appendSerialOutput }) {
-  const localDeviceFile = document.querySelector('#local-device-file');
-  const refreshFiles = document.querySelector('#refresh-files');
-  const addFile = document.querySelector('#add-file');
-  const filesParent = document.querySelector('#files-parent');
-  const filesPath = document.querySelector('#files-path');
-  const fileList = document.querySelector('#device-file-list');
-  const filesStatus = document.querySelector('#device-files-status');
+export function createDeviceFilesPanel({ root, device, onChange, attachSerial, setSerialStatus, appendSerialOutput }) {
+  const localDeviceFile = root.querySelector('#local-device-file');
+  const refreshFiles = root.querySelector('#refresh-files');
+  const addFile = root.querySelector('#add-file');
+  const filesParent = root.querySelector('#files-parent');
+  const filesPath = root.querySelector('#files-path');
+  const fileList = root.querySelector('#device-file-list');
+  const filesStatus = root.querySelector('#device-files-status');
   let deviceListing;
   let filesMessage;
 

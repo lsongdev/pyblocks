@@ -24,8 +24,6 @@ export async function newProject(repository, { name, project, identity = project
   throw new ProjectError('projectIdExists');
 }
 
-export function projectURL(id, base = globalThis.location.href) {
-  const url = new URL('./editor.html', base);
-  url.searchParams.set('id', id);
-  return url;
+export function projectRoute(id) {
+  return '/editor?' + new URLSearchParams({ id });
 }

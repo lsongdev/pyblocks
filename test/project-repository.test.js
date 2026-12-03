@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createProjectRepository } from '../src/project/repository.js';
-import { newProject, projectIdentity, projectURL } from '../src/project/identity.js';
+import { newProject, projectIdentity, projectRoute } from '../src/project/identity.js';
 import { createProject, parseProject, projectFilename, projectNameFromFilename, PROJECT_EXTENSION } from '../src/project/storage.js';
 import { openDatabase } from '../src/storage/indexeddb.js';
 
@@ -63,7 +63,8 @@ test('readable default identity is the initial name and collisions never overwri
   assert.notEqual(second.id,first.id);
   assert.match(second.id,/^[a-z]+-[a-z]+-[0-9a-f]{8}$/);
   assert.deepEqual(await repo.load(first.id),first);
-  assert.equal(projectURL(first.id,'https://example.org/pyblocks/editor.html').href,'https://example.org/pyblocks/editor.html?id=create-ideas');
+  assert.equal(projectRoute(first.id), '/editor?id=create-ideas');
+  assert.equal(projectRoute('x & y'), '/editor?id=x+%26+y');
 });
 test('stale metadata/content updates, duplicate IDs and deleted records are rejected',async()=>{
   const repo=memory(), first=await repo.save({id:'blink-star',name:'blink-star',revision:null});

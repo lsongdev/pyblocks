@@ -9,11 +9,11 @@ import { DeviceController } from './device-controller.js';
 import { createDeviceFilesPanel } from './device-files.js';
 import { downloadProgram, MicroPythonError, monitorPort } from '../device/micropython.js';
 
-export function createDevicePanel({ getSource, getLibraries }) {
-  const upload = document.querySelector('#upload');
-  const serialConnect = document.querySelector('#serial-connect');
-  const serialClear = document.querySelector('#serial-clear');
-  const serialOutput = document.querySelector('#serial-output');
+export function createDevicePanel({ root, signal, getSource, getLibraries }) {
+  const upload = root.querySelector('#upload');
+  const serialConnect = root.querySelector('#serial-connect');
+  const serialClear = root.querySelector('#serial-clear');
+  const serialOutput = root.querySelector('#serial-output');
   const serialOutputLimit = 32_768;
   const device = new DeviceController({
     onDisconnect(_kind, error) {
@@ -22,30 +22,31 @@ export function createDevicePanel({ getSource, getLibraries }) {
     },
   });
   const serialInput = setupSerialInput({
+    root,
     getSession: () => device.serial,
     isBusy: () => device.busy,
     onError: error => setStatus('serialSendFailed', error),
   });
-  const chooseSpike = createSpikeDialog();
-  const changeDevice = document.querySelector('#change-device');
-  const changeSlot = document.querySelector('#change-slot');
-  const deviceName = document.querySelector('#deployment-device');
+  const chooseSpike = createSpikeDialog(document, root);
+  const changeDevice = root.querySelector('#change-device');
+  const changeSlot = root.querySelector('#change-slot');
+  const deviceName = root.querySelector('#deployment-device');
   const toast = createToast({
     errors: new Set(['serialFailed', 'serialSendFailed', 'serialOpenFailed', 'serialConnectionFailed', 'flashFailed', 'spikeFirmwareUnsupported', 'spikeLibrariesUnsupported', 'spikeDisconnected']),
     progress: new Set(['selectPort', 'serialConnecting', 'spikeDetecting', 'spikeWriting', 'writingCode']),
-    element: document.querySelector('#device-toast'),
-    message: document.querySelector('#device-toast-message'),
-    dismiss: document.querySelector('#device-toast-dismiss'),
+    element: root.querySelector('#device-toast'),
+    message: root.querySelector('#device-toast-message'),
+    dismiss: root.querySelector('#device-toast-dismiss'),
     translate: (key, detail) => t(key, detail instanceof MicroPythonError ? t(detail.code) : typeof detail === 'string' ? detail : detail?.message),
   });
 
-  const serialInterrupt = document.querySelector('#serial-interrupt');
-  const serialReset = document.querySelector('#serial-reset');
-  const serialForm = document.querySelector('#serial-input-form');
-  const spikeStop = document.querySelector('#spike-stop');
+  const serialInterrupt = root.querySelector('#serial-interrupt');
+  const serialReset = root.querySelector('#serial-reset');
+  const serialForm = root.querySelector('#serial-input-form');
+  const spikeStop = root.querySelector('#spike-stop');
 
   function setStatus(key, detail) {
-    toast.show(key, detail);
+    if (!signal.aborted) toast.show(key, detail);
   }
 
   function setSerialStatus(key, detail) {
@@ -65,10 +66,11 @@ export function createDevicePanel({ getSource, getLibraries }) {
   }
 
   const deviceFiles = createDeviceFilesPanel({
-    device, onChange: render, attachSerial, setSerialStatus, appendSerialOutput,
+    root, device, onChange: render, attachSerial, setSerialStatus, appendSerialOutput,
   });
 
   function render() {
+    if (signal.aborted) return;
     serialInput.update();
     const hasSource = Boolean(getSource().trim());
     upload.disabled = !hasSource || device.busy || !navigator.serial;
@@ -76,7 +78,7 @@ export function createDevicePanel({ getSource, getLibraries }) {
       : device.busy ? t('uploadSerialBusy')
       : !hasSource ? t('uploadCodeRequired')
       : t('flashButton');
-    document.querySelector('#open-firmware').disabled = device.busy;
+    root.querySelector('#open-firmware').disabled = device.busy;
     serialConnect.disabled = device.busy || !navigator.serial;
     const connectLabel = t(device.serial || device.spike ? 'serialDisconnect' : 'serialConnect');
     serialConnect.title = connectLabel;
@@ -112,6 +114,7 @@ export function createDevicePanel({ getSource, getLibraries }) {
   }
 
   async function connectSelected(port, { uploading = false } = {}) {
+    signal.throwIfAborted();
     const protocol = portProtocol(port);
     if (protocol === 'unsupported-lego') {
       setStatus('spikeFirmwareUnsupported');
@@ -130,12 +133,14 @@ export function createDevicePanel({ getSource, getLibraries }) {
       const hub = await connectSpike(port, { onConsole: appendSerialOutput });
       let attached = false;
       try {
+        signal.throwIfAborted();
         const slot = await chooseSpike(hub, { uploading });
         if (slot === null || hub.closed) {
           setStatus(hub.closed ? 'spikeDisconnected' : 'portCanceled');
           return false;
         }
         await device.detach();
+        signal.throwIfAborted();
         if (hub.closed) throw new Error(t('spikeDisconnected'));
         device.attachSpike(hub, port, slot);
         attached = true;
@@ -158,6 +163,7 @@ export function createDevicePanel({ getSource, getLibraries }) {
     const session = await monitorPort(port, appendSerialOutput);
     try {
       await device.detach();
+      signal.throwIfAborted();
       attachSerial(session, 'serial');
     } catch (error) {
       await session.close();
@@ -222,6 +228,7 @@ export function createDevicePanel({ getSource, getLibraries }) {
     try {
       const port = device.port ?? await selectPort();
       if (!await connectSelected(port, { uploading: true })) return;
+      signal.throwIfAborted();
       if (device.spike) {
         const hub = device.spike;
         const slot = device.slot;
@@ -241,6 +248,7 @@ export function createDevicePanel({ getSource, getLibraries }) {
       await device.detach();
       setSerialStatus('serialConnecting');
       setStatus('writingCode');
+      signal.throwIfAborted();
       const session = await downloadProgram(port, source, appendSerialOutput, projectLibraries, uploadedLibraries);
       attachSerial(session, 'micropython', uploadedLibraries);
       setStatus('flashComplete');
@@ -270,7 +278,7 @@ export function createDevicePanel({ getSource, getLibraries }) {
   });
 
   function renderLanguage() {
-    document.querySelector('#serial-input').placeholder = t('serialInputPlaceholder');
+    root.querySelector('#serial-input').placeholder = t('serialInputPlaceholder');
     toast.render();
     render();
   }
@@ -278,6 +286,7 @@ export function createDevicePanel({ getSource, getLibraries }) {
   return {
     render, renderLanguage,
     close() { return device.detach().finally(render); },
+    dispose() { toast.clear(); return device.dispose(); },
     async acquireDevice() {
       if (!device.begin('firmware')) throw new Error(t('filesBusy'));
       render();

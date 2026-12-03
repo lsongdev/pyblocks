@@ -14,14 +14,14 @@ export function rememberSlot(slot, storage) {
   try { (storage ?? globalThis.localStorage).setItem(storageKey, String(slot)); } catch {}
 }
 
-export function createSpikeDialog(document = globalThis.document) {
-  const dialog = document.querySelector('#spike-device-dialog');
-  const grid = document.querySelector('#spike-device-slot');
-  const version = document.querySelector('#spike-device-version');
-  const protocol = document.querySelector('#spike-device-protocol');
-  const confirm = document.querySelector('#spike-device-confirm');
-  const cancel = document.querySelector('#spike-device-cancel');
-  const warning = document.querySelector('#spike-device-warning');
+export function createSpikeDialog(document = globalThis.document, root = document) {
+  const dialog = root.querySelector('#spike-device-dialog');
+  const grid = root.querySelector('#spike-device-slot');
+  const version = root.querySelector('#spike-device-version');
+  const protocol = root.querySelector('#spike-device-protocol');
+  const confirm = root.querySelector('#spike-device-confirm');
+  const cancel = root.querySelector('#spike-device-cancel');
+  const warning = root.querySelector('#spike-device-warning');
   const radios = [];
   let selected = 0;
   function select(value) {

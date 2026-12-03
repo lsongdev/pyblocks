@@ -18,6 +18,21 @@ test('device operations are mutually exclusive and release after completion', ()
   assert.equal(device.begin('firmware'), true);
 });
 
+test('leaving the editor waits for the active transfer before detaching the device', async () => {
+  const device = new DeviceController();
+  const serial = session();
+  device.attachSerial(serial);
+  assert.equal(device.begin('upload'), true);
+  const closing = device.dispose();
+  await Promise.resolve();
+  assert.equal(device.serial, serial);
+  device.end();
+  assert.equal(device.begin('connection'), false);
+  await closing;
+  assert.equal(device.serial, undefined);
+  assert.equal(device.dispose(), closing);
+});
+
 test('late disconnect from detached serial session does not clear replacement', async () => {
   const events = [];
   const device = new DeviceController({ onDisconnect: (...args) => events.push(args) });

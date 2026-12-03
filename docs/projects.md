@@ -2,7 +2,7 @@
 
 ## Identity and page lifecycle
 
-Every editor operates on exactly one persisted project ID. Opening `editor.html` without `?id=` creates a project with a readable, topic-neutral English verb + noun ID (for example, `create-ideas`), using the same string as its initial name. On successful creation the page redirects with `location.replace` to `editor.html?id=create-ideas`. The manager's New Project action uses the same creation helper and opens the same URL. Collisions are checked in the create transaction; retry with a short random suffix rather than overwrite an existing record.
+Every editor operates on exactly one persisted project ID. Opening `/#/editor` without a project ID creates a project with a readable, topic-neutral English verb + noun ID (for example, `create-ideas`), using the same string as its initial name. On successful creation the router replaces the current history entry with `/#/editor?id=create-ideas`. The manager's New Project action uses the same creation helper and opens the same URL. Collisions are checked in the create transaction; retry with a short random suffix rather than overwrite an existing record.
 
 Opening an ID loads that record. Refreshing the editor keeps the ID. Renaming changes only the display name, never the ID. The editor header contains a name input on the left and a compact action toolbar on the right. Changes to name, blocks, source and libraries are saved automatically; Save explicitly flushes the same serialized persistence path and reports the result in a three-second toast after the transaction commits. Autosave success is silent; storage errors remain visible until dismissed or recovered. Import feedback uses the same project toast, independent of device progress. Save, Import and Export use the same compact SVG icon-button dimensions as the device toolbar, with localized tooltips and accessible names. Save, Import and Export are grouped on the right. Project cards open via their preview or name, with Rename, Duplicate, Export and Delete in a native disclosure menu. Import remains a page-level action in My Projects. New projects start empty. After explicit confirmation, editor Import replaces the current program content without changing its ID or name; Export downloads portable format-version-1 JSON using the project name with the `.pyblocks.json` suffix. Both pages use the same filename helper. Older JSON backups remain readable by content; their original suffix is stripped when suggesting a project name. The manager supports list, search, new, rename, duplicate, delete, import and export. Manager imports create a new record.
 
@@ -11,7 +11,7 @@ There is no separate draft mode, session adapter, or legacy localStorage migrati
 ## Layers
 
 ```
-editor.html      -> src/editor/app.js ---------------+
+index.html#/editor   -> src/editor/app.js -----------+
 index.html#/projects -> src/projects/app.js ---------+
                                                      |
                                            src/project/repository.js
@@ -48,7 +48,7 @@ await projects.save({ id: current.id, name: 'Robot', revision: current.revision 
 
 `save` is the single create/update operation: null revision creates a new record, a numeric revision updates that existing version. Omitted name or content is preserved on update. New metadata-only records receive empty portable content. `load(id)` returns a complete record or undefined. `list()` returns metadata ordered by recent modification; `remove(id)` deletes a record. The database remains `pyblocks`, version 1, store `projects`, with key path `id`. Records have id, name, createdAt, updatedAt, revision and project. No storage migration is needed.
 
-Version checks cover both metadata and content in a single readwrite transaction. Stale saves fail rather than overwrite other tabs or resurrect deleted records. The editor serializes debounced saves and shows storage errors; export before reloading after conflicts. Explicit navigation attempts to flush pending writes, and visibility/pagehide trigger best-effort saving. Browser termination can interrupt writes. The manager refreshes on focus; there is no live multi-tab synchronization or cloud service.
+Version checks cover both metadata and content in a single readwrite transaction. Stale saves fail rather than overwrite other tabs or resurrect deleted records. The editor serializes debounced saves and shows storage errors; export before reloading after conflicts. Explicit editor links await pending writes. Leaving the editor route flushes pending writes, and visibility changes and pagehide trigger best-effort saving. Browser termination can interrupt writes. The manager refreshes on focus; there is no live multi-tab synchronization or cloud service.
 
 ## Validation
 

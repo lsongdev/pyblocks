@@ -1,5 +1,4 @@
 import { defineConfig } from 'vite';
-import { fileURLToPath } from 'node:url';
 import { readdir, readFile } from 'node:fs/promises';
 import { VitePWA } from 'vite-plugin-pwa';
 
@@ -19,14 +18,6 @@ function offlineAssets() {
 
 export default defineConfig({
   base: './',
-  build: {
-    rolldownOptions: {
-      input: {
-        home: fileURLToPath(new URL('./index.html', import.meta.url)),
-        editor: fileURLToPath(new URL('./editor.html', import.meta.url)),
-      },
-    },
-  },
   plugins: [
     offlineAssets(),
     VitePWA({
@@ -37,7 +28,7 @@ export default defineConfig({
         name: 'PyBlocks',
         short_name: 'PyBlocks',
         description: 'Build MicroPython programs with blocks and connect to your board.',
-        start_url: './editor.html',
+        start_url: './#/editor',
         scope: './',
         display: 'standalone',
         theme_color: '#55448c',
@@ -53,10 +44,8 @@ export default defineConfig({
         // Serve the firmware directory on demand, including its notices.
         globIgnores: ['**/node_modules/**/*', 'firmware/**'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-        // Each HTML page is precached separately; do not serve the home page for editor navigation.
         navigateFallback: null,
-        // The editor reads id from the real URL; all IDs share its cached HTML.
-        ignoreURLParametersMatching: [/^id$/, /^utm_/, /^fbclid$/],
+        ignoreURLParametersMatching: [/^utm_/, /^fbclid$/],
       },
     }),
   ],

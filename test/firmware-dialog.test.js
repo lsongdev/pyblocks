@@ -7,12 +7,12 @@ import { FirmwareDownloadError } from '../src/firmware/image.js';
 import { firmwareFamilies, matchFirmware } from '../src/firmware/catalog.js';
 import { applyLanguage, t } from '../src/i18n/index.js';
 const { JSDOM } = createRequire(import.meta.url)('jsdom');
-const html = readFileSync(new URL('../editor.html',import.meta.url),'utf8');
+const html = readFileSync(new URL('../src/editor/view.js',import.meta.url),'utf8');
 const images = JSON.parse(readFileSync(new URL('../src/firmware/images.json',import.meta.url)));
 const flush = () => new Promise(resolve => setImmediate(resolve));
 const serial = (chip='ESP32',flashSize='8MB') => ({transport:'serial',chip,flashSize});
 
-function setup(t,{device=serial(),failDetect,failInstall,gate,language='en'}={}) {
+function setup(t,{device=serial(),failDetect,failInstall,gate,installGate,signal,language='en'}={}) {
   applyLanguage(language);
   const dom = new JSDOM(html);
   t.after(()=>dom.window.close());
@@ -21,14 +21,14 @@ function setup(t,{device=serial(),failDetect,failInstall,gate,language='en'}={})
   $('firmware-dialog').showModal = () => { $('firmware-dialog').open = true; };
   $('firmware-dialog').close = () => { $('firmware-dialog').open = false; };
   const calls = {connect:[],install:[],close:0,acquire:0,release:0};
-  setupFirmwareDialog({document,navigator:{serial:{},usb:{}},
+  setupFirmwareDialog({document,signal,navigator:{serial:{},usb:{}},
     acquireDevice:async()=>{calls.acquire++;},releaseDevice:()=>{calls.release++;},
     connectFirmware:async family=>{
       calls.connect.push(family);
       if(gate) await gate;
       if(failDetect) throw failDetect;
       return {device,match:selection=>matchFirmware(selection,device,images),close:async()=>{calls.close++;},
-        install:async(selection,progress)=>{calls.install.push(selection);progress(undefined);progress(.5);if(failInstall) throw failInstall;progress(1);}};
+        install:async(selection,progress)=>{calls.install.push(selection);progress(undefined);progress(.5);if(installGate) await installGate;if(failInstall) throw failInstall;progress(1);}};
     },
   });
   $('open-firmware').click();
@@ -95,6 +95,31 @@ test('detection never installs; matching device requires a second explicit click
   assert.equal(p.$('firmware-review').hidden,true);
   assert.equal(p.$('firmware-select-step').hidden,false);
   assert.equal(p.$('firmware-connect').disabled,false);
+});
+
+test('leaving the editor releases a detected device without interrupting an active install', async t => {
+  const idle = new AbortController();
+  const detected = setup(t, { signal: idle.signal });
+  await detected.connect();
+  idle.abort();
+  await flush();
+  assert.equal(detected.calls.close, 1);
+  assert.equal(detected.calls.release, 1);
+
+  const active = new AbortController();
+  let finishInstall;
+  const installGate = new Promise(resolve => { finishInstall = resolve; });
+  const installing = setup(t, { signal: active.signal, installGate });
+  await installing.connect();
+  installing.$('firmware-install').click();
+  active.abort();
+  await flush();
+  assert.equal(installing.calls.install.length, 1);
+  assert.equal(installing.calls.close, 0);
+  finishInstall();
+  await flush();
+  assert.equal(installing.calls.close, 1);
+  assert.equal(installing.calls.release, 1);
 });
 
 test('ESP32 model labels start with the firmware image name',()=>{

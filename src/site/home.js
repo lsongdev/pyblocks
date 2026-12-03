@@ -13,7 +13,7 @@ export function HomePage() {
           <h1 id="hero-title"><span>${t("Build with blocks.", "用积木编程，")}</span><span>${t("Make hardware come alive.", "让硬件动起来。")}</span></h1>
           <p class="lead">${t("Drag blocks, generate readable and editable Python, and run it on your own devices. Start with your idea, not a board selection or an account.", "拖拽积木，生成可读、可编辑的 Python。连接手中的开发板，把你的想法变成真正运行的程序。无需先选择板型，也无需注册账号。")}</p>
           <div class="site-actions flex flex-center flex-wrap">
-            <a class="button button-primary" href="./editor.html"><span>${t("Start coding", "开始编程")}</span><span aria-hidden="true">→</span></a>
+            <a class="button button-primary" href=${router.href('/editor')}><span>${t("Start coding", "开始编程")}</span><span aria-hidden="true">→</span></a>
             <a class="button" href="https://github.com/lsongdev/pyblocks/blob/main/docs/user-guide.md">${t("Beginner’s guide", "新手指南")}</a>
           </div>
           <p class="small">${t("Free in your browser · No installation required · Local projects", "浏览器中免费使用 · 无需安装 · 项目本地保存")}</p>

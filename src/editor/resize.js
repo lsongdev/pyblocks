@@ -1,12 +1,13 @@
-export async function setupPanelResize() {
-  const { bindSplitter } = await import('@lsongdev/scripts/dom/resizable.js');
-  const disposePanels = bindSplitter(document.querySelector('#panel-resizer'), {
+import { bindSplitter } from '@lsongdev/scripts/dom/resizable.js';
+
+export function setupPanelResize(root) {
+  const disposePanels = bindSplitter(root.querySelector('#panel-resizer'), {
     minBefore: 320,
     minAfter: 270,
     media: '(min-width: 761px)',
     storageKey: 'pyblocks.panel-width',
   });
-  const disposeOutput = bindSplitter(document.querySelector('#output-resizer'), {
+  const disposeOutput = bindSplitter(root.querySelector('#output-resizer'), {
     axis: 'vertical',
     minBefore: 240,
     minAfter: 110,

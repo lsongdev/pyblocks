@@ -38,11 +38,10 @@ jobs:
       - name: Verify website entry points
         run: |
           test -s dist/index.html
-          test -s dist/editor.html
+          test ! -e dist/editor.html
           test ! -e dist/projects.html
           grep -q 'index.html' dist/sw.js
-          grep -q 'editor.html' dist/manifest.webmanifest
-          grep -q 'editor.html' dist/sw.js
+          grep -q '#/editor' dist/manifest.webmanifest
       - name: Smoke test production site and editor in Chrome
         run: timeout 90s node tools/smoke-editor.js
       - if: github.event_name != 'pull_request'

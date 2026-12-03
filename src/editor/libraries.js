@@ -23,14 +23,14 @@ function element(tag, properties = {}, children = []) {
 }
 
 // Lets the user confirm destination paths before local files are added.
-function createImportDialog() {
-  const dialog = document.querySelector('#library-import-dialog');
-  const source = document.querySelector('#library-import-source');
-  const rootField = document.querySelector('#library-import-root-field');
-  const rootSelect = document.querySelector('#library-import-root');
-  const list = document.querySelector('#library-import-files');
-  const error = document.querySelector('#library-import-error');
-  const confirm = document.querySelector('#library-import-confirm');
+function createImportDialog(root) {
+  const dialog = root.querySelector('#library-import-dialog');
+  const source = root.querySelector('#library-import-source');
+  const rootField = root.querySelector('#library-import-root-field');
+  const rootSelect = root.querySelector('#library-import-root');
+  const list = root.querySelector('#library-import-files');
+  const error = root.querySelector('#library-import-error');
+  const confirm = root.querySelector('#library-import-confirm');
   let rows = [];
 
   function validate() {
@@ -85,16 +85,16 @@ function createImportDialog() {
   };
 }
 
-export function createLibraryPanel({ onChange }) {
-  const input = document.querySelector('#library-file');
-  const addButton = document.querySelector('#add-library');
-  const list = document.querySelector('#library-list');
-  const status = document.querySelector('#libraries-status');
-  const search = document.querySelector('#library-search');
-  const indexStatus = document.querySelector('#library-index-status');
-  const indexRetry = document.querySelector('#library-index-retry');
-  const indexList = document.querySelector('#library-index');
-  const chooseFiles = createImportDialog();
+export function createLibraryPanel({ root, onChange }) {
+  const input = root.querySelector('#library-file');
+  const addButton = root.querySelector('#add-library');
+  const list = root.querySelector('#library-list');
+  const status = root.querySelector('#libraries-status');
+  const search = root.querySelector('#library-search');
+  const indexStatus = root.querySelector('#library-index-status');
+  const indexRetry = root.querySelector('#library-index-retry');
+  const indexList = root.querySelector('#library-index');
+  const chooseFiles = createImportDialog(root);
   let files = [];
   let dependencies = [];
   const expanded = new WeakSet();
@@ -280,6 +280,7 @@ export function createLibraryPanel({ onChange }) {
       render();
     },
     show() { void loadIndex(); },
+    dispose() { controller.abort(); },
     render,
   };
 }

@@ -6,7 +6,6 @@ const languages = {
   en: { index: 0, blockly: English },
   'zh-CN': { index: 1, blockly: SimplifiedChinese },
 };
-const storageKey = 'pyblocks.language';
 
 const messages = {
   eventsWhenHint: ["Defines an event with a synchronous condition. Each explicit check runs the body whenever true. Enable Asynchronous to use await in the body; use an async event checker. No implicit scheduling.","定义事件，条件始终同步求值。每次显式检测为真就执行。勾选异步后可在执行内容中使用 await，需使用异步事件检查。不会隐式调度。"],
@@ -961,26 +960,6 @@ const messages = {
 };
 
 let current = 'en';
-
-export function normalizeLanguage(language) {
-  return Object.keys(languages).find(key => key.toLowerCase() === String(language).toLowerCase());
-}
-
-export function getSavedLanguage() {
-  try {
-    return normalizeLanguage(localStorage.getItem(storageKey)) ?? 'en';
-  } catch {
-    return 'en';
-  }
-}
-
-export function saveLanguage(language) {
-  try {
-    localStorage.setItem(storageKey, language);
-  } catch {
-    // Language switching also works when browser storage is unavailable.
-  }
-}
 
 export function applyLanguage(language) {
   current = language;

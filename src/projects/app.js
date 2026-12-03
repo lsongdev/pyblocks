@@ -1,7 +1,7 @@
-import { html, useCallback, useEffect, useRef, useState } from '@lsongdev/scripts/react/index.js';
+import { html, useCallback, useEffect, useRef, useRouter, useState } from '@lsongdev/scripts/react/index.js';
 import { useSite } from '../site/context.js';
 import { projects } from '../project/repository.js';
-import { newProject, projectURL } from '../project/identity.js';
+import { newProject, projectRoute } from '../project/identity.js';
 import { parseProject, projectFilename, projectNameFromFilename, ProjectError } from '../project/storage.js';
 
 const messages = {
@@ -27,7 +27,7 @@ const messages = {
 };
 
 function ProjectCard({ record, t, language, busy, run }) {
-  const href = projectURL(record.id).href;
+  const href = '#' + projectRoute(record.id);
   const updated = new Date(record.updatedAt);
 
   async function loadProject() {
@@ -97,6 +97,7 @@ function ProjectCard({ record, t, language, busy, run }) {
 }
 
 export function ProjectsPage() {
+  const router = useRouter();
   const { language } = useSite();
   const chinese = language === 'zh-CN';
   const t = key => messages[key]?.[chinese ? 1 : 0] ?? key;
@@ -163,7 +164,7 @@ export function ProjectsPage() {
 
   async function create() {
     const record = await newProject(projects);
-    location.assign(projectURL(record.id).href);
+    router.navigate(projectRoute(record.id));
   }
 
   function importFile(event) {

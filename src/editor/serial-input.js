@@ -1,11 +1,11 @@
 // Input history belongs to this session only; it is never persisted with projects.
-export function setupSerialInput({ getSession, isBusy, onError }) {
-  const form = document.querySelector('#serial-input-form');
-  const input = document.querySelector('#serial-input');
-  const ending = document.querySelector('#serial-line-ending');
-  const send = document.querySelector('#serial-send');
-  const interrupt = document.querySelector('#serial-interrupt');
-  const reset = document.querySelector('#serial-reset');
+export function setupSerialInput({ root = document, getSession, isBusy, onError }) {
+  const form = root.querySelector('#serial-input-form');
+  const input = root.querySelector('#serial-input');
+  const ending = root.querySelector('#serial-line-ending');
+  const send = root.querySelector('#serial-send');
+  const interrupt = root.querySelector('#serial-interrupt');
+  const reset = root.querySelector('#serial-reset');
   const controls = [input, ending, send, interrupt, reset];
   const history = [];
   let position = 0;

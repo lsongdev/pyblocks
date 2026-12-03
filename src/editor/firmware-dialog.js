@@ -4,8 +4,8 @@ import { updateProgress } from './progress.js';
 import { decodeStm32Dfu } from '../device/stm32.js';
 import { FirmwareDownloadError } from '../firmware/image.js';
 
-export function setupFirmwareDialog({ connectFirmware, acquireDevice, releaseDevice, document = globalThis.document, navigator = globalThis.navigator }) {
-  const $ = id => document.getElementById(id);
+export function setupFirmwareDialog({ connectFirmware, acquireDevice, releaseDevice, document = globalThis.document, root = document, signal, navigator = globalThis.navigator }) {
+  const $ = id => root.querySelector('#' + id);
   const dialog = $('firmware-dialog');
   const family = $('firmware-family');
   const model = $('firmware-model');
@@ -170,13 +170,17 @@ export function setupFirmwareDialog({ connectFirmware, acquireDevice, releaseDev
       const transport = getFirmwareFamily(familyId()).transport;
       if (!(transport === 'serial' ? navigator.serial : navigator.usb)) throw new Error(t('firmwareUnsupported'));
       await acquireDevice(); leased = true;
+      signal?.throwIfAborted();
       session = await connectFirmware(familyId(), key => { status.textContent = t(key); });
       device = session.device;
       status.textContent = t('firmwareDetected');
     } catch (error) {
       await cleanup();
       status.textContent = error.name === 'NotFoundError' || error.code === 'no-device-selected' ? t('firmwareCanceled') : t('firmwareDetectionFailed', error.message);
-    } finally { setBusy(false); }
+    } finally {
+      if (signal?.aborted) await cleanup();
+      setBusy(false);
+    }
   });
   install.addEventListener('click', async () => {
     if (busy || !session || !session.match(selection()).supported) return;
@@ -195,5 +199,8 @@ export function setupFirmwareDialog({ connectFirmware, acquireDevice, releaseDev
         : t('firmwareFailed', error.message);
     } finally { await cleanup(); setBusy(false); }
   });
+  signal?.addEventListener('abort', () => {
+    if (!busy) void cleanup().catch(error => console.warn('Firmware device release failed:', error));
+  }, { once: true });
   renderModels(); render();
 }

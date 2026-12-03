@@ -51,6 +51,10 @@ try {
       const details = message.params.exceptionDetails;
       exceptions.push(details.exception?.description || details.text);
     }
+    if (message.method === 'Page.javascriptDialogOpening') {
+      exceptions.push('Unexpected browser dialog: ' + message.params.message);
+      void command('Page.handleJavaScriptDialog', { accept: false });
+    }
     const request = pending.get(message.id);
     if (request) {
       pending.delete(message.id);
@@ -68,12 +72,12 @@ try {
   await command('Runtime.enable');
   await command('Page.enable');
   await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-  await command('Page.navigate', { url: site + 'editor.html' });
+  await command('Page.navigate', { url: site + '#/editor' });
   async function ready() {
     return until(async () => {
       if (exceptions.length) throw new Error(exceptions.join('\n'));
       const result = await command('Runtime.evaluate', {
-        expression: "document.querySelector('#workspace .blocklySvg') && document.querySelector('#project-name')?.value && new URLSearchParams(location.search).get('id')",
+        expression: "document.querySelector('#workspace .blocklySvg') && !document.querySelector('#editor-panels').inert && new URLSearchParams(location.hash.split('?')[1]).get('id')",
         returnByValue: true,
       });
       return result.result?.value;
@@ -82,7 +86,7 @@ try {
   const id = await ready();
   if (!/^[a-z]+-[a-z]+(?:-[0-9a-f]{8})?$/.test(id)) throw new Error('Unexpected project ID: ' + id);
   // Reload the actual ID URL to exercise the existing-project startup path.
-  await command('Page.navigate', { url: site + 'editor.html?id=' + encodeURIComponent(id) });
+  await command('Page.reload');
   if (await ready() !== id) throw new Error('Editor changed project ID');
   async function evaluate(expression) {
     const result = await command('Runtime.evaluate', { expression, returnByValue: true });
@@ -116,6 +120,35 @@ try {
     const after = await evaluate(`document.getElementById('${panel}').getBoundingClientRect().${dimension}`);
     if (!(rect.before - after > 1)) throw new Error(handle + ' failed pointer drag: ' + rect.before + ' → ' + after);
   }
+  async function checkOutputLayout() {
+    // Let the splitter recalculate after the viewport changes.
+    await until(() => evaluate(`(() => {
+        const get = id => document.getElementById(id);
+        const box = element => element.getBoundingClientRect();
+        const clear = get('serial-clear');
+        const consoleBody = box(clear.parentElement);
+        const button = box(clear);
+        const body = box(get('code-body'));
+        const code = box(get('python'));
+        const clearInConsole = clear.offsetParent === clear.parentElement &&
+          button.top >= consoleBody.top && button.bottom <= consoleBody.bottom &&
+          button.left >= consoleBody.left && button.right <= consoleBody.right;
+        const codeFillsBody = code.height > 0 && Math.abs(code.height - body.height) < 1 &&
+          Math.abs(code.width - body.width) < 1;
+        return clearInConsole && codeFillsBody;
+      })()`), 'clear button inside console and code filling its panel', 3000);
+  }
+
+  await checkOutputLayout();
+  await command('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
+  await checkOutputLayout();
+  await evaluate("document.querySelector('#toggle-code').click()");
+  if (!await evaluate("document.querySelector('#code-body').hidden && document.querySelector('#output-resizer').hidden")) {
+    throw new Error('Collapsing code did not hide the editor and its splitter');
+  }
+  await evaluate("document.querySelector('#toggle-code').click()");
+  await checkOutputLayout();
+  await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   if (exceptions.length) throw new Error(exceptions.join('\n'));
   console.log('Production editor and both splitters initialized successfully: ' + id);
 
@@ -126,19 +159,26 @@ try {
     }, label);
   }
 
-  await evaluate("localStorage.setItem('pyblocks.language', 'zh-CN'); localStorage.setItem('pyblocks.theme', 'dark'); document.querySelector('.app-brand').click()");
-  await check(`document.documentElement.lang === 'zh-CN' && document.documentElement.dataset.theme === 'dark' &&
+  await evaluate(`window.editorNavigationMarker = true;
+    document.querySelector('#toggle-language').click();
+    if (document.querySelector('.editor').dataset.theme !== 'dark') document.querySelector('#toggle-theme').click();
+    const name = document.querySelector('#project-name');
+    name.value = 'Saved on leaving';
+    name.dispatchEvent(new Event('input', { bubbles: true }));
+    document.querySelector('.app-brand').click()`);
+  await check(`window.editorNavigationMarker && !document.querySelector('#workspace') && document.documentElement.lang === 'zh-CN' && document.documentElement.dataset.theme === 'dark' &&
     document.querySelector('#hero-title')?.textContent.includes('让硬件动起来')`, 'homepage preferences');
   await evaluate("document.querySelector('#language').click()");
   await check(`document.documentElement.lang === 'en' && localStorage.getItem('pyblocks.language') === 'en' &&
     document.querySelector('#hero-title')?.textContent.includes('Build with blocks')`, 'language switch');
   await check(`[...document.querySelectorAll('a.button-primary')].map(a => a.href).join('|') ===
-    ${JSON.stringify([site + 'editor.html', site + 'editor.html', site + '#/projects'].join('|'))}`, 'homepage calls to action');
+    ${JSON.stringify([site + '#/editor', site + '#/editor', site + '#/projects'].join('|'))}`, 'homepage calls to action');
 
   await evaluate("window.siteNavigationMarker = true; document.querySelector('.closing a').click()");
   await check(`window.siteNavigationMarker && location.hash === '#/projects' &&
     document.querySelector('h1')?.textContent === 'My Projects' &&
-    document.querySelector('.project h2 a')?.href === ${JSON.stringify(site + 'editor.html?id=' + id)} &&
+    document.querySelector('.project h2 a')?.textContent === 'Saved on leaving' &&
+    document.querySelector('.project h2 a')?.href === ${JSON.stringify(site + '#/editor?id=' + id)} &&
     document.querySelector('.project-preview')?.href === document.querySelector('.project h2 a')?.href`, 'projects route and editor links');
   await evaluate("history.back()");
   await check("window.siteNavigationMarker && document.querySelector('#hero-title')", 'back to homepage');
@@ -205,13 +245,31 @@ try {
     document.querySelectorAll('.project-actions button')[3].click()`);
   await check("document.querySelector('#count').textContent === '2 projects'", 'delete project');
   await evaluate("document.querySelector('#new').click()");
-  if (await ready() === id) throw new Error('New project reused the editor ID');
+  const newId = await ready();
+  if (newId === id) throw new Error('New project reused the editor ID');
+  await evaluate(`const code = document.querySelector('#python');
+    code.value = 'print("Saved with Back")';
+    code.dispatchEvent(new Event('input', { bubbles: true }));
+    history.back()`);
+  await check("location.hash === '#/projects' && !document.querySelector('#workspace') && document.querySelector('#count')?.textContent === '3 projects'", 'browser back releases editor');
+  await evaluate("history.forward()");
+  if (await ready() !== newId) throw new Error('Forward navigation did not reopen the project');
+  await check(`document.querySelectorAll('#workspace > .injectionDiv').length === 1 &&
+    document.querySelector('#python').value === 'print("Saved with Back")'`, 'one Blockly instance with saved code after remount');
   await evaluate("document.querySelector('#my-projects').click()");
-  await check(`location.href === ${JSON.stringify(site + '#/projects')} &&
+  await check(`location.href === ${JSON.stringify(site + 'index.html#/projects')} &&
     document.querySelector('#count')?.textContent === '3 projects'`, 'project route from the editor');
   await command('Page.reload');
   await check(`location.hash === '#/projects' && document.querySelector('#count')?.textContent === '3 projects'`, 'reload project route');
-  console.log('Production homepage and projects routed successfully under ' + base);
+  await check('Boolean(navigator.serviceWorker.controller)', 'offline cache controls the site');
+  await command('Network.enable');
+  await command('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+  await evaluate(`location.hash = ${JSON.stringify('#/editor?id=' + newId)}`);
+  if (await ready() !== newId) throw new Error('Offline navigation changed the project ID');
+  await command('Page.reload');
+  if (await ready() !== newId) throw new Error('Offline reload changed the project ID');
+  await check(`document.querySelector('#python').value === 'print("Saved with Back")'`, 'offline editor reload retained code');
+  console.log('Production homepage, projects and offline editor routed successfully under ' + base);
 } finally {
   socket?.close();
   if (chrome && chrome.exitCode === null && chrome.pid) {

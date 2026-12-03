@@ -5,6 +5,9 @@ export class DeviceController {
   #connection = null;
   #operation = null;
   #detaching = null;
+  #idle = Promise.resolve();
+  #finishOperation;
+  #closing;
 
   constructor({ onDisconnect = () => {} } = {}) {
     this.onDisconnect = onDisconnect;
@@ -38,12 +41,22 @@ export class DeviceController {
   }
 
   begin(operation) {
-    if (this.busy) return false;
+    if (this.busy || this.#closing) return false;
     this.#operation = operation;
+    this.#idle = new Promise(resolve => { this.#finishOperation = resolve; });
     return true;
   }
 
-  end() { this.#operation = null; }
+  end() {
+    this.#operation = null;
+    this.#finishOperation?.();
+    this.#finishOperation = undefined;
+  }
+
+  dispose() {
+    // Let a transfer already in progress finish before releasing its port.
+    return this.#closing ??= this.#idle.then(() => this.detach());
+  }
 
   #attach(kind, value) {
     if (this.#connection) throw new Error('Detach the active device first');
