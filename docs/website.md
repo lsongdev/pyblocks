@@ -20,7 +20,7 @@ The homepage links directly to both the editor and My Projects. The editor brand
 - `src/main.js` is the single bootstrap: router configuration, global styles and initial render.
 - `src/app.js` owns the application shell, shared language context, navigation and route outlet.
 - `src/home.js` exports `HomePage`.
-- `src/projects/page.js` exports `ProjectsPage`.
+- `src/projects.js` exports `ProjectsPage`.
 - `src/editor/page.js` exports the lazy `EditorPage`, handles project selection and mounts or aborts the editor runtime.
 - `src/editor/app.js` owns Blockly initialization, project persistence, device communication and workspace cleanup; `src/editor/view.js` renders the editor markup.
 

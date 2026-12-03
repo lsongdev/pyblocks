@@ -12,7 +12,7 @@ There is no separate draft mode, session adapter, or legacy localStorage migrati
 
 ```
 /#/editor   -> src/editor/page.js -> src/editor/app.js --+
-/#/projects -> src/projects/page.js -------------------+
+/#/projects -> src/projects.js ------------------------+
                                                      |
                                            src/project/repository.js
                                                      |

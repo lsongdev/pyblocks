@@ -3,7 +3,7 @@ import { render, html, lazy } from '@lsongdev/scripts/react/index.js';
 import { createRouter } from '@lsongdev/scripts/navigation/router.js';
 import { App } from './app.js';
 import { HomePage } from './home.js';
-import { ProjectsPage } from './projects/page.js';
+import { ProjectsPage } from './projects.js';
 import './styles/site.css';
 import './styles/home.css';
 import './styles/projects.css';

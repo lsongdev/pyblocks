@@ -1,8 +1,8 @@
 import { html, useCallback, useEffect, useRef, useRouter, useState } from '@lsongdev/scripts/react/index.js';
-import { useApp } from '../app.js';
-import { projects } from '../project/repository.js';
-import { newProject, projectRoute } from '../project/identity.js';
-import { parseProject, projectFilename, projectNameFromFilename, ProjectError } from '../project/storage.js';
+import { useApp } from './app.js';
+import { projects } from './project/repository.js';
+import { newProject, projectRoute } from './project/identity.js';
+import { parseProject, projectFilename, projectNameFromFilename, ProjectError } from './project/storage.js';
 
 const messages = {
   title:['My Projects','我的项目'],

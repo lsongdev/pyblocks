@@ -14,7 +14,7 @@ test('home, projects and editor use one app entry with an on-demand editor', () 
   assert.equal(existsSync(new URL('../projects.html', import.meta.url)), false);
   assert.equal(existsSync(new URL('../editor.html', import.meta.url)), false);
   assert.equal(existsSync(new URL('../src/site', import.meta.url)), false);
-  assert.equal(existsSync(new URL('../src/projects/app.js', import.meta.url)), false);
+  assert.equal(existsSync(new URL('../src/projects', import.meta.url)), false);
   assert.match(entry, /@lsongdev\/scripts\/react\/index\.js/);
   assert.match(entry, /createRouter/);
   assert.match(entry, /hash: true/);
@@ -22,7 +22,7 @@ test('home, projects and editor use one app entry with an on-demand editor', () 
   assert.match(read('src/app.js'), /export function App\(/);
   assert.match(read('src/app.js'), /export const useApp/);
   assert.match(read('src/home.js'), /export function HomePage/);
-  assert.match(read('src/projects/page.js'), /export function ProjectsPage/);
+  assert.match(read('src/projects.js'), /export function ProjectsPage/);
   assert.match(read('src/styles/site.css'), /@lsongdev\/stylesheets\/button\.css/);
   assert.doesNotMatch(entry, /from ['"].*\/editor\/|from ['"]blockly/);
   assert.match(editor, /id="workspace"/);
@@ -43,13 +43,13 @@ test('projects page and editor communicate through URLs and repository, not UI i
   } finally {
     dom.window.close();
   }
-  const manager=read('src/projects/page.js'), editor=read('src/editor/app.js');
+  const manager=read('src/projects.js'), editor=read('src/editor/app.js');
   assert.match(manager, /projects\.save\(/);
   assert.match(manager, /projects\.load\(/);
   assert.match(editor, /projects\.save\(/);
   assert.match(editor, /projects\.load\(/);
   assert.doesNotMatch(manager, /from ['"].*\/editor\/|from ['"]blockly/);
-  assert.doesNotMatch(editor, /from ['"].*\/projects\/page/);
+  assert.doesNotMatch(editor, /from ['"].*\/projects\.js/);
 });
 
 test('editor creates and redirects when ID is absent, with no draft mode',()=>{

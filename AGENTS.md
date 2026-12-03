@@ -52,7 +52,7 @@ When redesigning a shared library, prefer the clearest context-aware public API 
 
 # Source organization
 
-- Keep `src/main.js` as the single application entry point and hash router, `src/app.js` as the shared application shell and context, and `src/home.js` as the homepage. Keep routed project and editor pages in `src/projects/page.js` and `src/editor/page.js`; load the editor lazily. Register blocks in `src/blocks/index.js`; keep editor runtime, DOM behavior and toolbox presentation in `src/editor/`.
+- Keep `src/main.js` as the single application entry point and hash router, `src/app.js` as the shared application shell and context, and `src/home.js` as the homepage. Keep routed project and editor pages in `src/projects.js` and `src/editor/page.js`; load the editor lazily. Register blocks in `src/blocks/index.js`; keep editor runtime, DOM behavior and toolbox presentation in `src/editor/`.
 - Keep block definitions and their corresponding Python generators together by capability in `src/blocks/hardware/`, board APIs in `src/blocks/boards/`, and reusable block definitions in `src/blocks/shared/`.
 - Put shared Python generation infrastructure (identifier allocation, validation errors, callback generation) in `src/python/`. Hardware blocks must not import other block modules just to access shared helpers.
 - Keep library source readers (package index client, archive reading) in `src/libraries/`; library path rules stay in `src/project/libraries.js`.
