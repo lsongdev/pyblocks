@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+const { JSDOM } = createRequire(import.meta.url)('jsdom');
 import { portProtocol, requireReplCandidate } from '../src/device/detect.js';
 import { isSpikeSlot, requireSpikeSlot } from '../src/device/spike/slots.js';
 import { readPreferredSlot, rememberSlot, createSpikeDialog } from '../src/editor/spike-dialog.js';
@@ -27,22 +30,13 @@ test('SPIKE slots are bounded and preference is only a hint', () => {
   assert.equal(readPreferredSlot(storage), 19);
 });
 
-class Element extends EventTarget {
-  value = '';
-  children = [];
-  open = false;
-  checked = false;
-  append(...children) { this.children.push(...children); }
-  showModal() { this.open = true; }
-  close() { this.open = false; this.dispatchEvent(new Event('close')); }
-  click() { this.dispatchEvent(new Event('click')); }
-}
-test('SPIKE dialog confirms a selected slot, cancels without a selection and handles disconnect', async () => {
-  const nodes = new Map();
-  const document = {
-    querySelector(id) { if (!nodes.has(id)) nodes.set(id, new Element()); return nodes.get(id); },
-    createElement() { return new Element(); },
-  };
+test('SPIKE dialog confirms a selected slot, cancels without a selection and handles disconnect', async t => {
+  const dom = new JSDOM(readFileSync(new URL('../src/editor/spike-dialog-view.js', import.meta.url), 'utf8'));
+  t.after(() => dom.window.close());
+  const { document } = dom.window;
+  const dialog = document.querySelector('#spike-device-dialog');
+  dialog.showModal = () => { dialog.open = true; };
+  dialog.close = () => { dialog.open = false; dialog.dispatchEvent(new dom.window.Event('close')); };
   const listeners = new Set();
   const hub = {
     info: { firmware: '1.8.149', rpcMajor: 1, rpcMinor: 0, rpcBuild: 47 },
@@ -52,7 +46,7 @@ test('SPIKE dialog confirms a selected slot, cancels without a selection and han
   const choose = createSpikeDialog(document);
   const slot = document.querySelector('#spike-device-slot');
   assert.equal(slot.children.length, 20);
-  const radios = slot.children.map(label => label.children[0]);
+  const radios = Array.from(slot.querySelectorAll('input'));
   assert.deepEqual(radios.map(radio => radio.value), Array.from({length: 20}, (_, i) => String(i)));
   assert.ok(radios.every(radio => radio.type === 'radio' && radio.name === 'spike-program-slot'));
   let result = choose(hub, { initial: 3, uploading: true });
@@ -60,7 +54,7 @@ test('SPIKE dialog confirms a selected slot, cancels without a selection and han
   assert.equal(document.querySelector('#spike-device-version').textContent, 'HubOS 1.8.149');
   assert.equal(document.querySelector('#spike-device-protocol').textContent, 'USB Serial · RPC 1.0.47');
   radios[7].checked = true;
-  radios[7].dispatchEvent(new Event('change'));
+  radios[7].dispatchEvent(new dom.window.Event('change'));
   assert.deepEqual(radios.filter(radio => radio.checked).map(radio => radio.value), ['7']);
   assert.match(document.querySelector('#spike-device-warning').textContent, /7/);
   document.querySelector('#spike-device-confirm').click();
