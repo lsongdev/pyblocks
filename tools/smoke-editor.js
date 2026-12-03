@@ -169,6 +169,12 @@ try {
     }, label);
   }
 
+  await evaluate(`document.querySelector('#open-firmware').focus();
+    document.querySelector('#open-firmware').click()`);
+  await check("document.querySelector('#firmware-dialog.dialog[open]') && document.activeElement === document.querySelector('#firmware-family input:checked')", 'shared firmware modal opens with focused family');
+  await evaluate("document.querySelector('#firmware-close').click()");
+  await check("!document.querySelector('#firmware-dialog[open]') && document.activeElement === document.querySelector('#open-firmware')", 'firmware modal closes and restores focus');
+
   await evaluate(`window.editorNavigationMarker = true;
     document.querySelector('#toggle-language').click();
     if (document.querySelector('.editor').dataset.theme !== 'dark') document.querySelector('#toggle-theme').click();

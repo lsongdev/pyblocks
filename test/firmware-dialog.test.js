@@ -19,7 +19,10 @@ function setup(t,{device=serial(),failDetect,failInstall,gate,installGate,signal
   const document = dom.window.document;
   const $ = id => document.getElementById(id);
   $('firmware-dialog').showModal = () => { $('firmware-dialog').open = true; };
-  $('firmware-dialog').close = () => { $('firmware-dialog').open = false; };
+  $('firmware-dialog').close = () => {
+    $('firmware-dialog').open = false;
+    $('firmware-dialog').dispatchEvent(new dom.window.Event('close'));
+  };
   const calls = {connect:[],install:[],close:0,acquire:0,release:0};
   setupFirmwareDialog({document,signal,navigator:{serial:{},usb:{}},
     acquireDevice:async()=>{calls.acquire++;},releaseDevice:()=>{calls.release++;},
@@ -31,6 +34,7 @@ function setup(t,{device=serial(),failDetect,failInstall,gate,installGate,signal
         install:async(selection,progress)=>{calls.install.push(selection);progress(undefined);progress(.5);if(installGate) await installGate;if(failInstall) throw failInstall;progress(1);}};
     },
   });
+  $('open-firmware').focus();
   $('open-firmware').click();
   const change = id => $(id).dispatchEvent(new dom.window.Event('change',{bubbles:true}));
   return { $,calls,dom,change,
@@ -283,4 +287,18 @@ test('firmware download failures retain the original link and explain local impo
   assert.equal(p.$('firmware-image-url').href,images.esp32.url);
   assert.equal(p.$('firmware-upstream').hidden,false);
   assert.equal(p.calls.release,1);
+});
+
+test('firmware uses shared modal focus and Escape releases an idle device', async t => {
+  const p = setup(t);
+  assert.equal(p.dom.window.document.activeElement, p.$('firmware-family').querySelector('input:checked'));
+  await p.connect();
+  const canceled = new p.dom.window.Event('cancel', { cancelable: true });
+  p.$('firmware-dialog').dispatchEvent(canceled);
+  await flush();
+  assert.equal(canceled.defaultPrevented, true);
+  assert.equal(p.$('firmware-dialog').open, false);
+  assert.equal(p.calls.close, 1);
+  assert.equal(p.calls.release, 1);
+  assert.equal(p.dom.window.document.activeElement, p.$('open-firmware'));
 });

@@ -126,3 +126,15 @@ test('project import uses the upload arrow and export uses the download arrow',(
   assert.ok(button('import-project').includes('d="M12 15V3m-5 5 5-5 5 5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"'));
   assert.ok(button('export-project').includes('d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"'));
 });
+
+test('firmware and SPIKE dialogs use shared dialog slots and button variants', () => {
+  const html = readFileSync(new URL('../src/editor/view.js', import.meta.url), 'utf8');
+  for (const id of ['firmware-dialog', 'spike-device-dialog']) {
+    assert.match(html, new RegExp('<dialog id="' + id + '" class="dialog"'));
+    const dialog = html.slice(html.indexOf('<dialog id="' + id + '"'), html.indexOf('</dialog>', html.indexOf('<dialog id="' + id + '"')));
+    assert.match(dialog, /class="dialog-body/);
+    assert.match(dialog, /class="dialog-footer/);
+    assert.match(dialog, /class="button button-primary"/);
+    assert.match(dialog, /class="button button-secondary"/);
+  }
+});

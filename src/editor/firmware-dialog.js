@@ -1,3 +1,4 @@
+import { showDialog } from '@lsongdev/scripts/dom/dialog.js';
 import { t } from '../i18n/index.js';
 import { getFirmwareFamily } from '../firmware/catalog.js';
 import { updateProgress } from './progress.js';
@@ -140,7 +141,8 @@ export function setupFirmwareDialog({ connectFirmware, acquireDevice, releaseDev
   });
   $('open-firmware').addEventListener('click', () => {
     if (dialog.open || busy) return;
-    clearDetection(); renderModels(); render(); dialog.showModal();
+    clearDetection(); renderModels(); render();
+    showDialog(dialog, { initialFocus: family.querySelector('input:checked') });
   });
   dialog.addEventListener('cancel', event => { event.preventDefault(); if (!busy) close.click(); });
   close.addEventListener('click', async () => {

@@ -1,3 +1,4 @@
+import { showDialog } from '@lsongdev/scripts/dom/dialog.js';
 import { t } from '../i18n/index.js';
 import { SPIKE_SLOT_COUNT, isSpikeSlot } from '../device/spike/slots.js';
 
@@ -68,7 +69,7 @@ export function createSpikeDialog(document = globalThis.document, root = documen
       cancel.addEventListener('click', dismiss);
       dialog.addEventListener('close', closed, { once: true });
       unsubscribe = hub.onClose(() => { if (dialog.open) dialog.close(); });
-      try { dialog.showModal(); } catch (error) { cleanup(); reject(error); }
+      try { showDialog(dialog, { initialFocus: radios[selected] }); } catch (error) { cleanup(); reject(error); }
     });
   };
 }

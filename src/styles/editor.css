@@ -207,9 +207,11 @@
 .app-menu #toggle-theme { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 10px; }
 .app-menu #toggle-theme svg { display: block; width: 20px; height: 20px; overflow: visible; }
 .app-menu #toggle-language { min-width: 40px; height: 40px; padding: 8px; }
-:where(.editor) dialog { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 24px; border: 1px solid #dcd9ed; border-radius: 16px; color: inherit; box-shadow: 0 12px 60px #24213d44; }
-:where(.editor) dialog::backdrop { background: #24213d66; }
-:where(.editor) dialog h2 { font-size: 1.15rem; margin-bottom: 20px; }
+:where(.editor) dialog:not(.dialog) { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 24px; border: 1px solid #dcd9ed; border-radius: 16px; color: inherit; box-shadow: 0 12px 60px #24213d44; }
+:where(.editor) dialog:not(.dialog)::backdrop { background: #24213d66; }
+:where(.editor) dialog:not(.dialog) h2 { font-size: 1.15rem; margin-bottom: 20px; }
+:where(.editor) .dialog-header h2 { font-size: 1.15rem; }
+.editor .dialog [hidden] { display: none !important; }
 :where(.editor) dialog label { display: block; margin: 16px 0 8px; font-weight: 650; }
 :where(.editor) dialog select { width: 100%; padding: 10px; border: 1px solid #dcd9ed; border-radius: 8px; background: white; color: inherit; font: inherit; }
 :where(.editor) dialog p { font-size: .9rem; line-height: 1.6; overflow-wrap: anywhere; }
@@ -219,7 +221,7 @@
 .dialog-warning { padding: 12px; background: #fff3db; border-radius: 8px; }
 :where(.editor) dialog progress { width: 100%; accent-color: #55448c; }
 
-#firmware-dialog { width: min(560px, calc(100vw - 32px)); }
+#firmware-dialog { --dialog-width: 560px; }
 #firmware-dialog h3 { margin: 20px 0 12px; font-size: .95rem; }
 .firmware-families { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; border: 0; padding: 0; margin: 16px 0; }
 .firmware-families legend { margin-bottom: 10px; font-weight: 650; }
@@ -285,7 +287,7 @@
 .editor[data-theme="dark"] #python, .editor[data-theme="dark"] #serial-output { background: #191822; color: #e7e5f2; }
 .editor[data-theme="dark"] .app-menu button, .editor[data-theme="dark"] .project-actions button, .editor[data-theme="dark"] #serial-clear, .editor[data-theme="dark"] .toolbox-panel button, .editor[data-theme="dark"] .dialog-actions button, .editor[data-theme="dark"] #firmware-suggestion { background: #363144; color: #e7e1ff; }
 .editor[data-theme="dark"] .serial-input-form input, .editor[data-theme="dark"] .serial-input-form select, .editor[data-theme="dark"] dialog select, .editor[data-theme="dark"] #library-search, .editor[data-theme="dark"] #library-import-files input[type="text"] { background: #211f2c; color: #e7e5f2; border-color: #514d60; }
-.editor[data-theme="dark"] dialog { background: #211f2c; border-color: #3c394b; }
+.editor[data-theme="dark"] dialog:not(.dialog) { background: #211f2c; border-color: #3c394b; }
 .editor[data-theme="dark"] .firmware-details, .editor[data-theme="dark"] .board-card:has(input:checked) { background: #2b2838; }
 .editor[data-theme="dark"] .firmware-details dt, .editor[data-theme="dark"] .firmware-hint { color: #b7b2c8; }
 .editor[data-theme="dark"] .dialog-warning { background: #49391f; }
@@ -311,8 +313,7 @@
   --spike-accent: #55448c;
   --spike-detected: #237649;
   width: min(820px, calc(100vw - 32px));
-  max-height: calc(100dvh - 24px);
-  padding: 20px;
+  --dialog-padding: 20px;
 }
 .editor[data-theme="dark"] #spike-device-dialog {
   --spike-line: #3c394b;
@@ -347,18 +348,15 @@
 .spike-slot-grid label:hover span { border-color: var(--spike-accent); }
 .spike-slot-grid input:checked + span { background: var(--spike-selected); border-color: var(--spike-accent); }
 .spike-slot-grid input:focus-visible + span { outline: 2px solid var(--spike-accent); outline-offset: 2px; }
-#spike-device-dialog .spike-dialog-actions { flex-wrap: nowrap; margin-top: auto; padding-top: 16px; }
-.spike-dialog-actions #spike-device-cancel { background: transparent; color: inherit; border: 1px solid var(--spike-line); }
-.spike-dialog-actions #spike-device-confirm { flex: 1; background: #55448c; color: white; }
-.editor[data-theme="dark"] .spike-dialog-actions #spike-device-cancel { background: transparent; color: inherit; }
-.editor[data-theme="dark"] .spike-dialog-actions #spike-device-confirm { background: #e7e1ff; color: #30254d; }
+#spike-device-dialog .spike-dialog-actions { flex-wrap: nowrap; margin-top: auto; padding: 16px 0 0; }
+.spike-dialog-actions #spike-device-confirm { flex: 1; }
 @media (max-width: 760px) {
   #spike-device-dialog { width: min(460px, calc(100vw - 24px)); }
   .spike-dialog-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .spike-dialog-deployment { border-inline-start: 0; padding-inline-start: 0; border-top: 1px solid var(--spike-line); padding-top: 16px; }
 }
 @media (max-width: 380px) {
-  #spike-device-dialog { padding: 14px; }
+  #spike-device-dialog { --dialog-padding: 14px; }
   .spike-device-summary { gap: 10px; }
   .spike-device-image { flex-basis: 84px; width: 84px; height: 84px; }
   .spike-capability-grid { gap: 6px; }
