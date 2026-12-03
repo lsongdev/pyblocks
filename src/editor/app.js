@@ -387,7 +387,7 @@ export async function mountEditor(root, { projectId, signal, initialLanguage, on
     libraryPanel.dispose();
     for (const dialog of root.querySelectorAll('dialog[open]')) dialog.close();
     void devicePanel.dispose().catch(error => console.warn('Device release failed:', error));
-    projectToast.clear();
+    projectToast.dispose();
     workspaceResize.disconnect();
     disposeResize?.();
     workspace.dispose();

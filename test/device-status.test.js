@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createToast } from '../src/editor/toast.js';
 
 test('toast replaces progress, expires success, and preserves errors until dismissed', () => {
-  const element = { hidden: true, classList: { toggle(_name, value) { element.error = value; } } };
+  const element = { hidden: true, classList: { toggle(name, value) { if (name === 'toast-danger') element.error = value; } } };
   const message = { textContent: '' };
   const dismiss = new EventTarget();
   const timers = new Map();
@@ -28,6 +28,7 @@ test('toast replaces progress, expires success, and preserves errors until dismi
   assert.equal(timers.size, 1);
   [...timers.values()][0]();
   assert.equal(element.hidden, true);
+  assert.equal(toast.key, undefined);
   toast.show('flashComplete');
   toast.show('serialOpenFailed','busy');
   assert.equal(timers.size, 0);
@@ -37,13 +38,18 @@ test('toast replaces progress, expires success, and preserves errors until dismi
   assert.equal(element.hidden, true);
   assert.equal(message.textContent, '');
   toast.show('selectPort');
+  assert.equal(element.error, false);
   toast.show();
   assert.equal(element.hidden, true);
+  toast.show('flashComplete');
+  toast.dispose();
+  assert.equal(element.hidden, true);
+  assert.equal(timers.size, 0);
 });
 
 test('independent project notifications expire without clearing device progress', () => {
   const make = () => {
-    const element = { hidden: true, classList: { toggle(_key, value) { element.error = value; } } };
+    const element = { hidden: true, classList: { toggle(name, value) { if (name === 'toast-danger') element.error = value; } } };
     const timers = new Map();
     let next = 0;
     const toast = createToast({

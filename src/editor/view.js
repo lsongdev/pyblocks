@@ -81,14 +81,14 @@ export function EditorView({ root }) {
       <${SpikeDialogView} />
       <${LibraryImportView} />
       <${FirmwareDialogView} />
-      <div class="toast-stack">
+      <div class="toasts">
         <div id="project-toast" class="toast" hidden>
           <span id="project-toast-message" role="status" aria-live="polite" aria-atomic="true"></span>
-          <button id="project-toast-dismiss" type="button" data-i18n-title="closeButton" data-i18n-aria="closeButton" aria-label="Close" title="Close">×</button>
+          <button id="project-toast-dismiss" class="toast-dismiss" type="button" data-i18n-title="closeButton" data-i18n-aria="closeButton" aria-label="Close" title="Close">×</button>
         </div>
         <div id="device-toast" class="toast" hidden>
           <span id="device-toast-message" role="status" aria-live="polite" aria-atomic="true"></span>
-          <button id="device-toast-dismiss" type="button" data-i18n-title="closeButton" data-i18n-aria="closeButton" aria-label="Close" title="Close">×</button>
+          <button id="device-toast-dismiss" class="toast-dismiss" type="button" data-i18n-title="closeButton" data-i18n-aria="closeButton" aria-label="Close" title="Close">×</button>
         </div>
       </div>
     </div>

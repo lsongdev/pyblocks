@@ -19,7 +19,7 @@
     "@blockly/workspace-backpack": "13.4.0",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@lsongdev/scripts": "git+https://github.com/lsongdev/scripts.git#master",
-    "@lsongdev/stylesheets": "github:lsongdev/stylesheets#a7c8bceca8f502eb638cdface4c5a7a2b2311823",
+    "@lsongdev/stylesheets": "github:lsongdev/stylesheets#5e80d60839623de12c785e89db8f153ab6f1f843",
     "@microbit/microbit-connection": "1.0.3",
     "blockly": "^13.4.0",
     "esptool-js": "0.7.1",

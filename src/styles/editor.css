@@ -362,13 +362,10 @@
   .spike-capability-grid { gap: 6px; }
 }
 
-.toast-stack { position: fixed; z-index: 1000; bottom: 18px; right: 18px; max-width: min(420px, calc(100vw - 36px)); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
-.toast { pointer-events: auto; max-width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: #24213d; color: white; box-shadow: 0 4px 18px #24213d33; font-size: .8125rem; line-height: 1.4; }
-.toast span { min-width: 0; overflow-wrap: anywhere; }
-.toast.error { background: #842c3b; }
-.toast button { padding: 2px 6px; background: transparent; color: inherit; font-size: 1.2rem; line-height: 1; }
-.editor[data-theme="dark"] .toast { background: #363144; }
-.editor[data-theme="dark"] .toast.error { background: #842c3b; }
+.editor .toasts { --toasts-offset: 18px; justify-items: end; pointer-events: none; }
+.editor .toast:not([hidden]) { display: flex; align-items: center; gap: 12px; max-width: 100%; pointer-events: auto; font-size: .8125rem; line-height: 1.4; }
+.editor .toast span { min-width: 0; }
+.editor .toast-dismiss { padding: 2px 6px; background: transparent; color: inherit; font-size: 1.2rem; line-height: 1; }
 
 #code-panel .code-actions { flex-wrap: wrap; justify-content: flex-end; align-items: center; }
 

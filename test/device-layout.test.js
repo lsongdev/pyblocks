@@ -63,10 +63,11 @@ test('all code actions live in the code header without an extra synchronization 
 test('project feedback uses the toast stack outside the panels', () => {
   const html = readFileSync(new URL('../src/editor/view.js', import.meta.url), 'utf8');
   assert.doesNotMatch(html, /id="project-status"/);
-  assert.match(html, /class="toast-stack"[\s\S]*?id="project-toast" class="toast" hidden[\s\S]*?id="device-toast" class="toast" hidden/);
+  assert.match(html, /class="toasts"[\s\S]*?id="project-toast" class="toast" hidden[\s\S]*?id="device-toast" class="toast" hidden/);
   assert.ok(html.indexOf('id="project-toast"') > html.indexOf('</main>'));
   const css = readFileSync(new URL('../src/styles/editor.css', import.meta.url), 'utf8');
-  assert.match(css, /\.toast-stack\s*\{[^}]*position:\s*fixed/);
+  assert.match(readFileSync(new URL('../src/styles/site.css', import.meta.url), 'utf8'), /@lsongdev\/stylesheets\/toast\.css/);
+  assert.match(css, /\.editor \.toasts\s*\{[^}]*pointer-events:\s*none/);
   assert.match(css, /\.project-meta, \.device-meta\s*\{[^}]*justify-content:\s*center/);
 });
 

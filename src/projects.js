@@ -30,6 +30,7 @@ const messages = {
 function ProjectCard({ record, t, language, busy, run }) {
   const href = '#' + projectRoute(record.id);
   const updated = new Date(record.updatedAt);
+  const menuId = 'project-actions-' + encodeURIComponent(record.id);
 
   async function loadProject() {
     const current = await projects.load(record.id);
@@ -68,9 +69,9 @@ function ProjectCard({ record, t, language, busy, run }) {
   ];
 
   function chooseAction(event, action) {
-    const menu = event.currentTarget.closest('details');
-    menu.open = false;
-    menu.querySelector('summary').focus();
+    const menu = event.currentTarget.closest('[popover]');
+    menu.hidePopover();
+    menu.previousElementSibling.focus();
     void run(action);
   }
 
@@ -85,15 +86,17 @@ function ProjectCard({ record, t, language, busy, run }) {
       <div class="project-content">
         <div class="flex flex-center flex-between gap-8">
           <h2><a href=${href}>${record.name}</a></h2>
-          <details class="project-menu flex-none" name="project-actions">
-            <summary class="button button-ghost" title=${t('more')} aria-label=${t('more') + ': ' + record.name}>…</summary>
-            <div class="card project-actions">
-              ${actions.map(([key, action]) => html`
-                <button key=${key} type="button" class="button button-ghost" disabled=${busy}
-                  onClick=${event => chooseAction(event, action)}>${t(key)}</button>
-              `)}
+          <div class="project-menu flex-none">
+            <button type="button" class="button button-ghost project-menu-trigger" popovertarget=${menuId} title=${t('more')} aria-label=${t('more') + ': ' + record.name}>…</button>
+            <div id=${menuId} class="dropdown-content project-actions" popover="auto">
+              <ul class="menu menu-list">
+                ${actions.map(([key, action]) => html`
+                  <li key=${key}><button type="button" class="menu-item" disabled=${busy}
+                    onClick=${event => chooseAction(event, action)}>${t(key)}</button></li>
+                `)}
+              </ul>
             </div>
-          </details>
+          </div>
         </div>
         <time dateTime=${updated.toISOString()}>${updated.toLocaleString(language)}</time>
       </div>
@@ -114,7 +117,6 @@ export function ProjectsPage() {
   const pending = useRef(false);
   const lifetime = useRef(null);
   const fileInput = useRef(null);
-  const grid = useRef(null);
 
   const run = useCallback(async action => {
     const signal = lifetime.current?.signal;
@@ -148,29 +150,13 @@ export function ProjectsPage() {
     lifetime.current = controller;
     const refresh = () => { void run(); };
     const restore = event => { if (event.persisted) refresh(); };
-    const dismiss = event => {
-      const menu = grid.current?.querySelector('.project-menu[open]');
-      if (menu && !menu.contains(event.target)) menu.open = false;
-    };
-    const escape = event => {
-      if (event.key !== 'Escape') return;
-      const menu = grid.current?.querySelector('.project-menu[open]');
-      if (!menu) return;
-      menu.open = false;
-      menu.querySelector('summary').focus();
-      event.preventDefault();
-    };
     refresh();
     window.addEventListener('focus', refresh);
     window.addEventListener('pageshow', restore);
-    document.addEventListener('click', dismiss);
-    document.addEventListener('keydown', escape);
     return () => {
       controller.abort();
       window.removeEventListener('focus', refresh);
       window.removeEventListener('pageshow', restore);
-      document.removeEventListener('click', dismiss);
-      document.removeEventListener('keydown', escape);
     };
   }, [run]);
 
@@ -221,7 +207,7 @@ export function ProjectsPage() {
         <span id="count">${loaded ? countLabel : ''}</span>
       </div>
       <p id="status" class="alert" role="status" aria-live="polite" hidden=${!status}>${status}</p>
-      <div ref=${grid} id="projects" class="project-grid grid grid-3 md-grid-cols-2 sm-grid-cols-1" aria-busy=${busy || loading}>
+      <div id="projects" class="project-grid grid grid-3 md-grid-cols-2 sm-grid-cols-1" aria-busy=${busy || loading}>
         ${filtered.map(record => html`<${ProjectCard} key=${record.id} ...${{ record, t, language, busy, run }} />`)}
       </div>
       ${loaded && count === 0 && html`

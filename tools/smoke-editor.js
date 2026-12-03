@@ -206,20 +206,33 @@ try {
   await command('Page.navigate', { url: site + 'index.html#/projects' });
   await check("document.querySelector('.project') && !document.querySelector('#new').disabled", 'direct project entry');
 
-  await evaluate(`(() => {
-    const menu = document.querySelector('.project-menu');
-    menu.querySelector('summary').click();
-    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    if (menu.open || document.activeElement !== menu.querySelector('summary')) throw new Error('Escape did not close the project menu');
-    menu.querySelector('summary').click();
-    document.querySelector('h1').click();
-    if (menu.open) throw new Error('Outside click did not close the project menu');
-    if (Array.from(menu.querySelectorAll('button'), button => button.textContent).join(',') !== 'Rename,Duplicate,Export,Delete') {
-      throw new Error('Project actions are missing');
-    }
-    menu.querySelector('summary').click();
-    menu.querySelector('button').click();
-  })()`);
+  async function click(selector) {
+    const rect = await evaluate(`(() => {
+      const node = document.querySelector(${JSON.stringify(selector)});
+      node.scrollIntoView({ block: 'nearest' });
+      const r = node.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    })()`);
+    await command('Input.dispatchMouseEvent', { type: 'mousePressed', ...rect, button: 'left', buttons: 1, clickCount: 1 });
+    await command('Input.dispatchMouseEvent', { type: 'mouseReleased', ...rect, button: 'left', buttons: 0, clickCount: 1 });
+  }
+  const menuOpen = "!!document.querySelector('.project-actions:popover-open')";
+  await click('.project-menu-trigger');
+  await check(menuOpen, 'native project menu opens');
+  await evaluate("document.querySelector('.project-actions:popover-open button').focus()");
+  await command('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await command('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await check("!" + menuOpen + " && document.activeElement === document.querySelector('.project-menu-trigger')", 'Escape closes menu and restores focus');
+  await click('.project-menu-trigger');
+  await check(menuOpen, 'reopen project menu');
+  await click('h1');
+  await check("!" + menuOpen, 'outside click closes native project menu');
+  await click('.project-menu-trigger');
+  await check(menuOpen, 'reopen for rename');
+  if (await evaluate("Array.from(document.querySelectorAll('.project-actions:popover-open button'), button => button.textContent).join(',')") !== 'Rename,Duplicate,Export,Delete') {
+    throw new Error('Project actions are missing');
+  }
+  await click('.project-actions:popover-open button');
   await check("document.querySelector('dialog.dialog[open] input') === document.activeElement", 'rename prompt focuses input');
   await evaluate(`document.querySelector('dialog.dialog[open] input').value = 'Smoke test project';
     document.querySelector('dialog.dialog[open] button[value=confirm]').click()`);
@@ -229,8 +242,8 @@ try {
   await check("document.querySelector('#empty h2')?.textContent === 'No matching projects'", 'project search and empty state');
   await evaluate("search.value = ''; search.dispatchEvent(new Event('input', { bubbles: true }))");
   await check("document.querySelector('#count').textContent === '1 project'", 'reset project search');
-  const openDuplicate = `document.querySelector('.project-menu summary').click();
-    document.querySelectorAll('.project-actions button')[1].click()`;
+  const openDuplicate = `document.querySelector('.project-menu-trigger').click();
+    document.querySelectorAll('.project-actions:popover-open button')[1].click()`;
   await evaluate(openDuplicate);
   await check("!!document.querySelector('dialog.dialog[open] input')", 'duplicate prompt');
   await evaluate("document.querySelector('dialog.dialog[open] button[value=cancel]').click()");
@@ -248,8 +261,8 @@ try {
       window.exportedProject = fetch(this.href).then(response => response.blob()).then(blob => ({ blob, name: this.download }));
       HTMLAnchorElement.prototype.click = click;
     };
-    document.querySelector('.project-menu summary').click();
-    document.querySelectorAll('.project-actions button')[2].click();
+    document.querySelector('.project-menu-trigger').click();
+    document.querySelectorAll('.project-actions:popover-open button')[2].click();
   })()`);
   await check("window.exportedProject && !document.querySelector('#import').disabled", 'export project');
   await evaluate(`void window.exportedProject.then(({ blob, name }) => {
@@ -264,8 +277,8 @@ try {
     document.querySelector('dialog.dialog[open] button[value=confirm]').click()`);
   await check("document.querySelector('#count').textContent === '3 projects' && document.querySelector('.project h2').textContent === 'Imported project' && !document.querySelector('#import').disabled", 'import project');
 
-  const openDelete = `document.querySelector('.project-menu summary').click();
-    document.querySelectorAll('.project-actions button')[3].click()`;
+  const openDelete = `document.querySelector('.project-menu-trigger').click();
+    document.querySelectorAll('.project-actions:popover-open button')[3].click()`;
   await evaluate(openDelete);
   await check("document.querySelector('dialog.dialog[open] button[value=cancel]') === document.activeElement", 'delete confirmation defaults to cancel');
   await evaluate("document.querySelector('dialog.dialog[open] button[value=cancel]').click()");

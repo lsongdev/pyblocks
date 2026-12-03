@@ -14,21 +14,13 @@
 .project h2 { font-size: 1.05rem; min-width: 0; overflow-wrap: anywhere; }
 .project h2 a { color: inherit; }
 .project time { color: var(--color-text-muted); font-size: .8rem; display: block; margin-top: 4px; }
-.project-menu { position: relative; }
-.project-menu summary { width: 32px; height: 32px; list-style: none; font-size: 1.3rem; }
-.project-menu summary::-webkit-details-marker { display: none; }
-.project-menu[open] summary { background: var(--color-surface-subtle); }
-.project-actions.card {
-  --card-padding: 4px;
-  --card-margin: 0;
-  --card-shadow: 0 6px 18px #211b3720;
-  position: absolute;
-  z-index: 10;
-  inset: calc(100% + 4px) 0 auto auto;
-  min-width: 140px;
+.project-menu-trigger { width: 32px; height: 32px; font-size: 1.3rem; }
+.project-menu:has(:popover-open) .project-menu-trigger { background: var(--color-surface-subtle); }
+.projects-page .project-actions { --dropdown-width: 140px; }
+.projects-page .project-actions li:last-child .menu-item:not(:disabled) {
+  --menu-item-color: var(--color-danger);
+  --menu-item-hover-color: var(--color-danger);
 }
-.project-actions .button { display: flex; justify-content: start; width: 100%; }
-.project-actions .button:last-child { --button-ghost-text: var(--color-danger); }
 .projects-empty { padding: 48px 20px; text-align: center; border: 1px dashed var(--color-border); border-radius: 12px; }
 .projects-empty h2 { font-size: 1.2rem; margin-bottom: 8px; }
 .projects-note { border-top: 1px solid var(--color-border); margin-top: 32px; padding-top: 20px; }

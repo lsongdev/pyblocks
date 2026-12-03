@@ -286,7 +286,7 @@ export function createDevicePanel({ root, signal, getSource, getLibraries }) {
   return {
     render, renderLanguage,
     close() { return device.detach().finally(render); },
-    dispose() { toast.clear(); return device.dispose(); },
+    dispose() { toast.dispose(); return device.dispose(); },
     async acquireDevice() {
       if (!device.begin('firmware')) throw new Error(t('filesBusy'));
       render();
