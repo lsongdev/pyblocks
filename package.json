@@ -19,10 +19,12 @@
     "@blockly/workspace-backpack": "13.4.0",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@lsongdev/scripts": "git+https://github.com/lsongdev/scripts.git#master",
+    "@lsongdev/stylesheets": "github:lsongdev/stylesheets#a7c8bceca8f502eb638cdface4c5a7a2b2311823",
     "@microbit/microbit-connection": "1.0.3",
     "blockly": "^13.4.0",
     "esptool-js": "0.7.1",
-    "spark-md5": "3.0.2"
+    "spark-md5": "3.0.2",
+    "urlpattern-polyfill": "^10.1.0"
   },
   "devDependencies": {
     "vite": "^8.3.8",

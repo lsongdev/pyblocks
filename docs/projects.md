@@ -11,14 +11,14 @@ There is no separate draft mode, session adapter, or legacy localStorage migrati
 ## Layers
 
 ```
-editor.html   -> src/editor/app.js   --+
-projects.html -> src/projects/app.js --+
-                                      |
-                            src/project/repository.js
-                                      |
-                            src/storage/indexeddb.js
-                                      |
-                                   IndexedDB
+editor.html      -> src/editor/app.js ---------------+
+index.html#/projects -> src/projects/app.js ---------+
+                                                     |
+                                           src/project/repository.js
+                                                     |
+                                           src/storage/indexeddb.js
+                                                     |
+                                                  IndexedDB
 ```
 
 No page imports another page's UI. `src/project/identity.js` provides shared ID generation, creation and URL helpers. `src/project/storage.js` validates portable project content. `src/storage/indexeddb.js` remains a generic database wrapper: it opens a database, performs upgrades and exposes transaction-scoped get/getAll/add/put/delete; a transaction resolves only after commit. Callbacks must await only transaction requests.
@@ -52,7 +52,7 @@ Version checks cover both metadata and content in a single readwrite transaction
 
 ## Validation
 
-Test readable identities, collisions, metadata-only saves, unchanged IDs, portable content preservation, stale/deleted saves, transaction completion, URL routing and import/export controls. Browser IndexedDB and navigation behavior still need real-browser verification.
+Test readable identities, collisions, metadata-only saves, unchanged IDs, portable content preservation, stale/deleted saves, transaction completion, URL routing and import/export controls. The production Chrome smoke test exercises IndexedDB project operations, direct entry and client-side navigation under a deployment subpath.
 
 ## Future reuse and project source files
 

@@ -19,8 +19,9 @@ async function until(check, label, timeout = 30_000) {
 const profile = await mkdtemp(join(tmpdir(), 'pyblocks-browser-'));
 let server, chrome, socket;
 try {
-  server = await preview({ preview: { host: '127.0.0.1', port: 0 } });
-  const origin = 'http://127.0.0.1:' + server.httpServer.address().port;
+  const base = '/pyblocks/';
+  server = await preview({ base, preview: { host: '127.0.0.1', port: 0 } });
+  const site = 'http://127.0.0.1:' + server.httpServer.address().port + base;
   chrome = spawn(process.env.CHROME_BIN || 'google-chrome', [
     '--headless', '--no-sandbox', '--disable-dev-shm-usage', '--no-first-run',
     '--remote-debugging-port=0', '--user-data-dir=' + profile, 'about:blank',
@@ -67,7 +68,7 @@ try {
   await command('Runtime.enable');
   await command('Page.enable');
   await command('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-  await command('Page.navigate', { url: origin + '/editor.html' });
+  await command('Page.navigate', { url: site + 'editor.html' });
   async function ready() {
     return until(async () => {
       if (exceptions.length) throw new Error(exceptions.join('\n'));
@@ -81,7 +82,7 @@ try {
   const id = await ready();
   if (!/^[a-z]+-[a-z]+(?:-[0-9a-f]{8})?$/.test(id)) throw new Error('Unexpected project ID: ' + id);
   // Reload the actual ID URL to exercise the existing-project startup path.
-  await command('Page.navigate', { url: origin + '/editor.html?id=' + encodeURIComponent(id) });
+  await command('Page.navigate', { url: site + 'editor.html?id=' + encodeURIComponent(id) });
   if (await ready() !== id) throw new Error('Editor changed project ID');
   async function evaluate(expression) {
     const result = await command('Runtime.evaluate', { expression, returnByValue: true });
@@ -117,6 +118,100 @@ try {
   }
   if (exceptions.length) throw new Error(exceptions.join('\n'));
   console.log('Production editor and both splitters initialized successfully: ' + id);
+
+  async function check(expression, label) {
+    return until(async () => {
+      if (exceptions.length) throw new Error(exceptions.join('\n'));
+      return evaluate(expression);
+    }, label);
+  }
+
+  await evaluate("localStorage.setItem('pyblocks.language', 'zh-CN'); localStorage.setItem('pyblocks.theme', 'dark'); document.querySelector('.app-brand').click()");
+  await check(`document.documentElement.lang === 'zh-CN' && document.documentElement.dataset.theme === 'dark' &&
+    document.querySelector('#hero-title')?.textContent.includes('让硬件动起来')`, 'homepage preferences');
+  await evaluate("document.querySelector('#language').click()");
+  await check(`document.documentElement.lang === 'en' && localStorage.getItem('pyblocks.language') === 'en' &&
+    document.querySelector('#hero-title')?.textContent.includes('Build with blocks')`, 'language switch');
+  await check(`[...document.querySelectorAll('a.button-primary')].map(a => a.href).join('|') ===
+    ${JSON.stringify([site + 'editor.html', site + 'editor.html', site + '#/projects'].join('|'))}`, 'homepage calls to action');
+
+  await evaluate("window.siteNavigationMarker = true; document.querySelector('.closing a').click()");
+  await check(`window.siteNavigationMarker && location.hash === '#/projects' &&
+    document.querySelector('h1')?.textContent === 'My Projects' &&
+    document.querySelector('.project h2 a')?.href === ${JSON.stringify(site + 'editor.html?id=' + id)} &&
+    document.querySelector('.project-preview')?.href === document.querySelector('.project h2 a')?.href`, 'projects route and editor links');
+  await evaluate("history.back()");
+  await check("window.siteNavigationMarker && document.querySelector('#hero-title')", 'back to homepage');
+  await evaluate("history.forward()");
+  await check("window.siteNavigationMarker && document.querySelector('.project')", 'forward to project management');
+  await evaluate("document.querySelector('nav a').click()");
+  await check("window.siteNavigationMarker && location.hash === '#features' && Math.abs(document.querySelector('#features').getBoundingClientRect().top) < 2", 'homepage section from projects');
+
+  await command('Page.navigate', { url: site + 'index.html#/projects' });
+  await check("document.querySelector('.project') && !document.querySelector('#new').disabled", 'direct project entry');
+
+  await evaluate(`(() => {
+    const menu = document.querySelector('.project-menu');
+    menu.querySelector('summary').click();
+    menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    if (menu.open || document.activeElement !== menu.querySelector('summary')) throw new Error('Escape did not close the project menu');
+    menu.querySelector('summary').click();
+    document.querySelector('h1').click();
+    if (menu.open) throw new Error('Outside click did not close the project menu');
+    if (Array.from(menu.querySelectorAll('button'), button => button.textContent).join(',') !== 'Rename,Duplicate,Export,Delete') {
+      throw new Error('Project actions are missing');
+    }
+    window.prompt = () => 'Smoke test project';
+    menu.querySelector('summary').click();
+    menu.querySelector('button').click();
+  })()`);
+  await check("document.querySelector('.project h2')?.textContent === 'Smoke test project'", 'rename via project menu');
+  await evaluate(`const search = document.querySelector('#search'); search.value = 'does not match';
+    search.dispatchEvent(new Event('input', { bubbles: true }))`);
+  await check("document.querySelector('#empty h2')?.textContent === 'No matching projects'", 'project search and empty state');
+  await evaluate("search.value = ''; search.dispatchEvent(new Event('input', { bubbles: true }))");
+  await check("document.querySelector('#count').textContent === '1 project'", 'reset project search');
+  await evaluate(`window.prompt = () => 'Project copy';
+    document.querySelector('.project-menu summary').click();
+    document.querySelectorAll('.project-actions button')[1].click()`);
+  await check("document.querySelector('#count').textContent === '2 projects'", 'duplicate project');
+
+  await evaluate(`(() => {
+    const click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      if (!this.download) return click.call(this);
+      window.exportedProject = fetch(this.href).then(response => response.blob()).then(blob => ({ blob, name: this.download }));
+      HTMLAnchorElement.prototype.click = click;
+    };
+    document.querySelector('.project-menu summary').click();
+    document.querySelectorAll('.project-actions button')[2].click();
+  })()`);
+  await check("window.exportedProject && !document.querySelector('#import').disabled", 'export project');
+  await evaluate(`void window.exportedProject.then(({ blob, name }) => {
+    window.prompt = (_, suggestedName) => {
+      if (suggestedName !== 'Project copy') throw new Error('Incorrect import name: ' + suggestedName);
+      return 'Imported project';
+    };
+    const files = new DataTransfer();
+    files.items.add(new File([blob], name, { type: 'application/json' }));
+    const input = document.querySelector('#file');
+    input.files = files.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  })`);
+  await check("document.querySelector('#count').textContent === '3 projects' && document.querySelector('.project h2').textContent === 'Imported project'", 'import project');
+
+  await evaluate(`window.confirm = () => true;
+    document.querySelector('.project-menu summary').click();
+    document.querySelectorAll('.project-actions button')[3].click()`);
+  await check("document.querySelector('#count').textContent === '2 projects'", 'delete project');
+  await evaluate("document.querySelector('#new').click()");
+  if (await ready() === id) throw new Error('New project reused the editor ID');
+  await evaluate("document.querySelector('#my-projects').click()");
+  await check(`location.href === ${JSON.stringify(site + '#/projects')} &&
+    document.querySelector('#count')?.textContent === '3 projects'`, 'project route from the editor');
+  await command('Page.reload');
+  await check(`location.hash === '#/projects' && document.querySelector('#count')?.textContent === '3 projects'`, 'reload project route');
+  console.log('Production homepage and projects routed successfully under ' + base);
 } finally {
   socket?.close();
   if (chrome && chrome.exitCode === null && chrome.pid) {

@@ -39,11 +39,11 @@ jobs:
         run: |
           test -s dist/index.html
           test -s dist/editor.html
-          test -s dist/projects.html
-          grep -q 'projects.html' dist/sw.js
+          test ! -e dist/projects.html
+          grep -q 'index.html' dist/sw.js
           grep -q 'editor.html' dist/manifest.webmanifest
           grep -q 'editor.html' dist/sw.js
-      - name: Smoke test production editor in Chrome
+      - name: Smoke test production site and editor in Chrome
         run: timeout 90s node tools/smoke-editor.js
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
